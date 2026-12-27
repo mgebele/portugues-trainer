@@ -1,0 +1,30 @@
+// Offline: App-Dateien immer frisch aus dem Netz (sonst aus dem Speicher),
+// einmal geladene Wikimedia-Bilder direkt aus dem Speicher.
+const CACHE = 'portugues-v1';
+const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png',
+  'js/app.js', 'js/commands.js', 'js/learn.js', 'js/store.js', 'js/speech.js', 'js/seed.js'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  const image = url.origin === 'https://upload.wikimedia.org';
+  if (request.method !== 'GET' || (!image && url.origin !== self.location.origin)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(request);
+    if (image && cached) return cached;
+    try {
+      // App-Dateien beim Server nachfragen, damit Updates sofort ankommen.
+      const response = await fetch(request, image ? undefined : { cache: 'no-cache' });
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    } catch (error) {
+      if (cached) return cached;
+      throw error;
+    }
+  })());
+});

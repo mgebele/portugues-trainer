@@ -1,0 +1,107 @@
+// Alle Aktionen der App an einer Stelle. Die Oberflaeche ruft sie auf;
+// ein spaeteres LLM bekommt dieselbe Liste als Werkzeuge (name, description, params).
+// Jede Aktion nimmt und liefert reine JSON-Daten.
+import { isCorrect, isDue, afterAnswer } from './learn.js';
+
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function required(value, name) {
+  const text = String(value ?? '').trim();
+  if (!text) throw new Error(`${name} fehlt`);
+  return text;
+}
+
+function findCard(state, id) {
+  const card = state.cards.find((c) => c.id === id);
+  if (!card) throw new Error(`Karte nicht gefunden: ${id}`);
+  return card;
+}
+
+export const commands = {
+  addGroup: {
+    description: 'Neue Kartengruppe anlegen.',
+    params: { name: 'string' },
+    run(state, { name }) {
+      const group = { id: newId(), name: required(name, 'Gruppenname') };
+      state.groups.push(group);
+      return group;
+    },
+  },
+
+  removeGroup: {
+    description: 'Gruppe samt ihrer Karten loeschen.',
+    params: { groupId: 'string' },
+    run(state, { groupId }) {
+      state.groups = state.groups.filter((g) => g.id !== groupId);
+      state.cards = state.cards.filter((c) => c.groupId !== groupId);
+    },
+  },
+
+  saveCard: {
+    description: 'Karte anlegen (ohne id) oder aendern (mit id). Der Lernstand bleibt beim Aendern erhalten.',
+    params: { id: 'string?', groupId: 'string', pt: 'string', de: 'string', media: '{type, url|blobId}?', hint: 'boolean?' },
+    run(state, { id, groupId, pt, de, media = null, hint = false }) {
+      if (!state.groups.some((g) => g.id === groupId)) throw new Error('Gruppe nicht gefunden');
+      const fields = { groupId, pt: required(pt, 'Portugiesisch'), de: required(de, 'Deutsch'), media, hint };
+      if (id) return Object.assign(findCard(state, id), fields);
+      const card = { id: newId(), ...fields, level: 1, due: 0 };
+      state.cards.push(card);
+      return card;
+    },
+  },
+
+  removeCard: {
+    description: 'Eine Karte loeschen.',
+    params: { id: 'string' },
+    run(state, { id }) {
+      findCard(state, id);
+      state.cards = state.cards.filter((c) => c.id !== id);
+    },
+  },
+
+  submitAnswer: {
+    description: 'Antwort pruefen, protokollieren und das Level nach den festen Regeln anpassen.',
+    params: { cardId: 'string', answer: 'string' },
+    run(state, { cardId, answer }, now = Date.now()) {
+      const card = findCard(state, cardId);
+      const correct = isCorrect(card.pt, answer);
+      state.log.push({ t: now, cardId, pt: card.pt, answer, correct, level: card.level, due: isDue(card, now) });
+      Object.assign(card, afterAnswer(card, correct, now));
+      return { correct, card };
+    },
+  },
+
+  getMistakes: {
+    description: 'Karten mit den meisten Fehlern, samt den falschen Eingaben.',
+    params: { limit: 'number?' },
+    run(state, { limit = 20 } = {}) {
+      const byCard = new Map();
+      for (const entry of state.log) {
+        if (entry.correct) continue;
+        const item = byCard.get(entry.cardId) ?? { cardId: entry.cardId, wrong: 0, answers: [] };
+        item.wrong += 1;
+        item.answers.push(entry.answer);
+        byCard.set(entry.cardId, item);
+      }
+      return [...byCard.values()]
+        .flatMap((item) => {
+          const card = state.cards.find((c) => c.id === item.cardId);
+          return card ? [{ ...item, pt: card.pt, de: card.de, answers: item.answers.slice(-5) }] : [];
+        })
+        .sort((a, b) => b.wrong - a.wrong)
+        .slice(0, limit);
+    },
+  },
+
+  snapshot: {
+    description: 'Lernstand fuer einen Coach: Gruppen, Karten mit Level, haeufigste Fehler. Ohne Bilder.',
+    params: {},
+    run(state) {
+      return {
+        groups: state.groups,
+        cards: state.cards.map(({ id, groupId, pt, de, level, due }) => ({ id, groupId, pt, de, level, due })),
+        mistakes: commands.getMistakes.run(state),
+      };
+    },
+  },
+};

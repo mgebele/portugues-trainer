@@ -1,0 +1,82 @@
+:root {
+  --bg: #ffffff; --panel: #ffffff; --line: #e6e7ea; --text: #15171a; --muted: #6b7078;
+  --accent: #15171a; --on-accent: #ffffff; --fill: #15171a; --right: #167a45; --wrong: #b3362b;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #101114; --panel: #17191d; --line: #2a2d33; --text: #e8e9ec; --muted: #969ca6;
+  --accent: #2e333c; --on-accent: #eceef1; --fill: #7f8794; --right: #5cc98a; --wrong: #ff8a7d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+/* Hintergrund auf html: deckt auch den Bereich unter dem Inhalt ab. */
+html { background: var(--bg); min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+header, main { max-width: 30rem; margin: 0 auto; padding: 0 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; padding-block: .75rem; }
+main { padding-bottom: 3rem; }
+h2 { margin: 0; font-size: 1.15rem; }
+p { margin: .35rem 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.center { text-align: center; }
+
+button, input, select {
+  font: inherit; color: inherit; background: var(--panel);
+  border: 1px solid var(--line); border-radius: .7rem; padding: .65rem 1rem; min-height: 2.9rem;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.link, button.brand { background: none; border: 0; padding-inline: .25rem; }
+button.link { color: var(--muted); text-decoration: underline; }
+button.brand { font-weight: 700; font-size: 1.2rem; }
+button.danger { color: var(--wrong); margin-top: 1.5rem; }
+:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+input, select { width: 100%; }
+input[type="checkbox"] { width: 1.2rem; min-height: 1.2rem; }
+
+.row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .6rem; }
+form.row { flex-wrap: nowrap; }
+.bar { display: flex; justify-content: space-between; align-items: center; }
+.panel { border: 1px solid var(--line); background: var(--panel); border-radius: 1rem; padding: 1rem; margin-bottom: .8rem; }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin-top: .6rem; }
+.levels strong { display: block; font-size: 1.3rem; }
+.levels span { color: var(--muted); font-size: .75rem; }
+footer { margin-top: 2rem; text-align: center; }
+footer .row { justify-content: center; }
+
+progress { width: 100%; height: .25rem; appearance: none; border: 0; background: var(--line); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--fill); }
+progress::-moz-progress-bar { background: var(--fill); }
+
+.card, .fields { display: flex; flex-direction: column; gap: .7rem; margin-top: .8rem; }
+.media { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; max-height: 36vh; width: 100%; overflow: hidden; border-radius: 1rem; background: var(--line); }
+.media img, .media video { width: 100%; height: 100%; object-fit: contain; }
+.media.emoji { font-size: 6rem; }
+/* Helle Fotos blenden im Dunkeln weniger. */
+:root[data-theme="dark"] .media img, :root[data-theme="dark"] .media video, :root[data-theme="dark"] .results img { filter: brightness(.82); }
+.media.empty { color: var(--muted); }
+.hint { text-align: center; margin: 0; font-weight: 600; }
+.answer { text-align: center; font-size: 1.3rem; }
+.solution:empty { display: none; }
+.solution { text-align: center; }
+.verdict { font-weight: 700; }
+.right .verdict { color: var(--right); }
+.wrong .verdict { color: var(--wrong); }
+.word { display: flex; gap: .7rem; justify-content: center; align-items: center; flex-wrap: wrap; }
+.word strong { font-size: 1.6rem; }
+.credit, .credit a { color: var(--muted); font-size: .7rem; }
+
+label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; color: var(--muted); }
+label input, label select { color: var(--text); }
+label.check { flex-direction: row; align-items: center; gap: .6rem; }
+.results { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.results button { padding: 0; overflow: hidden; aspect-ratio: 1; }
+.results img { width: 100%; height: 100%; object-fit: cover; }
+.list { list-style: none; padding: 0; }
+.list button { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .7rem; align-items: center; width: 100%; text-align: left; margin-bottom: .4rem; padding: .4rem .7rem .4rem .4rem; }
+.list .media { border-radius: .5rem; }
+.list .media.emoji { font-size: 2rem; }
+.list .media.empty { font-size: .65rem; }
+.list span strong, .list span small { display: block; }
+.list small { color: var(--muted); }
