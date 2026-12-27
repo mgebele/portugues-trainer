@@ -31,7 +31,7 @@ const done = (item, index) => ({ type: 'response.output_item.done', output_index
 const streamed = (...items) => sse(...items.map(done), { type: 'response.completed' });
 
 // Attrappe fuer OpenAI. `fake` laesst sich je Test verstellen.
-async function setup(t, dir) {
+async function setup(t, dir, { homeAddress } = {}) {
   dir ??= await mkdtemp(path.join(tmpdir(), 'coach-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const fake = { now: 1798400000000, calls: [], claims: {}, scope: PLAN, stream: streamed(reasoning, call), tokens: 0 };
@@ -62,19 +62,23 @@ async function setup(t, dir) {
       default: throw new Error(`Unerwarteter Aufruf: ${url}`);
     }
   };
-  const { server } = createCoach({ fetch: fetchFake, dir, now: () => fake.now });
+  const { server, homeServer } = createCoach({ fetch: fetchFake, dir, now: () => fake.now, homeAddress });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => { server.closeAllConnections(); server.close(); });
   const { port, address } = server.address();
   assert.equal(address, '127.0.0.1');
+  if (homeServer) {
+    await new Promise((resolve) => homeServer.listen(port, homeAddress, resolve));
+    t.after(() => { homeServer.closeAllConnections(); homeServer.close(); });
+  }
   const home = `http://localhost:${port}`;
 
   const logged = [];
   t.mock.method(console, 'error', (...args) => logged.push(args.join(' ')));
 
   // node:http statt fetch, damit Host, Origin und roher Pfad frei waehlbar sind.
-  const send = (method, url, { headers = {}, body } = {}) => new Promise((resolve, reject) => {
-    const req = request({ host: '127.0.0.1', port, method, path: url, headers: { host: `localhost:${port}`, ...headers } }, async (res) => {
+  const send = (method, url, { headers = {}, body, address: host = '127.0.0.1' } = {}) => new Promise((resolve, reject) => {
+    const req = request({ host, port, method, path: url, headers: { host: `localhost:${port}`, ...headers } }, async (res) => {
       let text = '';
       for await (const chunk of res) text += chunk;
       resolve({ status: res.statusCode, headers: res.headers, text, json: () => JSON.parse(text) });
@@ -322,6 +326,24 @@ test('Fehler vom Modell werden verstaendlich gemeldet', async (t) => {
   }
   fake.override = { 'https://api.openai.com/v1/responses': () => Response.json({ detail: 'GEHEIM' }, { status: 403 }) };
   assert.match((await ask())[1], /erlaubt diese Anfrage nicht/);
+});
+
+test('Verbundenes Handy nutzt die Anmeldung vom PC, darf sie aber nicht aendern', async (t) => {
+  const { login, post, send, status, port, called } = await setup(t, undefined, { homeAddress: '127.0.0.2' });
+  await login();
+  const phone = (action, data, cookie = '') => send('POST', `/coach/${action}`, {
+    address: '127.0.0.2', headers: { host: `127.0.0.2:${port}`, origin: `http://127.0.0.2:${port}`, 'content-type': 'application/json', cookie }, body: JSON.stringify(data ?? {}),
+  });
+  assert.equal((await phone('respond', question)).status, 401);
+  assert.equal(called('/v1/responses').length, 0);
+  const { text } = (await post('code')).json();
+  const cookie = (await phone('pair', { code: text })).headers['set-cookie'][0].split(';')[0];
+  assert.deepEqual((await phone('status', {}, cookie)).json(), { signedIn: true, plan: true, message: '' });
+  const reply = await phone('respond', { ...question, model: 'gpt-6.3-astra' }, cookie);
+  assert.deepEqual(reply.json(), { model: 'GPT-6-Luna', output: [reasoning, call] });
+  assert.equal(called('/v1/responses')[0].body.model, 'gpt-6-luna');
+  for (const action of ['login', 'logout']) assert.equal((await phone(action, {}, cookie)).status, 403);
+  assert.equal((await status()).signedIn, true);
 });
 
 test('Unbekannte Anfragen gehen nicht an das Modell', async (t) => {
