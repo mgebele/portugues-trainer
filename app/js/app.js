@@ -97,6 +97,7 @@ function showHome() {
   const newGroup = h('input', { placeholder: 'Neue Gruppe', 'aria-label': 'Name der neuen Gruppe', required: true });
 
   show(
+    h('div', { class: 'quick' }, button('Neues Wort', quickAdd, 'primary')),
     state.groups.map(groupPanel),
     mistakes.length ? h('section', { class: 'panel' },
       h('h2', {}, 'Meine Fehler'),
@@ -110,6 +111,12 @@ function showHome() {
       h('p', { class: 'muted' }, 'Dein Lernstand liegt nur auf diesem Gerät.'),
       h('div', { class: 'row' }, button('Sichern', backup, 'link'), button('Wiederherstellen', () => fileInput.click(), 'link')),
       fileInput));
+}
+
+// Im Alltag gelernte Woerter landen ohne Umweg in der Gruppe "Alltag".
+async function quickAdd() {
+  const group = state.groups.find((g) => g.name === 'Alltag') ?? await run('addGroup', { name: 'Alltag' });
+  showForm(group.id);
 }
 
 async function backup() {
@@ -210,6 +217,16 @@ function showGroup(groupId) {
     }, 'link danger'));
 }
 
+async function shrink(file, max = 1000) {
+  if (!/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type)) return file; // GIFs und Videos bleiben
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(image.width, image.height));
+  const canvas = h('canvas', { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  const small = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+  return small && small.size < file.size ? small : file;
+}
+
 const isVideo = (nameOrType) => /^video\/|\.(mp4|webm|mov)(\?|$)/i.test(nameOrType);
 
 async function wiki(host, params) {
@@ -260,7 +277,16 @@ function showForm(groupId, card = null, saved = '') {
   const suggestions = h('div', { class: 'suggest', 'aria-live': 'polite' });
   let asked = '';
 
+  let searched = '';
+  function offerImages() {
+    const term = de.value.trim();
+    if (card || media || !term || !pt.value.trim() || term === searched) return;
+    searched = term;
+    search();
+  }
+
   async function suggest() {
+    offerImages();
     const [from, to, lookup] = pt.value.trim() ? [pt, de, suggestGerman] : [de, pt, suggestPortuguese];
     const term = from.value.trim();
     const key = term && !to.value.trim() ? `${from.lang} ${term}` : '';
@@ -277,7 +303,7 @@ function showForm(groupId, card = null, saved = '') {
       suggestions.replaceChildren(
         ...found.map((s) => h('button', {
           type: 'button',
-          onclick: () => { to.value = s.value; asked = ''; suggestions.replaceChildren(); },
+          onclick: () => { to.value = s.value; asked = ''; suggestions.replaceChildren(); offerImages(); },
         }, h('strong', { lang: to.lang }, s.value), s.note ? h('small', {}, s.note) : null)),
         h('p', { class: 'credit' },
           h('a', { href: 'https://de.wiktionary.org', target: '_blank', rel: 'noopener' }, 'Vorschläge: Wiktionary, CC BY-SA')));
@@ -307,13 +333,14 @@ function showForm(groupId, card = null, saved = '') {
     preview.replaceChildren(mediaNode(file ? { type: media.type, url: previewUrl } : media));
   }
 
-  const upload = h('input', {
-    type: 'file', accept: 'image/*,video/*',
-    onchange: (e) => {
-      const picked = e.target.files[0];
-      if (picked) choose({ type: isVideo(picked.type) ? 'video' : 'image' }, picked);
-    },
-  });
+  const pick = (e) => {
+    const picked = e.target.files[0];
+    if (picked) choose({ type: isVideo(picked.type) ? 'video' : 'image' }, picked);
+  };
+  const upload = h('input', { type: 'file', accept: 'image/*,video/*', onchange: pick });
+  // Eigener Knopf: Die Dateiauswahl von Android bietet die Kamera nicht immer an.
+  const camera = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: pick });
+  camera.setAttribute('capture', 'environment');
   const link = h('input', {
     type: 'url', placeholder: 'https://…',
     onchange: (e) => {
@@ -343,7 +370,7 @@ function showForm(groupId, card = null, saved = '') {
     try {
       if (file) {
         const blobId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-        await store.putMedia(blobId, file);
+        await store.putMedia(blobId, await shrink(file));
         media = { type: media.type, blobId };
         file = null;
       }
@@ -366,12 +393,12 @@ function showForm(groupId, card = null, saved = '') {
       suggestions,
       h('label', {}, 'Gruppe', group),
       preview,
+      h('div', { class: 'row' }, button('Foto aufnehmen', () => camera.click()), button('Freies Bild suchen', search), camera),
+      message,
+      results,
       h('label', {}, 'Foto, GIF oder kurzes Video vom Gerät', upload),
       h('label', {}, 'Oder Link zu einem Bild', link),
-      h('div', { class: 'row' }, button('Freies Bild suchen', search)),
-      results,
       h('label', { class: 'check' }, hint, 'Deutsch schon vor der Antwort zeigen'),
-      message,
       h('div', { class: 'row' },
         h('button', { class: 'primary', value: 'save' }, 'Speichern'),
         card ? null : h('button', { value: 'another' }, 'Speichern und nächste')),
