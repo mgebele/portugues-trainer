@@ -47,9 +47,10 @@ export async function searchImages(term) {
 
 const isWikimedia = (url) => URL.canParse(url ?? '') && /^https:\/\/(upload|thumb)\.wikimedia\.org$/.test(new URL(url).origin);
 
-// Fuer den Agenten: viele englische Begriffe auf einmal. Die Leitbilder der Artikel kommen mit zwei Anfragen
-// fuer alle. Einzeln und nacheinander in die Suche gehen nur Begriffe ohne sicheres Leitbild: kein Artikel,
-// Weiterleitung auf etwas Allgemeineres ("beach umbrella" -> "Umbrella") oder PNG/SVG, meist ein Schaubild.
+// Fuer den Agenten: viele englische Begriffe auf einmal. Die Leitbilder der Artikel kommen mit wenigen Anfragen
+// fuer alle. PNG und SVG sind dort meist Schaubilder, dann zaehlt das Leitbild des deutschen Artikels zum selben Thema.
+// Einzeln und nacheinander in die Suche gehen nur Begriffe ohne sicheres Leitbild: kein Artikel, nur ein Schaubild
+// oder eine Weiterleitung auf etwas Allgemeineres ("beach umbrella" -> "Umbrella").
 // Liefert je Begriff { term, images: [{ title, about, media }] }.
 export async function findImages(wanted, signal) {
   // Diese Zeichen haben in Seitentiteln eine eigene Bedeutung.
@@ -70,14 +71,22 @@ export async function findImages(wanted, signal) {
     return media?.credit.license && isWikimedia(media.url) ? [{ title: page.title.replace(/^File:/, ''), about, media }] : [];
   };
 
+  const LEAD = { redirects: '1', piprop: 'name', pilimit: '50', pilicense: 'free' };
   const { pages = [], normalized = [], redirects = [] } = await ask('en.wikipedia.org', {
-    titles: terms.join('|'), redirects: '1', prop: 'pageimages|description', piprop: 'name', pilimit: '50', pilicense: 'free',
+    titles: terms.join('|'), prop: 'pageimages|description|langlinks', lllang: 'de', lllimit: '500', ...LEAD,
   });
   const follow = (list, title) => list.find((r) => r.from === title)?.to ?? title;
   const article = (term) => pages.find((page) => page.title === follow(redirects, follow(normalized, term)) && page.pageimage);
-  const names = [...new Set(terms.map((term) => article(term)?.pageimage).filter(Boolean))];
+  const isPhoto = (name) => /\.(jpe?g|gif|webp)$/i.test(name ?? '');
+
+  const german = pages.filter((page) => page.pageimage && !isPhoto(page.pageimage)).flatMap((page) => page.langlinks?.[0]?.title ?? []);
+  const germanPages = german.length ? (await ask('de.wikipedia.org', { titles: german.join('|'), prop: 'pageimages', ...LEAD })).pages ?? [] : [];
+  const germanLead = (page) => germanPages.find((p) => p.title === page.langlinks?.[0]?.title && isPhoto(p.pageimage))?.pageimage;
+
+  const names = [...new Set(terms.map(article).filter(Boolean).flatMap((page) => [page.pageimage, germanLead(page) ?? []].flat()))];
   const files = names.length ? await ask(COMMONS, { titles: names.map((name) => `File:${name}`).join('|'), ...INFO }) : {};
   const sameName = (a, b) => a.replaceAll('_', ' ') === b.replaceAll('_', ' ');
+  const file = (name, page) => usable(files.pages?.find((p) => sameName(p.title, `File:${name}`)), `${page.title}: ${page.description ?? ''}`);
 
   // Ist die Suche ueberlastet, bleiben die schon gefundenen Leitbilder brauchbar. Danach nicht weiter nachbohren.
   let busy = false;
@@ -96,8 +105,8 @@ export async function findImages(wanted, signal) {
   const results = [];
   for (const term of terms) {
     const page = article(term);
-    const lead = page ? usable(files.pages?.find((p) => sameName(p.title, `File:${page.pageimage}`)), `${page.title}: ${page.description ?? ''}`) : [];
-    const sure = lead.length && page.title === follow(normalized, term) && /\.(jpe?g|gif|webp)$/i.test(page.pageimage);
+    const lead = page ? [germanLead(page), page.pageimage].filter(Boolean).flatMap((name) => file(name, page)) : [];
+    const sure = lead.length && page.title === follow(normalized, term) && isPhoto(lead[0].title);
     const images = sure ? lead : [...(await search(term)).flatMap((found) => usable(found)), ...lead];
     results.push({ term, images });
   }
