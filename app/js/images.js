@@ -81,12 +81,12 @@ export async function findImages(wanted, signal) {
 
   const german = pages.filter((page) => page.pageimage && !isPhoto(page.pageimage)).flatMap((page) => page.langlinks?.[0]?.title ?? []);
   const germanPages = german.length ? (await ask('de.wikipedia.org', { titles: german.join('|'), prop: 'pageimages', ...LEAD })).pages ?? [] : [];
-  const germanLead = (page) => germanPages.find((p) => p.title === page.langlinks?.[0]?.title && isPhoto(p.pageimage))?.pageimage;
+  // Genau ein Leitbild je Begriff: Mehr als 50 Titel nimmt die API nicht auf einmal.
+  const leadName = (page) => germanPages.find((p) => p.title === page.langlinks?.[0]?.title && isPhoto(p.pageimage))?.pageimage ?? page.pageimage;
 
-  const names = [...new Set(terms.map(article).filter(Boolean).flatMap((page) => [page.pageimage, germanLead(page) ?? []].flat()))];
+  const names = [...new Set(terms.map(article).filter(Boolean).map(leadName))];
   const files = names.length ? await ask(COMMONS, { titles: names.map((name) => `File:${name}`).join('|'), ...INFO }) : {};
   const sameName = (a, b) => a.replaceAll('_', ' ') === b.replaceAll('_', ' ');
-  const file = (name, page) => usable(files.pages?.find((p) => sameName(p.title, `File:${name}`)), `${page.title}: ${page.description ?? ''}`);
 
   // Ist die Suche ueberlastet, bleiben die schon gefundenen Leitbilder brauchbar. Danach nicht weiter nachbohren.
   let busy = false;
@@ -105,7 +105,7 @@ export async function findImages(wanted, signal) {
   const results = [];
   for (const term of terms) {
     const page = article(term);
-    const lead = page ? [germanLead(page), page.pageimage].filter(Boolean).flatMap((name) => file(name, page)) : [];
+    const lead = page ? usable(files.pages?.find((p) => sameName(p.title, `File:${leadName(page)}`)), `${page.title}: ${page.description ?? ''}`) : [];
     const sure = lead.length && page.title === follow(normalized, term) && isPhoto(lead[0].title);
     const images = sure ? lead : [...(await search(term)).flatMap((found) => usable(found)), ...lead];
     results.push({ term, images });
