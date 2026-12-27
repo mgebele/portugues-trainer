@@ -3,6 +3,7 @@ import { commands } from './commands.js';
 import { MASTERED, sessionCards, nextQueue } from './learn.js';
 import * as store from './store.js';
 import { speak, speechProblem } from './speech.js';
+import { suggestGerman, suggestPortuguese } from './dictionary.js';
 
 const root = document.querySelector('main');
 let state;
@@ -247,13 +248,56 @@ function showForm(groupId, card = null, saved = '') {
   let previewUrl = null;
 
   const pt = h('input', { value: card?.pt ?? '', required: true, lang: 'pt-BR', autocapitalize: 'off' });
-  const de = h('input', { value: card?.de ?? '', required: true });
+  const de = h('input', { value: card?.de ?? '', required: true, lang: 'de' });
   const group = h('select', {}, state.groups.map((g) => h('option', { value: g.id }, g.name)));
   group.value = card?.groupId ?? groupId;
   const hint = h('input', { type: 'checkbox', checked: card?.hint ?? false });
   const preview = h('div', {}, mediaNode(media));
   const results = h('div', { class: 'results' });
   const message = h('p', { class: 'muted', 'aria-live': 'polite' }, saved);
+
+  // Ist nur eines der beiden Woerter da, schlaegt das Woerterbuch das andere vor.
+  const suggestions = h('div', { class: 'suggest', 'aria-live': 'polite' });
+  let asked = '';
+
+  async function suggest() {
+    const [from, to, lookup] = pt.value.trim() ? [pt, de, suggestGerman] : [de, pt, suggestPortuguese];
+    const term = from.value.trim();
+    const key = term && !to.value.trim() ? `${from.lang} ${term}` : '';
+    if (key && key === asked) return;
+    asked = key;
+    suggestions.replaceChildren();
+    if (!key) return;
+    const note = (text) => suggestions.replaceChildren(h('p', { class: 'muted' }, text));
+    note('Suche Vorschlag…');
+    try {
+      const found = await lookup(term, wiki);
+      if (asked !== key) return; // inzwischen wurde etwas anderes getippt
+      if (!found.length) return note('Kein Vorschlag im Wörterbuch. Bitte selbst eintragen.');
+      suggestions.replaceChildren(
+        ...found.map((s) => h('button', {
+          type: 'button',
+          onclick: () => { to.value = s.value; asked = ''; suggestions.replaceChildren(); },
+        }, h('strong', { lang: to.lang }, s.value), s.note ? h('small', {}, s.note) : null)),
+        h('p', { class: 'credit' },
+          h('a', { href: 'https://de.wiktionary.org', target: '_blank', rel: 'noopener' }, 'Vorschläge: Wiktionary, CC BY-SA')));
+    } catch (error) {
+      console.warn(error);
+      if (asked !== key) return;
+      asked = '';
+      note('Vorschlag ging nicht. Bist du online? Du kannst das Wort auch selbst eintragen.');
+    }
+  }
+
+  for (const field of [pt, de]) {
+    field.addEventListener('change', suggest);
+    // Eingabetaste holt erst den Vorschlag, statt das halbe Formular abzuschicken.
+    field.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || (pt.value.trim() && de.value.trim())) return;
+      e.preventDefault();
+      suggest();
+    });
+  }
 
   function choose(next, nextFile = null) {
     media = next;
@@ -316,8 +360,10 @@ function showForm(groupId, card = null, saved = '') {
     h('div', { class: 'bar' }, button('Zurück', () => showGroup(groupId), 'link')),
     h('h2', {}, card ? 'Karte ändern' : 'Neue Karte'),
     h('form', { class: 'fields', onsubmit: save },
+      card ? null : h('p', { class: 'muted' }, 'Ein Wort eintragen, das andere schlägt die App vor.'),
       h('label', {}, 'Portugiesisch', pt),
       h('label', {}, 'Deutsch', de),
+      suggestions,
       h('label', {}, 'Gruppe', group),
       preview,
       h('label', {}, 'Foto, GIF oder kurzes Video vom Gerät', upload),
