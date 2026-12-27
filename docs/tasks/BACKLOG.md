@@ -2,7 +2,7 @@
 
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
-| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | OFFEN | wartet auf Freigabe | mittel | Vor dem Start die zwei Fragen im Abschnitt klären |
+| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | OFFEN | wartet auf Freigabe | mittel | Vor dem Start nach dem ChatGPT-Abo fragen |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -13,8 +13,8 @@ erklärt Fehler, gibt Tipps und schlägt die Wörter für morgen vor. So lässt 
 
 **Stand der Regeln bei OpenAI (gelesen am 2026-12-27, vor dem Bauen erneut prüfen):**
 
-- Das Abo nutzen dürfen Open-Source-Programme und lokal laufende Programme. Für bezahlte oder im Internet betriebene
-  Apps gibt es ein [Antragsformular](https://openai.com/form/sign-in-with-chatgpt-interest/).
+- Das Abo nutzen dürfen Open-Source-Programme, persönliche lokal laufende Projekte und ausgewählte private Apps.
+  Für bezahlte oder im Internet betriebene Apps gibt es ein [Antragsformular](https://openai.com/form/sign-in-with-chatgpt-interest/).
 - Die Anmeldung braucht ein kleines Programm auf dem PC, das auf `127.0.0.1` antwortet. Die Webseite auf dem Handy
   kann das allein nicht.
 - Quellen: [Token sharing](https://developers.openai.com/siwc/token-sharing-open-source),
@@ -45,7 +45,5 @@ Repo liegt und (5) `node --test` grün ist. Sonst Stopp nach 15 Runden.
 **Darf selbst entscheiden:** Aufbau des lokalen Programms, Wortlaut der Anweisung an das LLM, Darstellung der Tipps.
 Als Zusatzpaket nur das offizielle OpenAI-SDK, falls nötig.
 
-**Vor dem Start klären (Nutzer):**
-
-1. Hast du ein ChatGPT-Abo (Plus oder Pro), das du dafür nutzen willst? Die Antworten des Nutzers gehen dabei an OpenAI.
-2. Soll das Projekt eine Open-Source-Lizenz bekommen? Heute ist der Code öffentlich, hat aber keine Lizenz.
+**Vor dem Start klären (Nutzer):** Welches ChatGPT-Abo hast du und willst du dafür nutzen? Die Antworten aus der App
+gehen dabei an OpenAI.
