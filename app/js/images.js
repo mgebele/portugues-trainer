@@ -48,7 +48,8 @@ export async function searchImages(term) {
 const isWikimedia = (url) => URL.canParse(url ?? '') && /^https:\/\/(upload|thumb)\.wikimedia\.org$/.test(new URL(url).origin);
 
 // Fuer den Agenten: viele englische Begriffe auf einmal. Die Leitbilder der Artikel kommen mit zwei Anfragen
-// fuer alle, nur Begriffe ohne Leitbild gehen einzeln und nacheinander in die Suche.
+// fuer alle. Einzeln und nacheinander in die Suche gehen nur Begriffe ohne sicheres Leitbild: kein Artikel,
+// Weiterleitung auf etwas Allgemeineres ("beach umbrella" -> "Umbrella") oder PNG/SVG, meist ein Schaubild.
 // Liefert je Begriff { term, images: [{ title, about, media }] }.
 export async function findImages(wanted, signal) {
   // Diese Zeichen haben in Seitentiteln eine eigene Bedeutung.
@@ -72,11 +73,8 @@ export async function findImages(wanted, signal) {
   const { pages = [], normalized = [], redirects = [] } = await ask('en.wikipedia.org', {
     titles: terms.join('|'), redirects: '1', prop: 'pageimages|description', piprop: 'name', pilimit: '50', pilicense: 'free',
   });
-  const article = (term) => {
-    let title = term;
-    for (const list of [normalized, redirects]) title = list.find((r) => r.from === title)?.to ?? title;
-    return pages.find((page) => page.title === title && page.pageimage);
-  };
+  const follow = (list, title) => list.find((r) => r.from === title)?.to ?? title;
+  const article = (term) => pages.find((page) => page.title === follow(redirects, follow(normalized, term)) && page.pageimage);
   const names = [...new Set(terms.map((term) => article(term)?.pageimage).filter(Boolean))];
   const files = names.length ? await ask(COMMONS, { titles: names.map((name) => `File:${name}`).join('|'), ...INFO }) : {};
   const sameName = (a, b) => a.replaceAll('_', ' ') === b.replaceAll('_', ' ');
@@ -97,9 +95,10 @@ export async function findImages(wanted, signal) {
 
   const results = [];
   for (const term of terms) {
-    const lead = article(term);
-    let images = lead ? usable(files.pages?.find((p) => sameName(p.title, `File:${lead.pageimage}`)), `${lead.title}: ${lead.description ?? ''}`) : [];
-    if (!images.length) images = (await search(term)).flatMap((page) => usable(page));
+    const page = article(term);
+    const lead = page ? usable(files.pages?.find((p) => sameName(p.title, `File:${page.pageimage}`)), `${page.title}: ${page.description ?? ''}`) : [];
+    const sure = lead.length && page.title === follow(normalized, term) && /\.(jpe?g|gif|webp)$/i.test(page.pageimage);
+    const images = sure ? lead : [...(await search(term)).flatMap((found) => usable(found)), ...lead];
     results.push({ term, images });
   }
   return results;

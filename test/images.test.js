@@ -21,24 +21,25 @@ function wikimedia(t, answer) {
   return requests;
 }
 
-test('Agent: Leitbilder fuer alle Begriffe mit zwei Anfragen, nur der Rest geht in die Suche', async (t) => {
+test('Agent: sichere Leitbilder mit zwei Anfragen fuer alle, nur der Rest geht in die Suche', async (t) => {
   const requests = wikimedia(t, (host, { titles, gsrsearch }) => {
     if (host === 'en.wikipedia.org') return { query: {
       normalized: [{ from: 'ocean wave', to: 'Ocean wave' }], redirects: [{ from: 'Ocean wave', to: 'Wind wave' }],
-      pages: [{ title: 'Beach', pageimage: 'Beach_1.jpg', description: 'Area of sand' }, { title: 'Wind wave', pageimage: 'Wave.jpg' }, { title: 'Hotel key', missing: true }],
+      pages: [{ title: 'Beach', pageimage: 'Beach_1.jpg', description: 'Area of sand' }, { title: 'Wind wave', pageimage: 'Wave.jpg' }, { title: 'Airport', pageimage: 'Plan.png' }, { title: 'Hotel key', missing: true }],
     } };
     if (gsrsearch) return { query: { pages: [{ ...file('b.jpg'), index: 2 }, { ...file('a.jpg'), index: 1 }] } };
-    assert.equal(titles, 'File:Beach_1.jpg|File:Wave.jpg');
-    return { query: { pages: [file('Wave.jpg'), file('Beach 1.jpg')] } };
+    assert.equal(titles, 'File:Beach_1.jpg|File:Wave.jpg|File:Plan.png');
+    return { query: { pages: [file('Wave.jpg'), file('Beach 1.jpg'), file('Plan.png')] } };
   });
-  const found = await findImages(['Beach', 'ocean wave', 'Hotel|key', 'Beach']);
-  assert.deepEqual(found.map((f) => [f.term, f.images.map((i) => i.title)]), [['Beach', ['Beach 1.jpg']], ['ocean wave', ['Wave.jpg']], ['Hotel key', ['a.jpg', 'b.jpg']]]);
+  const found = await findImages(['Beach', 'ocean wave', 'Airport', 'Hotel|key', 'Beach']);
+  assert.deepEqual(found.map((f) => [f.term, f.images.map((i) => i.title)]), [
+    ['Beach', ['Beach 1.jpg']], ['ocean wave', ['a.jpg', 'b.jpg', 'Wave.jpg']], ['Airport', ['a.jpg', 'b.jpg', 'Plan.png']], ['Hotel key', ['a.jpg', 'b.jpg']]]);
   assert.equal(found[0].images[0].about, 'Beach: Area of sand');
-  assert.deepEqual(found[1].images[0].media, {
+  assert.deepEqual(found[1].images[2].media, {
     type: 'image', url: 'https://thumb.wikimedia.org/500px-Wave.jpg',
     credit: { author: 'Ana & José', license: 'CC BY 4.0', source: 'https://commons.wikimedia.org/wiki/File:Wave.jpg' },
   });
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 5);
 });
 
 test('Agent: nur Bilder mit Lizenz und von Wikimedia', async (t) => {

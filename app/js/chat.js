@@ -19,11 +19,13 @@ export function createChat(app, { open = false } = {}) {
   const foot = h('div', { class: 'chat-foot' });
   const box = h('aside', { id: 'chat', 'aria-label': 'Assistent' }, toggle, h('div', { id: 'chat-body' }, log, foot));
 
+  // Aufgeklappt oder Fussbereich anders hoch: Das Neueste bleibt sichtbar.
+  new ResizeObserver(() => { log.scrollTop = log.scrollHeight; }).observe(log);
+
   const isOpen = () => box.classList.contains('open');
   function setOpen(value) {
     box.classList.toggle('open', value);
     toggle.setAttribute('aria-expanded', String(value));
-    if (value) log.scrollTop = log.scrollHeight;
   }
 
   function add(...nodes) {

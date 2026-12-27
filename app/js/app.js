@@ -187,6 +187,7 @@ function showCard(session) {
       speechProblem() ? h('p', { class: 'muted' }, speechProblem()) : null,
       creditNode(card.media?.credit),
     ].filter(Boolean));
+    root.scrollTo(0, root.scrollHeight); // "Weiter" soll neben dem Chat sichtbar sein; ohne Chat scrollt root nicht
     speak(card.pt);
   }
 
