@@ -5,7 +5,9 @@
 | PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
-| PT-4 | Agent als Zentrum der App: erste Stufe am PC | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer entscheidet über das Konzept |
+| PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | IN ARBEIT (Stufe 1) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Stufe 1 bauen: Chat, Gruppen mit Wörtern und Bildern anlegen |
+| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | PT-4 fertig | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer entscheidet über die Reihenfolge |
+| PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | - | VORSCHLAG | wartet auf Freigabe | groß | Nutzer entscheidet, für wen die Konten sind |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -86,7 +88,7 @@ aufwendiger. Billiger zum Ausprobieren wäre ein Duell zu zweit an einem Handy.
 
 **Größe:** groß. **Vor dem Start:** Ja des Nutzers, Aufgabe genauer planen und Fragenprobe.
 
-### PT-4: Agent als Zentrum der App: erste Stufe am PC
+### PT-4: Agent als Zentrum der App, mit Chat
 
 Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-27. Anlass: Wunsch des Nutzers, dass ein
 Agent im Mittelpunkt steht, alles sieht und alles steuern kann. Ohne Agent bleibt die Basis nutzbar.
@@ -97,14 +99,15 @@ Agent im Mittelpunkt steht, alles sieht und alles steuern kann. Ohne Agent bleib
    Satz Begründung.
 2. Üben: Prüfen läuft sofort und ohne KI. Bei einem Fehler kommt die Erklärung des Agenten nach, ohne aufzuhalten.
 3. Nach der Runde: kurze Auswertung, Vorschläge für neue Karten, Notiz für das nächste Mal.
-4. Jederzeit: Textfeld für Fragen und Aufträge, z. B. "leg mir 10 Wörter fürs Badezimmer an".
+4. Jederzeit: Chat, der auf jeder Seite sichtbar ist. Aufträge wie "ich reise bald nach Rio, leg mir eine Gruppe dazu
+   an": Der Agent findet passende Wörter und freie Bilder und legt alles an (Nutzer, 2026-12-27).
 
 **Rechte:**
 
 | Aktion | Agent |
 |---|---|
 | Alles lesen, Runde zusammenstellen, erklären, Notizen schreiben | darf er allein |
-| Karten und Gruppen anlegen oder ändern | erst nach Antippen des Nutzers |
+| Karten und Gruppen anlegen oder ändern | direkt, wenn der Nutzer es im Chat verlangt, mit "Rückgängig"; eigene Vorschläge erst nach Antippen |
 | Löschen | nur mit Rückfrage je Fall |
 | Level, Fälligkeit und richtig/falsch | nie, das bleibt in `app/js/learn.js` |
 
@@ -113,14 +116,42 @@ kommen Werkzeuge für Runde, Bildsuche und Notizen. Der Anbieter steckt hinter e
 Programm mit ChatGPT, am Handy später ein anderer. Notizen sind sichtbar und löschbar. Ohne Anbieter wählt `learn.js`
 die Karten wie bisher.
 
-**Erste Stufe (Goal):** Am PC (1) stellt der Agent eine Runde zusammen und begründet sie, (2) erklärt er einen Fehler
-während der Runde, (3) schreibt er danach eine Notiz, die er beim nächsten Start nutzt, (4) schlägt er Karten vor, die
-erst nach Antippen gespeichert werden, (5) läuft die App ohne Agent wie heute und (6) ist `node --test` grün. Sonst
-Stopp nach 15 Runden.
+**Stufe 1 (Goal):** Am PC (1) ist der Chat auf jeder Seite erreichbar, (2) legt ein Auftrag im Chat eine Gruppe mit
+passenden Wörtern und Bildern an, die man rückgängig machen kann, (3) beantwortet der Agent Fragen zu Fehlern aus den
+echten Antworten und startet auf Wunsch eine Runde, (4) löscht er nichts ohne Rückfrage, (5) läuft die App ohne Agent
+wie heute und (6) ist `node --test` grün. Sonst Stopp nach 15 Runden.
 
-**Größe:** mittel. **Gehört nicht dazu:** Handy, Sprache, Spiele (PT-2, PT-3).
+**Stufe 2 (Goal):** Der Agent (1) schlägt beim Öffnen die Runde für heute mit Begründung vor, (2) erklärt einen Fehler
+während der Runde und (3) schreibt danach eine Notiz, die er beim nächsten Start nutzt. Sonst Stopp nach 15 Runden.
+
+**Größe:** mittel je Stufe. **Gehört nicht dazu:** Handy (PT-5), Konten (PT-6), Sprache, Spiele (PT-2, PT-3).
 
 **Schon entschieden:** fest GPT-6 Luna, kein Ausweichen auf teurere Modelle (Nutzer, 2026-12-27).
 
 **Größtes Risiko:** Am Handy gibt es den Agenten damit noch nicht, und PC und Handy haben getrennte Lernstände.
-**Vor dem Start:** Ja des Nutzers und Fragenprobe.
+
+### PT-5: Agent am Handy über das Heimnetz
+
+Idee des Nutzers vom 2026-12-27. Ausgearbeitet von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Idee:** Das Programm auf dem PC ist auch im Heimnetz erreichbar. Der Nutzer meldet sich am PC bei ChatGPT an und nutzt
+die App dann am Handy. Der PC muss dafür laufen.
+
+**Zu lösen:** Kopplung mit einem Code, weil das Programm Zugang zum bezahlten Konto hat. Ein gemeinsamer Lernstand für
+PC und Handy. Ohne `https` erlaubt der Browser am Handy weder Installation noch Offline-Betrieb noch Mikrofon.
+
+**Annahme:** Die OpenAI-Regel für lokal betriebene Apps gilt auch dafür. Das Heimnetz wird dort nicht ausdrücklich
+genannt. **Größe:** mittel. **Vor dem Start:** Ja des Nutzers.
+
+### PT-6: Konten: Anmeldung mit Google oder E-Mail
+
+Idee des Nutzers vom 2026-12-27. Ausgearbeitet von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Idee:** Anmeldung mit Google oder mit E-Mail und Passwort. Nutzen: ein Lernstand auf allen Geräten und eigene Konten
+für andere Personen.
+
+**Einschätzung (Empfehlung, keine Entscheidung):** Sinnvoll nach dem Agenten. Passwörter nicht selbst verwalten, sondern
+einen fertigen Dienst nehmen. Die App bleibt ohne Konto nutzbar. Das Konto ersetzt die Anmeldung bei ChatGPT nicht.
+Bei fremden Nutzern kommen Datenschutz, Passwort-Rücksetzung und Kontolöschung dazu.
+
+**Größe:** groß. **Vor dem Start:** Ja des Nutzers zu Dienst und möglichen Kosten, Entscheidung für wen, Fragenprobe.
