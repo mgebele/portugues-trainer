@@ -45,7 +45,7 @@ export async function searchImages(term) {
   return [...lead.filter((page) => page.imageinfo), ...inOrder(found)].map(toMedia);
 }
 
-const isWikimedia = (url) => URL.canParse(url ?? '') && /^https:\/\/(upload|thumb)\.wikimedia\.org$/.test(new URL(url).origin);
+export const isWikimedia = (url) => URL.canParse(url ?? '') && /^https:\/\/(upload|thumb)\.wikimedia\.org$/.test(new URL(url).origin);
 
 // Fuer den Agenten: viele englische Begriffe auf einmal. Die Leitbilder der Artikel kommen mit wenigen Anfragen
 // fuer alle. PNG und SVG sind dort meist Schaubilder, dann zaehlt das Leitbild des deutschen Artikels zum selben Thema.

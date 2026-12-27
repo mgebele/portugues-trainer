@@ -6,7 +6,7 @@ import { speak, speechProblem } from './speech.js';
 import { suggestGerman, suggestPortuguese } from './dictionary.js';
 import { coachAvailable } from './coach.js';
 import { button, h } from './dom.js';
-import { searchImages, wiki } from './images.js';
+import { isWikimedia, searchImages, wiki } from './images.js';
 
 const root = document.querySelector('main');
 let state;
@@ -48,7 +48,7 @@ function mediaNode(media, alt = '') {
     });
   } else {
     // Wikimedia erlaubt CORS; so kann der Service Worker die Bilder sauber zwischenspeichern.
-    if (media.url.startsWith('https://upload.wikimedia.org/')) el.crossOrigin = 'anonymous';
+    if (isWikimedia(media.url)) el.crossOrigin = 'anonymous';
     el.src = media.url;
   }
   return h('div', { class: 'media' }, el);

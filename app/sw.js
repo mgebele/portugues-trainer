@@ -12,7 +12,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  const image = url.origin === 'https://upload.wikimedia.org';
+  const image = /^https:\/\/(upload|thumb)\.wikimedia\.org$/.test(url.origin);
   // Das lokale Programm und seine Anmeldung laufen immer am Speicher vorbei.
   if (url.origin === self.location.origin && /^\/(coach|auth)\//.test(url.pathname)) return;
   if (request.method !== 'GET' || (!image && url.origin !== self.location.origin)) return;
