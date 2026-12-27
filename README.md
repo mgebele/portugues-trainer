@@ -26,6 +26,12 @@ Jeder Stand auf `main` wird nach bestandenen Tests automatisch veröffentlicht (
 - Eine falsche Antwort senkt das Level nicht. Freies Üben hebt es nicht.
 - Akzente, Artikel, Großschreibung und Satzzeichen sind egal.
 
+## Wortvorschläge
+
+Beim Anlegen einer Karte reicht ein Wort, die App schlägt das andere vor. Quelle sind die Übersetzungstabellen im
+deutschen Wiktionary (CC BY-SA). Für Redewendungen und seltenere Wörter gibt es oft keinen Eintrag.
+Das gesuchte Wort geht dabei an Wiktionary.
+
 ## Aufbau
 
 | Datei | Aufgabe |
@@ -34,6 +40,7 @@ Jeder Stand auf `main` wird nach bestandenen Tests automatisch veröffentlicht (
 | `app/js/commands.js` | alle Aktionen mit Beschreibung und Parametern |
 | `app/js/store.js` | Speicherung und Sicherung |
 | `app/js/speech.js` | Aussprache |
+| `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
 | `app/js/app.js` | Oberfläche |
 | `tools/make_seed.mjs` | erzeugt die Startkarten samt Bildnachweis |
 
