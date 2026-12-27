@@ -32,6 +32,12 @@ Beim Anlegen einer Karte reicht ein Wort, die App schlägt das andere vor. Quell
 deutschen Wiktionary (CC BY-SA). Für Redewendungen und seltenere Wörter gibt es oft keinen Eintrag.
 Das gesuchte Wort geht dabei an Wiktionary.
 
+## Wörter aus dem Alltag
+
+"Neues Wort" auf der Startseite legt die Karte in der Gruppe "Alltag" an. Das Bild kommt von der Kamera oder aus den
+freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia).
+Eigene Fotos werden verkleinert und bleiben auf dem Gerät.
+
 ## Aufbau
 
 | Datei | Aufgabe |
