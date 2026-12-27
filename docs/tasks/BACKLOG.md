@@ -2,7 +2,9 @@
 
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
-| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | OFFEN | wartet auf Freigabe | mittel | Vor dem Start nach dem ChatGPT-Abo fragen |
+| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | IN ARBEIT | freigegeben am 27.12.2026 | mittel | Test am PC bauen, danach meldet sich der Nutzer selbst an |
+| PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
+| PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -47,3 +49,28 @@ Als Zusatzpaket nur das offizielle OpenAI-SDK, falls nötig.
 
 **Vor dem Start klären (Nutzer):** Welches ChatGPT-Abo hast du und willst du dafür nutzen? Die Antworten aus der App
 gehen dabei an OpenAI.
+
+### PT-2: Spielidee: Überlebens-Simulation mit Figur
+
+Idee des Nutzers vom 2026-12-27. Notiert von: Claude Code, Modell Claude Sonnet 5.6 (claude-sonnet-5-6).
+
+**Idee:** Eine Figur braucht etwas. Du musst es auf Portugiesisch sagen, z. B. dass du Durst hast und Wasser trinken
+willst. Gelingt das nicht, passiert der Figur etwas, zum Beispiel verdurstet sie.
+
+**Einschätzung (Empfehlung, keine Entscheidung):** Das übt selbst formulieren statt wiedererkennen. Ein LLM kann
+bewerten, ob der Satz verständlich war, und erklären, was falsch war. Vorschlag: Bei Fehlern bringt die Figur erst das
+Falsche, erst nach mehreren Versuchen geht es schief. Erster Schnitt: eine Szene am Esstisch mit fünf Bedürfnissen.
+
+**Größe:** groß. **Vor dem Start:** Ja des Nutzers, Aufgabe genauer planen und Fragenprobe.
+
+### PT-3: Spielidee: gegen andere spielen
+
+Idee des Nutzers vom 2026-12-27, ausdrücklich für die Zukunft. Notiert von: Claude Code, Modell Claude Sonnet 5.6
+(claude-sonnet-5-6).
+
+**Idee:** Online gegen andere spielen, falls es ein sinnvolles Spiel dafür gibt.
+
+**Einschätzung (Empfehlung, keine Entscheidung):** Online braucht einen Server und Konten und ist damit deutlich
+aufwendiger. Billiger zum Ausprobieren wäre ein Duell zu zweit an einem Handy.
+
+**Größe:** groß. **Vor dem Start:** Ja des Nutzers, Aufgabe genauer planen und Fragenprobe.
