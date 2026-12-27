@@ -2,9 +2,10 @@
 
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
-| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | du hast einmal Tipps mit dem günstigen Modell geholt | OFFEN (läuft mit echtem Konto, günstiges Modell noch nicht getestet) | freigegeben am 27.12.2026 | mittel | Nutzer startet das Programm neu und holt Tipps |
+| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
+| PT-4 | Agent als Zentrum der App: erste Stufe am PC | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer entscheidet über das Konzept |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -56,7 +57,7 @@ ChatGPT-Plus-Abo.
 
 **Test des Nutzers am 2026-12-27:** Anmeldung, Tipps und Wortliste funktionieren mit echtem Konto. Dabei lief GPT-6.3
 Astra, weil das Programm das erste Modell der Liste nahm. Nutzerentscheidung: immer das günstigste Modell. Seitdem fest
-GPT-6 Luna mit wenig Nachdenken, ohne Ausweichen. Offen: ob die Tipps damit gut genug sind.
+GPT-6 Luna mit wenig Nachdenken, ohne Ausweichen. Urteil des Nutzers zu den Tipps damit: gut genug.
 
 Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: mittel, teures Modell gewählt und bei der Abnahme übersehen
 
@@ -84,3 +85,42 @@ Idee des Nutzers vom 2026-12-27, ausdrücklich für die Zukunft. Notiert von: Cl
 aufwendiger. Billiger zum Ausprobieren wäre ein Duell zu zweit an einem Handy.
 
 **Größe:** groß. **Vor dem Start:** Ja des Nutzers, Aufgabe genauer planen und Fragenprobe.
+
+### PT-4: Agent als Zentrum der App: erste Stufe am PC
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-27. Anlass: Wunsch des Nutzers, dass ein
+Agent im Mittelpunkt steht, alles sieht und alles steuern kann. Ohne Agent bleibt die Basis nutzbar.
+
+**Ablauf einer Lernrunde:**
+
+1. App öffnen: Der Agent liest Karten, Antworten und seine Notizen und stellt die Runde für heute zusammen, mit einem
+   Satz Begründung.
+2. Üben: Prüfen läuft sofort und ohne KI. Bei einem Fehler kommt die Erklärung des Agenten nach, ohne aufzuhalten.
+3. Nach der Runde: kurze Auswertung, Vorschläge für neue Karten, Notiz für das nächste Mal.
+4. Jederzeit: Textfeld für Fragen und Aufträge, z. B. "leg mir 10 Wörter fürs Badezimmer an".
+
+**Rechte:**
+
+| Aktion | Agent |
+|---|---|
+| Alles lesen, Runde zusammenstellen, erklären, Notizen schreiben | darf er allein |
+| Karten und Gruppen anlegen oder ändern | erst nach Antippen des Nutzers |
+| Löschen | nur mit Rückfrage je Fall |
+| Level, Fälligkeit und richtig/falsch | nie, das bleibt in `app/js/learn.js` |
+
+**Aufbau:** Die Schleife des Agenten läuft in der App (`app/js/agent.js`), seine Werkzeuge sind die `commands`. Dazu
+kommen Werkzeuge für Runde, Bildsuche und Notizen. Der Anbieter steckt hinter einer einzigen Funktion: am PC das lokale
+Programm mit ChatGPT, am Handy später ein anderer. Notizen sind sichtbar und löschbar. Ohne Anbieter wählt `learn.js`
+die Karten wie bisher.
+
+**Erste Stufe (Goal):** Am PC (1) stellt der Agent eine Runde zusammen und begründet sie, (2) erklärt er einen Fehler
+während der Runde, (3) schreibt er danach eine Notiz, die er beim nächsten Start nutzt, (4) schlägt er Karten vor, die
+erst nach Antippen gespeichert werden, (5) läuft die App ohne Agent wie heute und (6) ist `node --test` grün. Sonst
+Stopp nach 15 Runden.
+
+**Größe:** mittel. **Gehört nicht dazu:** Handy, Sprache, Spiele (PT-2, PT-3).
+
+**Schon entschieden:** fest GPT-6 Luna, kein Ausweichen auf teurere Modelle (Nutzer, 2026-12-27).
+
+**Größtes Risiko:** Am Handy gibt es den Agenten damit noch nicht, und PC und Handy haben getrennte Lernstände.
+**Vor dem Start:** Ja des Nutzers und Fragenprobe.
