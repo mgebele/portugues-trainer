@@ -6,8 +6,8 @@
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | IN ARBEIT (Stufe 1) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Stufe 1 bauen: Chat, Gruppen mit Wörtern und Bildern anlegen |
-| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | PT-4 fertig | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer entscheidet über die Reihenfolge |
-| PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | - | VORSCHLAG | wartet auf Freigabe | groß | Nutzer entscheidet, für wen die Konten sind |
+| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | Stufe 1 von PT-4 ist übernommen | OFFEN | freigegeben am 27.12.2026 | mittel | Nach Stufe 1 von PT-4 bauen |
+| PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -137,11 +137,34 @@ Idee des Nutzers vom 2026-12-27. Ausgearbeitet von: Claude Code, Modell Claude O
 **Idee:** Das Programm auf dem PC ist auch im Heimnetz erreichbar. Der Nutzer meldet sich am PC bei ChatGPT an und nutzt
 die App dann am Handy. Der PC muss dafür laufen.
 
-**Zu lösen:** Kopplung mit einem Code, weil das Programm Zugang zum bezahlten Konto hat. Ein gemeinsamer Lernstand für
-PC und Handy. Ohne `https` erlaubt der Browser am Handy weder Installation noch Offline-Betrieb noch Mikrofon.
+**Reihenfolge (Nutzerentscheidung 2026-12-27):** nach Stufe 1 von PT-4, vor Stufe 2 und vor den Konten (PT-6).
+
+**Betroffene Dateien:** `tools/coach/`, `app/js/store.js`, `app/js/app.js`, `test/`, README.
+
+**Goal:** Fertig, wenn (1) das Programm nur mit einem ausdrücklichen Startschalter im Heimnetz erreichbar ist und sonst
+wie bisher nur am PC, (2) ein Gerät erst nach Eingabe eines Codes vom PC-Bildschirm Zugriff bekommt, (3) Handy und PC
+denselben Lernstand samt eigenen Fotos nutzen und keiner den Stand des anderen still überschreibt, (4) der Agent am
+Handy antwortet, (5) die Webseite auf GitHub Pages wie heute läuft und (6) `node --test` grün ist. Sonst Stopp nach 15
+Runden. Den Test mit echtem Handy macht der Nutzer.
+
+**Größe:** mittel. **Gehört nicht dazu:** Zugriff von unterwegs, Konten, `https`, Sprache.
+
+**Schon entschieden:**
+
+- Anmeldung bei ChatGPT nur am PC. Grund: Der Rückruf von OpenAI geht an `127.0.0.1`.
+- Der gemeinsame Lernstand liegt beim Programm auf dem PC, außerhalb des Repos. Der Stand vom Handy kommt einmal über
+  "Sichern" und "Wiederherstellen" dazu.
+- Kopplung ist Pflicht, mit begrenzten Fehlversuchen. Grund: Das Programm hat Zugang zum bezahlten Konto.
+- Host- und Origin-Prüfung bleiben und werden um die Heimnetz-Adresse erweitert.
+- Die Freigabe in der Windows-Firewall erteilt der Nutzer selbst.
+
+**Darf selbst entscheiden:** Aussehen der Kopplung, QR-Code ja oder nein (ohne Zusatzpaket), Dateiformat des Stands.
+
+**Grenzen:** Der PC muss laufen. Ohne `https` erlaubt der Browser am Handy weder Installation noch Offline-Betrieb noch
+Mikrofon, und Daten gehen unverschlüsselt durchs eigene WLAN.
 
 **Annahme:** Die OpenAI-Regel für lokal betriebene Apps gilt auch dafür. Das Heimnetz wird dort nicht ausdrücklich
-genannt. **Größe:** mittel. **Vor dem Start:** Ja des Nutzers.
+genannt.
 
 ### PT-6: Konten: Anmeldung mit Google oder E-Mail
 
