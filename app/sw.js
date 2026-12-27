@@ -2,7 +2,7 @@
 // einmal geladene Wikimedia-Bilder direkt aus dem Speicher.
 const CACHE = 'portugues-v1';
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png',
-  'js/app.js', 'js/commands.js', 'js/learn.js', 'js/store.js', 'js/speech.js', 'js/seed.js', 'js/dictionary.js'];
+  'js/app.js', 'js/commands.js', 'js/learn.js', 'js/store.js', 'js/speech.js', 'js/seed.js', 'js/dictionary.js', 'js/coach.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -12,6 +12,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   const image = url.origin === 'https://upload.wikimedia.org';
+  // Der lokale Coach und seine Anmeldung laufen immer am Speicher vorbei.
+  if (url.origin === self.location.origin && /^\/(coach|auth)\//.test(url.pathname)) return;
   if (request.method !== 'GET' || (!image && url.origin !== self.location.origin)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

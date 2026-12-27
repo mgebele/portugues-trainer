@@ -78,6 +78,10 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
 .suggest:empty { display: none; }
 .suggest button { text-align: left; }
 .suggest small { display: block; color: var(--muted); font-size: .75rem; }
+.title { margin-bottom: .8rem; }
+.problem { color: var(--wrong); }
+.tips { padding-left: 1.1rem; }
+.tips li { margin-bottom: .6rem; }
 .list { list-style: none; padding: 0; }
 .list button { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .7rem; align-items: center; width: 100%; text-align: left; margin-bottom: .4rem; padding: .4rem .7rem .4rem .4rem; }
 .list .media { border-radius: .5rem; }
