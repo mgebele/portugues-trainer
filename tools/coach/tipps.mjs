@@ -3,6 +3,10 @@
 import { CoachError, errorCode, logFailure, request } from './fehler.mjs';
 
 const API = 'https://api.openai.com/v1';
+// Fest das guenstigste Modell (Nutzerentscheidung 2026-12-27). Nie von selbst auf ein anderes ausweichen:
+// GPT-6.3 Astra steht in der Liste von OpenAI vorn und kostet je Token das 80-fache.
+const MODEL = 'gpt-6-luna';
+const EFFORT = 'low';
 const MAX_ANSWER = 200_000; // Zeichen
 const MAX_LOG = 200;
 
@@ -128,15 +132,18 @@ export async function getTips({ fetch, token, input, signal }) {
   const catalog = await request(fetch, `${API}/models`, { headers, signal });
   if (!catalog.ok) throw await failed('Modell-Liste', catalog);
   const { models } = await catalog.json().catch(() => ({}));
-  // ponytail: erstes angebotenes Modell in der Reihenfolge von OpenAI; Auswahl erst, wenn es noetig wird.
-  const model = Array.isArray(models) && models.find((m) => m?.visibility === 'list' && typeof m.slug === 'string');
-  if (!model) throw new CoachError('Für dieses Konto bietet ChatGPT kein Modell an.', { code: 'models' });
+  const offered = (Array.isArray(models) ? models : []).filter((m) => m?.visibility === 'list' && typeof m.slug === 'string');
+  const model = offered.find((m) => m.slug === MODEL);
+  if (!model) {
+    throw new CoachError(`Das günstige Modell ${MODEL} ist für dieses Konto nicht verfügbar. Es wurde nichts angefragt. Angeboten: ${offered.map((m) => m.slug).join(', ') || 'keins'}.`, { code: 'models' });
+  }
 
   const response = await request(fetch, `${API}/responses`, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify({
       model: model.slug,
+      reasoning: { effort: EFFORT },
       instructions: INSTRUCTIONS,
       input: [{ role: 'user', content: JSON.stringify(input) }],
       text: { format: { type: 'json_schema', name: 'coach', strict: true, schema: SCHEMA } },

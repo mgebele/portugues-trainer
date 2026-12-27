@@ -65,7 +65,8 @@ async function setup(t, dir) {
         });
       }
       case 'https://api.openai.com/v1/models': return Response.json({ models: [
-        { slug: 'versteckt', visibility: 'hide' }, { slug: 'modell-1', display_name: 'Modell 1', visibility: 'list' }] });
+        { slug: 'gpt-6.3-astra', display_name: 'GPT-6.3-Astra', visibility: 'list' },
+        { slug: 'gpt-6-luna', display_name: 'GPT-6-Luna', visibility: 'list' }] });
       case 'https://api.openai.com/v1/responses': return new Response(fake.stream);
       default: throw new Error(`Unerwarteter Aufruf: ${url}`);
     }
@@ -169,11 +170,12 @@ test('Vom Rueckruf bis zu den Tipps, ohne Geheimnisse in Datei, Antwort oder Log
   const tips = await post('tips', coachInput(state));
   assert.equal(tips.status, 200);
   assert.deepEqual(tips.json(), {
-    model: 'Modell 1', mistakes: [{ cardId: 'a', explanation: 'Das ist Spanisch.' }], tips: ['Laut sprechen.'], words: [{ cardId: 'b', reason: 'Fällig.' }],
+    model: 'GPT-6-Luna', mistakes: [{ cardId: 'a', explanation: 'Das ist Spanisch.' }], tips: ['Laut sprechen.'], words: [{ cardId: 'b', reason: 'Fällig.' }],
   });
   const [{ body, auth }] = called('/v1/responses');
   assert.equal(auth, 'Bearer GEHEIM-access-1');
-  assert.equal(body.model, 'modell-1');
+  assert.equal(body.model, 'gpt-6-luna');
+  assert.deepEqual(body.reasoning, { effort: 'low' });
   assert.equal(body.store, false);
   assert.equal(body.stream, true);
   assert.equal(body.text.format.type, 'json_schema');
@@ -362,4 +364,15 @@ test('Service Worker laesst Coach und Anmeldung am Speicher vorbei', async () =>
   assert.equal(handled('/coach/status'), false);
   assert.equal(handled('/auth/callback?code=x'), false);
   assert.equal(handled('/js/coach.js'), true);
+});
+
+test('fehlt das guenstige Modell, wird nie ein anderes genommen', async (t) => {
+  const { fake, login, post, called } = await setup(t);
+  await login();
+  fake.override = { 'https://api.openai.com/v1/models': () => Response.json({ models: [
+    { slug: 'gpt-6.3-astra', display_name: 'GPT-6.3-Astra', visibility: 'list' }, { slug: 'gpt-6-luna', visibility: 'hide' }] }) };
+  const result = await post('tips', { snapshot: { groups: [], cards: [], mistakes: [] }, log: [] });
+  assert.equal(result.status, 502);
+  assert.match(result.json().error, /gpt-6-luna.*Angeboten: gpt-6\.3-astra/);
+  assert.equal(called('/responses').length, 0);
 });
