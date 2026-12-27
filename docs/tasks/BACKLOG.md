@@ -8,7 +8,7 @@
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | IN ARBEIT (Stufe 1) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Stufe 1 bauen: Chat, Gruppen mit Wörtern und Bildern anlegen |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | Stufe 1 von PT-4 ist übernommen | OFFEN | freigegeben am 27.12.2026 | mittel | Nach Stufe 1 von PT-4 bauen |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
-| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | PT-5 fertig | OFFEN | wartet auf Freigabe | mittel | Nach PT-5 bauen, vor Stufe 2 von PT-4 |
+| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | PT-5 fertig | OFFEN | freigegeben am 27.12.2026 | mittel | Nach PT-5 bauen, vor Stufe 2 von PT-4 |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
