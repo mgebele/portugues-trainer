@@ -1,15 +1,19 @@
-// Verbindung zum Coach (tools/coach). Den gibt es nur, wenn die App vom lokalen Programm kommt.
-import { commands } from './commands.js';
-
-const MAX_LOG = 200;
+// Verbindung zum lokalen Programm (tools/coach). Das gibt es nur, wenn die App von dort kommt.
 
 // Immer POST: So kommt nie eine Antwort aus dem Speicher des Service Workers.
-export async function callCoach(action, data = {}) {
-  const response = await fetch(`./coach/${action}`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data),
-  });
+export async function callCoach(action, data = {}, signal) {
+  let response;
+  try {
+    response = await fetch(`./coach/${action}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal,
+    });
+  } catch {
+    signal?.throwIfAborted();
+    throw new Error('Das Programm auf dem PC antwortet nicht. Läuft es noch?');
+  }
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error ?? 'Der Coach antwortet nicht.');
+  signal?.throwIfAborted();
+  if (!response.ok) throw Object.assign(new Error(result.error ?? 'Das Programm auf dem PC antwortet nicht.'), { status: response.status });
   return result;
 }
 
@@ -21,5 +25,3 @@ export async function coachAvailable(hostname = globalThis.location?.hostname) {
     return false;
   }
 }
-
-export const coachInput = (state) => ({ snapshot: commands.snapshot.run(state), log: state.log.slice(-MAX_LOG) });

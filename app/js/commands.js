@@ -1,5 +1,5 @@
 // Alle Aktionen der App an einer Stelle. Die Oberflaeche ruft sie auf;
-// ein spaeteres LLM bekommt dieselbe Liste als Werkzeuge (name, description, params).
+// der Agent bekommt eine Auswahl davon als Werkzeuge (siehe agent.js).
 // Jede Aktion nimmt und liefert reine JSON-Daten.
 import { isCorrect, isDue, afterAnswer } from './learn.js';
 
@@ -93,8 +93,17 @@ export const commands = {
     },
   },
 
+  getAnswers: {
+    description: 'Die letzten Antworten, neueste zuerst: Zeitpunkt, Karte, Eingabe, richtig oder falsch, Level davor.',
+    params: { limit: 'number?' },
+    run(state, { limit = 50 } = {}) {
+      return state.log.slice(-Math.max(1, limit)).reverse()
+        .map(({ t, cardId, pt, answer, correct, level }) => ({ t, cardId, pt, answer, correct, level }));
+    },
+  },
+
   snapshot: {
-    description: 'Lernstand fuer einen Coach: Gruppen, Karten mit Level, haeufigste Fehler. Ohne Bilder.',
+    description: 'Lernstand: Gruppen, Karten mit Level, haeufigste Fehler. Ohne Bilder.',
     params: {},
     run(state) {
       return {

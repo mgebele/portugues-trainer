@@ -4,26 +4,22 @@ import { MASTERED, sessionCards, nextQueue } from './learn.js';
 import * as store from './store.js';
 import { speak, speechProblem } from './speech.js';
 import { suggestGerman, suggestPortuguese } from './dictionary.js';
-import { callCoach, coachAvailable, coachInput } from './coach.js';
+import { coachAvailable } from './coach.js';
+import { button, h } from './dom.js';
+import { searchImages, wiki } from './images.js';
 
 const root = document.querySelector('main');
 let state;
 
-// Kleiner DOM-Helfer. Texte landen immer als Text, nie als HTML.
-function h(tag, props = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (value == null || value === false) continue;
-    if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
-    else if (key in el && key !== 'list') el[key] = value;
-    else el.setAttribute(key, value);
-  }
-  el.append(...children.flat().filter((c) => c != null && c !== false));
-  return el;
-}
+// Zeichnet die offene Ansicht neu, wenn der Agent etwas geaendert hat. Leer, solange der Nutzer lernt oder ein Formular ausfuellt.
+let redraw = null;
 
-const show = (...nodes) => { root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
-const button = (label, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, label);
+const show = (...nodes) => {
+  redraw = null;
+  root.replaceChildren(...nodes.flat().filter(Boolean));
+  window.scrollTo(0, 0);
+  root.scrollTo(0, 0); // neben dem Chat scrollt nur dieser Bereich
+};
 const isWeb = (url) => /^https?:\/\//i.test(url ?? '');
 const cardsOf = (groupId) => state.cards.filter((c) => c.groupId === groupId);
 
@@ -97,11 +93,8 @@ function showHome() {
   const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: (e) => restore(e.target.files[0]) });
   const newGroup = h('input', { placeholder: 'Neue Gruppe', 'aria-label': 'Name der neuen Gruppe', required: true });
 
-  const quick = h('div', { class: 'quick' }, button('Neues Wort', quickAdd, 'primary'));
-  hasCoach.then((yes) => yes && quick.append(button('Coach', showCoach)));
-
   show(
-    quick,
+    h('div', { class: 'quick' }, button('Neues Wort', quickAdd, 'primary')),
     state.groups.map(groupPanel),
     mistakes.length ? h('section', { class: 'panel' },
       h('h2', {}, 'Meine Fehler'),
@@ -115,6 +108,7 @@ function showHome() {
       h('p', { class: 'muted' }, 'Dein Lernstand liegt nur auf diesem Gerät.'),
       h('div', { class: 'row' }, button('Sichern', backup, 'link'), button('Wiederherstellen', () => fileInput.click(), 'link')),
       fileInput));
+  redraw = showHome;
 }
 
 // Im Alltag gelernte Woerter landen ohne Umweg in der Gruppe "Alltag".
@@ -152,11 +146,15 @@ function startSession(title, cards) {
 }
 
 function showCard(session) {
+  // Der Agent kann inzwischen Karten der Runde geloescht haben.
+  const queue = session.queue.filter((id) => state.cards.some((c) => c.id === id));
+  session = { ...session, queue, total: session.total - session.queue.length + queue.length };
   if (!session.queue.length) {
     show(h('section', { class: 'panel center' },
       h('h2', {}, 'Geschafft'),
       h('p', {}, `Alle ${session.total} Karten richtig.`),
       button('Zur Übersicht', showHome, 'primary')));
+    redraw = () => {}; // Runde vorbei, eine neue darf beginnen
     return;
   }
   const card = state.cards.find((c) => c.id === session.queue[0]);
@@ -174,6 +172,7 @@ function showCard(session) {
   async function check(e) {
     e.preventDefault();
     if (result) return showCard({ ...session, queue: nextQueue(session.queue, result.correct) });
+    if (!state.cards.includes(card)) return showCard(session);
     if (!input.value.trim()) return input.focus();
     submit.disabled = true;
     result = await run('submitAnswer', { cardId: card.id, answer: input.value });
@@ -200,85 +199,11 @@ function showCard(session) {
   input.focus();
 }
 
-// ---------- Coach (nur mit dem lokalen Programm aus tools/coach) ----------
-
-const hasCoach = coachAvailable();
-
-function showCoach() {
-  const box = h('section', { class: 'panel', 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Verbinde…'));
-  const note = (text) => h('p', { class: 'muted' }, text);
-  const fill = (...nodes) => box.replaceChildren(...nodes.flat().filter(Boolean));
-
-  // Fuehrt eine Aktion aus und zeigt danach wieder den Stand, bei Fehlern mit Meldung.
-  const attempt = (busy, action) => async () => {
-    fill(note(busy));
-    try {
-      await action();
-    } catch (error) {
-      refresh(error.message);
-    }
-  };
-  const login = attempt('Weiter zu ChatGPT…', async () => location.assign((await callCoach('login')).url));
-  const logout = attempt('Melde ab…', async () => { await callCoach('logout'); await refresh(); });
-  const ask = attempt('ChatGPT liest deine Antworten. Das kann eine Minute dauern…', async () => {
-    showTips(await callCoach('tips', coachInput(state)));
-  });
-
-  const account = () => h('div', { class: 'row' },
-    h('a', { class: 'muted', href: 'https://chatgpt.com/settings/usage', target: '_blank', rel: 'noopener' }, 'Nutzung verwalten'),
-    button('Abmelden', logout, 'link'));
-
-  async function refresh(problem = '') {
-    let status;
-    try {
-      status = await callCoach('status');
-    } catch {
-      return fill(note('Das Coach-Programm auf dem PC antwortet nicht. Läuft es noch?'), button('Nochmal versuchen', () => refresh()));
-    }
-    const message = problem || status.message;
-    const warning = message ? h('p', { class: 'problem' }, message) : null;
-    if (!status.signedIn) {
-      return fill(warning, h('p', {}, 'ChatGPT erklärt deine Fehler und schlägt Wörter für morgen vor.'), button('Mit ChatGPT anmelden', login, 'primary'));
-    }
-    if (!status.plan) {
-      return fill(warning, h('p', {}, 'Du bist angemeldet. Die Nutzung deines ChatGPT-Abos ist noch nicht erlaubt.'),
-        button('Nutzung erlauben', login, 'primary'), account());
-    }
-    return fill(warning,
-      state.log.length ? button('Tipps holen', ask, 'primary')
-        : h('p', {}, 'Hier gibt es noch keine Antworten. Übe erst ein paar Karten oder lade eine Sicherung vom Handy.'),
-      note('Nutzt dein ChatGPT-Abo.'), account());
-  }
-
-  function showTips({ model, mistakes, tips, words }) {
-    const withCard = (items) => items.flatMap((item) => {
-      const card = state.cards.find((c) => c.id === item.cardId);
-      return card ? [{ ...item, card }] : [];
-    });
-    const entry = ({ card }, text) => h('li', {}, h('strong', { lang: 'pt-BR' }, card.pt), ` ${card.de}`, h('p', {}, text));
-    const part = (title, items) => (items.length ? [h('h2', {}, title), h('ul', { class: 'tips' }, items)] : []);
-    const chosen = withCard(words);
-    fill(
-      part('Deine Fehler', withCard(mistakes).map((m) => entry(m, m.explanation))),
-      part('Tipps', tips.map((tip) => h('li', {}, tip))),
-      part('Wörter für morgen', chosen.map((w) => entry(w, w.reason))),
-      chosen.length ? button('Diese Wörter üben', () => startSession('Vom Coach', chosen.map((w) => w.card)), 'primary') : null,
-      note(`Von ChatGPT (${model}), kann Fehler enthalten. Nutzt dein ChatGPT-Abo.`),
-      h('div', { class: 'row' }, button('Neue Tipps holen', ask)), account());
-  }
-
-  show(
-    h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
-    h('h2', { class: 'title' }, 'Coach'),
-    box,
-    note('Bei "Tipps holen" gehen deine Karten und Antworten an OpenAI. Bilder bleiben hier.'));
-  refresh();
-}
-
 // ---------- Karten verwalten ----------
 
 function showGroup(groupId) {
   const group = state.groups.find((g) => g.id === groupId);
+  if (!group) return showHome();
   const cards = cardsOf(groupId);
   show(
     h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
@@ -294,6 +219,7 @@ function showGroup(groupId) {
       await run('removeGroup', { groupId });
       showHome();
     }, 'link danger'));
+  redraw = () => showGroup(groupId);
 }
 
 async function shrink(file, max = 1000) {
@@ -307,36 +233,6 @@ async function shrink(file, max = 1000) {
 }
 
 const isVideo = (nameOrType) => /^video\/|\.(mp4|webm|mov)(\?|$)/i.test(nameOrType);
-
-async function wiki(host, params) {
-  const response = await fetch(`https://${host}/w/api.php?` + new URLSearchParams({
-    action: 'query', format: 'json', formatversion: '2', origin: '*', ...params,
-  }));
-  if (!response.ok) throw new Error(`Suche antwortet mit ${response.status}`);
-  return (await response.json()).query?.pages ?? [];
-}
-
-// Freie Bilder und GIFs: zuerst das Leitbild des deutschen Wikipedia-Artikels
-// (meist der beste Treffer), danach die Suche auf Wikimedia Commons.
-async function searchImages(term) {
-  const info = { prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '500', iiextmetadatafilter: 'Artist|LicenseShortName' };
-  const [article] = await wiki('de.wikipedia.org', { titles: term, redirects: '1', prop: 'pageimages', piprop: 'name', pilicense: 'free' });
-  const lead = article?.pageimage ? await wiki('commons.wikimedia.org', { titles: `File:${article.pageimage}`, ...info }) : [];
-  const found = await wiki('commons.wikimedia.org', {
-    generator: 'search', gsrsearch: `${term} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '8', ...info,
-  });
-  const pages = [...lead, ...found.sort((a, b) => a.index - b.index)].filter((page) => page.imageinfo);
-  const plain = (html = '') => new DOMParser().parseFromString(html, 'text/html').body.textContent.trim().slice(0, 60);
-  return pages.map((page) => {
-    const info = page.imageinfo[0];
-    return {
-      type: 'image',
-      // GIFs im Original, damit sie sich bewegen.
-      url: /\.gif$/i.test(page.title) ? info.url : info.thumburl,
-      credit: { author: plain(info.extmetadata?.Artist?.value), license: info.extmetadata?.LicenseShortName?.value ?? '', source: info.descriptionurl },
-    };
-  });
-}
 
 function showForm(groupId, card = null, saved = '') {
   let media = card?.media ?? null;
@@ -508,13 +404,32 @@ applyTheme();
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 
+// Der Assistent erscheint nur, wenn die App vom lokalen Programm (tools/coach) kommt.
+async function startChat() {
+  if (!await coachAvailable()) return;
+  const { createChat } = await import('./chat.js');
+  const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
+  if (fromLogin) history.replaceState(null, '', './');
+  createChat({
+    getState: () => state,
+    save: store.saveState,
+    openGroup: showGroup,
+    startSession: (title, cardIds) => startSession(title, state.cards.filter((c) => cardIds.includes(c.id))),
+    isBusy: () => !redraw,
+    refresh() {
+      // Halb Getipptes nicht wegwerfen.
+      if (!redraw || [...root.querySelectorAll('input:not([type=file])')].some((i) => i.value)) return;
+      const top = root.scrollTop;
+      redraw();
+      root.scrollTop = top;
+    },
+  }, { open: fromLogin });
+}
+
 store.loadState()
-  .then(async (loaded) => {
+  .then((loaded) => {
     state = loaded;
     showHome();
-    // Rueckkehr von der Anmeldung bei ChatGPT.
-    if (location.hash !== '#coach' || !await hasCoach) return;
-    history.replaceState(null, '', './');
-    showCoach();
+    startChat().catch(console.warn);
   })
   .catch((error) => show(h('p', {}, `Die App kann nicht starten: ${error.message}`)));

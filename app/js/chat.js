@@ -1,0 +1,206 @@
+// Der Assistent im Fenster: Chat, Rueckfragen, Anmeldung bei ChatGPT. Wird nur geladen, wenn das lokale Programm laeuft.
+import { button, h } from './dom.js';
+import { createAgent } from './agent.js';
+import { callCoach } from './coach.js';
+import { findImages } from './images.js';
+
+const TIPS = 'Sieh dir meine Fehler und meine letzten Antworten an. Erkläre die wichtigsten Fehler mit einer Merkhilfe, gib mir 2 bis 4 Tipps und nenne 5 bis 10 Karten, die ich morgen üben sollte.';
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// app: { getState, save, refresh, openGroup(id), startSession(title, cardIds), isBusy() }
+export function createChat(app, { open = false } = {}) {
+  let running = null; // AbortController des laufenden Auftrags
+  let model = '';
+
+  const status = h('span', { class: 'muted', role: 'status' });
+  const toggle = h('button', { type: 'button', class: 'chat-toggle', 'aria-controls': 'chat-body', onclick: () => setOpen(!isOpen()) },
+    h('strong', {}, 'Assistent'), status);
+  const log = h('div', { class: 'chat-log', role: 'log', 'aria-label': 'Verlauf', tabIndex: 0 });
+  const foot = h('div', { class: 'chat-foot' });
+  const box = h('aside', { id: 'chat', 'aria-label': 'Assistent' }, toggle, h('div', { id: 'chat-body' }, log, foot));
+
+  const isOpen = () => box.classList.contains('open');
+  function setOpen(value) {
+    box.classList.toggle('open', value);
+    toggle.setAttribute('aria-expanded', String(value));
+    if (value) log.scrollTop = log.scrollHeight;
+  }
+
+  function add(...nodes) {
+    log.append(...nodes);
+    log.scrollTop = log.scrollHeight;
+    return nodes[0];
+  }
+  const say = (text, cls = 'answer-text') => add(h('p', { class: cls }, text));
+
+  const agent = createAgent({
+    async ask(request, signal) {
+      const result = await callCoach('respond', request, signal);
+      model = result.model;
+      return result.output;
+    },
+    findImages, confirm, getState: app.getState, save: app.save,
+    onStep: (text) => {
+      const list = log.querySelector('.steps:last-child') ?? add(h('ul', { class: 'steps', 'aria-live': 'off' }));
+      list.append(h('li', {}, text));
+      log.scrollTop = log.scrollHeight;
+    },
+  });
+
+  // Rueckfrage vor dem Loeschen. Der Text kommt aus der App, nicht vom Modell.
+  function confirm(question) {
+    const { signal } = running;
+    status.textContent = 'fragt etwas';
+    return new Promise((resolve) => {
+      const done = (yes) => {
+        signal.removeEventListener('abort', stop);
+        row.replaceWith(h('p', { class: 'muted' }, yes ? 'Ja, löschen' : 'Nein, behalten'));
+        status.textContent = 'arbeitet…';
+        resolve(yes);
+      };
+      const stop = () => done(false);
+      const row = h('div', { class: 'row' }, button('Löschen', () => done(true), 'danger'), button('Behalten', () => done(false)));
+      signal.addEventListener('abort', stop);
+      add(h('div', { class: 'question', role: 'group', 'aria-label': question }, h('p', {}, question), row));
+    });
+  }
+
+  async function send(text) {
+    if (running || !text.trim()) return;
+    running = new AbortController();
+    say(text.trim(), 'mine');
+    status.textContent = 'arbeitet…';
+    showComposer();
+    let result, problem;
+    try {
+      result = await agent.send(text.trim(), running.signal);
+    } catch (error) {
+      problem = running.signal.aborted ? new Error('Abgebrochen. Es wurde nichts geändert.') : error;
+    }
+    running = null;
+    status.textContent = problem ? 'nicht geklappt' : 'fertig';
+    if (problem) {
+      say(problem.message, 'problem');
+      if (problem.status === 401 || problem.status === 403) return refresh();
+    } else {
+      showResult(result);
+    }
+    showComposer();
+  }
+
+  function showResult({ text, changes, skipped, session, groups }) {
+    say(text);
+    if (changes.length) {
+      const cards = changes.filter((c) => c.list === 'cards');
+      const summary = [
+        [cards.filter((c) => !c.before).length, 'angelegt'], [cards.filter((c) => c.before && c.after).length, 'geändert'], [cards.filter((c) => !c.after).length, 'gelöscht'],
+      ].filter(([n]) => n).map(([n, what]) => `${count(n, 'Karte', 'Karten')} ${what}`);
+      if (skipped) summary.push(`${count(skipped, 'Änderung passte', 'Änderungen passten')} nicht mehr zum Lernstand`);
+      if (summary.length) say(summary.join(', '), 'muted');
+      const undo = button('Rückgängig', async () => {
+        if (running) return say('Bitte erst den laufenden Auftrag abwarten oder stoppen.', 'muted');
+        undo.disabled = true;
+        try {
+          const left = await agent.undo(changes);
+          say(left ? `Rückgängig gemacht. ${count(left, 'Änderung passte', 'Änderungen passten')} nicht mehr.` : 'Rückgängig gemacht.', 'muted');
+          app.refresh();
+        } catch (error) {
+          undo.disabled = false;
+          say(error.message, 'problem');
+        }
+      });
+      add(h('div', { class: 'row' }, groups.slice(0, 3).map((g) => button(`Zu "${g.name}"`, () => { closeIfNarrow(); app.openGroup(g.id); })), undo));
+      app.refresh();
+    }
+    if (session) {
+      const start = () => { closeIfNarrow(); app.startSession(session.title, session.cardIds); };
+      // Wer gerade lernt oder ein Formular ausfuellt, wird nicht herausgerissen.
+      if (app.isBusy()) add(h('div', { class: 'row' }, button(`Runde "${session.title}" starten`, start, 'primary')));
+      else start();
+    }
+  }
+
+  // Breit ist der Chat immer offen, dann ist die Leiste nur eine Ueberschrift.
+  const wide = matchMedia('(min-width: 60rem)');
+  const closeIfNarrow = () => { if (!wide.matches) setOpen(false); };
+  const fit = () => { toggle.disabled = wide.matches; };
+  wide.addEventListener('change', fit);
+
+  // ---------- Fussbereich: Eingabe oder Anmeldung ----------
+
+  const input = h('textarea', {
+    rows: 2, 'aria-label': 'Nachricht an den Assistenten', placeholder: 'Frag etwas oder gib einen Auftrag',
+    onkeydown: (e) => {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      e.preventDefault();
+      form.requestSubmit();
+    },
+  });
+  const submit = h('button', { class: 'primary' }, 'Senden');
+  const form = h('form', {
+    class: 'composer',
+    onsubmit: (e) => {
+      e.preventDefault();
+      if (running) return;
+      send(input.value);
+      input.value = '';
+    },
+  }, input, submit);
+  const stop = button('Stopp', () => running?.abort());
+  const tips = button('Tipps zu meinen Fehlern', () => send(TIPS));
+
+  const login = async () => {
+    try {
+      location.assign((await callCoach('login')).url);
+    } catch (error) {
+      refresh(error.message);
+    }
+  };
+  const account = () => h('div', { class: 'account' },
+    h('span', {}, `Nutzt dein ChatGPT-Abo${model ? ` (${model})` : ''}. Kann Fehler enthalten.`),
+    h('a', { href: 'https://chatgpt.com/settings/usage', target: '_blank', rel: 'noopener' }, 'Nutzung verwalten'),
+    button('Abmelden', async () => {
+      running?.abort();
+      try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
+      refresh();
+    }, 'link'));
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten und Antworten gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder bleiben hier.');
+
+  function showComposer() {
+    const hadFocus = foot.contains(document.activeElement);
+    form.replaceChildren(input, running ? stop : submit);
+    foot.replaceChildren(...(running ? [form] : [h('div', { class: 'row' }, tips), form]), account());
+    if (hadFocus) input.focus();
+  }
+
+  // Zeigt je nach Stand die Anmeldung oder die Eingabe.
+  async function refresh(problem = '') {
+    let state;
+    try {
+      state = await callCoach('status');
+    } catch (error) {
+      return foot.replaceChildren(h('p', { class: 'problem' }, error.message), button('Nochmal versuchen', () => refresh()));
+    }
+    const message = problem || state.message;
+    const warning = message ? [h('p', { class: 'problem' }, message)] : [];
+    if (!state.signedIn) {
+      return foot.replaceChildren(...warning,
+        h('p', {}, 'Mit deinem ChatGPT-Konto legt der Assistent Karten an, erklärt Fehler und stellt Lernrunden zusammen.'),
+        button('Mit ChatGPT anmelden', login, 'primary'), privacy());
+    }
+    if (!state.plan) {
+      return foot.replaceChildren(...warning,
+        h('p', {}, 'Du bist angemeldet. Die Nutzung deines ChatGPT-Abos ist noch nicht erlaubt.'),
+        button('Nutzung erlauben', login, 'primary'), account());
+    }
+    if (!log.childNodes.length) add(h('p', {}, 'Zum Beispiel: "Ich reise bald nach Rio, leg mir eine Gruppe dazu an."'), privacy());
+    showComposer();
+    foot.prepend(...warning);
+  }
+
+  fit();
+  setOpen(open);
+  document.body.classList.add('has-chat');
+  document.body.append(box);
+  refresh();
+}
