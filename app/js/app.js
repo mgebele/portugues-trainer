@@ -4,6 +4,7 @@ import { MASTERED, sessionCards, nextQueue } from './learn.js';
 import * as store from './store.js';
 import { speak, speechProblem } from './speech.js';
 import { suggestGerman, suggestPortuguese } from './dictionary.js';
+import { callCoach, coachAvailable, coachInput } from './coach.js';
 
 const root = document.querySelector('main');
 let state;
@@ -96,8 +97,11 @@ function showHome() {
   const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: (e) => restore(e.target.files[0]) });
   const newGroup = h('input', { placeholder: 'Neue Gruppe', 'aria-label': 'Name der neuen Gruppe', required: true });
 
+  const quick = h('div', { class: 'quick' }, button('Neues Wort', quickAdd, 'primary'));
+  hasCoach.then((yes) => yes && quick.append(button('Coach', showCoach)));
+
   show(
-    h('div', { class: 'quick' }, button('Neues Wort', quickAdd, 'primary')),
+    quick,
     state.groups.map(groupPanel),
     mistakes.length ? h('section', { class: 'panel' },
       h('h2', {}, 'Meine Fehler'),
@@ -194,6 +198,81 @@ function showCard(session) {
     h('progress', { max: session.total, value: session.total - session.queue.length }),
     h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), hint, input, solution, submit));
   input.focus();
+}
+
+// ---------- Coach (nur mit dem lokalen Programm aus tools/coach) ----------
+
+const hasCoach = coachAvailable();
+
+function showCoach() {
+  const box = h('section', { class: 'panel', 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Verbinde…'));
+  const note = (text) => h('p', { class: 'muted' }, text);
+  const fill = (...nodes) => box.replaceChildren(...nodes.flat().filter(Boolean));
+
+  // Fuehrt eine Aktion aus und zeigt danach wieder den Stand, bei Fehlern mit Meldung.
+  const attempt = (busy, action) => async () => {
+    fill(note(busy));
+    try {
+      await action();
+    } catch (error) {
+      refresh(error.message);
+    }
+  };
+  const login = attempt('Weiter zu ChatGPT…', async () => location.assign((await callCoach('login')).url));
+  const logout = attempt('Melde ab…', async () => { await callCoach('logout'); await refresh(); });
+  const ask = attempt('ChatGPT liest deine Antworten. Das kann eine Minute dauern…', async () => {
+    showTips(await callCoach('tips', coachInput(state)));
+  });
+
+  const account = () => h('div', { class: 'row' },
+    h('a', { class: 'muted', href: 'https://chatgpt.com/settings/usage', target: '_blank', rel: 'noopener' }, 'Nutzung verwalten'),
+    button('Abmelden', logout, 'link'));
+
+  async function refresh(problem = '') {
+    let status;
+    try {
+      status = await callCoach('status');
+    } catch {
+      return fill(note('Das Coach-Programm auf dem PC antwortet nicht. Läuft es noch?'), button('Nochmal versuchen', () => refresh()));
+    }
+    const message = problem || status.message;
+    const warning = message ? h('p', { class: 'problem' }, message) : null;
+    if (!status.signedIn) {
+      return fill(warning, h('p', {}, 'ChatGPT erklärt deine Fehler und schlägt Wörter für morgen vor.'), button('Mit ChatGPT anmelden', login, 'primary'));
+    }
+    if (!status.plan) {
+      return fill(warning, h('p', {}, 'Du bist angemeldet. Die Nutzung deines ChatGPT-Abos ist noch nicht erlaubt.'),
+        button('Nutzung erlauben', login, 'primary'), account());
+    }
+    return fill(warning,
+      state.log.length ? button('Tipps holen', ask, 'primary')
+        : h('p', {}, 'Hier gibt es noch keine Antworten. Übe erst ein paar Karten oder lade eine Sicherung vom Handy.'),
+      note('Nutzt dein ChatGPT-Abo.'), account());
+  }
+
+  function showTips({ model, mistakes, tips, words }) {
+    const withCard = (items) => items.flatMap((item) => {
+      const card = state.cards.find((c) => c.id === item.cardId);
+      return card ? [{ ...item, card }] : [];
+    });
+    const entry = ({ card }, text) => h('li', {}, h('strong', { lang: 'pt-BR' }, card.pt), ` ${card.de}`, h('p', {}, text));
+    const part = (title, items) => (items.length ? [h('h2', {}, title), h('ul', { class: 'tips' }, items)] : []);
+    const chosen = withCard(words);
+    fill(
+      part('Deine Fehler', withCard(mistakes).map((m) => entry(m, m.explanation))),
+      part('Tipps', tips.map((tip) => h('li', {}, tip))),
+      part('Wörter für morgen', chosen.map((w) => entry(w, w.reason))),
+      chosen.length ? button('Diese Wörter üben', () => startSession('Vom Coach', chosen.map((w) => w.card)), 'primary') : null,
+      note(`Von ChatGPT (${model}), kann Fehler enthalten. Nutzt dein ChatGPT-Abo.`),
+      h('div', { class: 'row' }, button('Neue Tipps holen', ask)), account());
+  }
+
+  show(
+    h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
+    h('h2', { class: 'title' }, 'Coach'),
+    box,
+    note('Bei "Tipps holen" gehen deine Karten und Antworten an OpenAI. Bilder bleiben hier.'));
+  refresh();
 }
 
 // ---------- Karten verwalten ----------
@@ -430,5 +509,12 @@ navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 
 store.loadState()
-  .then((loaded) => { state = loaded; showHome(); })
+  .then(async (loaded) => {
+    state = loaded;
+    showHome();
+    // Rueckkehr von der Anmeldung bei ChatGPT.
+    if (location.hash !== '#coach' || !await hasCoach) return;
+    history.replaceState(null, '', './');
+    showCoach();
+  })
   .catch((error) => show(h('p', {}, `Die App kann nicht starten: ${error.message}`)));

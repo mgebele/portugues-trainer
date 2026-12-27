@@ -38,6 +38,23 @@ Das gesuchte Wort geht dabei an Wiktionary.
 freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia).
 Eigene Fotos werden verkleinert und bleiben auf dem Gerät.
 
+## Coach mit ChatGPT (Test, nur am PC)
+
+```
+node tools/coach/server.mjs
+```
+
+Dann http://localhost:8765/ öffnen, auf "Coach" tippen und mit dem eigenen ChatGPT-Konto (Plus oder Pro) anmelden.
+"Tipps holen" zeigt Erklärungen zu Fehlern, Tipps und Wörter für morgen. Beenden mit Strg+C, das meldet auch ab.
+
+- **Lernstand vom Handy:** dort "Sichern", die Datei auf den PC holen, hier "Wiederherstellen".
+- **An OpenAI gehen** bei "Tipps holen": Gruppen, Karten mit Level und Fälligkeit, häufigste Fehler und die letzten
+  200 Antworten. Keine Bilder. Die Anfrage nutzt das Kontingent des ChatGPT-Abos.
+- **Zugangsdaten** bleiben im Arbeitsspeicher. Nach einem Neustart ist eine neue Anmeldung nötig.
+- **Auf der Festplatte** liegt nur `~/.portugues-trainer/coach.json` mit drei nicht geheimen Kennungen: dieser PC,
+  die Verbindung zu ChatGPT und das Konto dazu. Für ein anderes Konto diese Datei löschen und neu anmelden.
+- Technik: [Sign in with ChatGPT für lokale Projekte](https://developers.openai.com/siwc/token-sharing-open-source).
+
 ## Aufbau
 
 | Datei | Aufgabe |
@@ -47,10 +64,12 @@ Eigene Fotos werden verkleinert und bleiben auf dem Gerät.
 | `app/js/store.js` | Speicherung und Sicherung |
 | `app/js/speech.js` | Aussprache |
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
+| `app/js/coach.js` | Verbindung zum lokalen Coach |
 | `app/js/app.js` | Oberfläche |
+| `tools/coach/` | lokales Programm: Anmeldung bei ChatGPT und Tipps |
 | `tools/make_seed.mjs` | erzeugt die Startkarten samt Bildnachweis |
 
-## LLM-Anbindung (noch nicht gebaut)
+## LLM-Anbindung (Lesen gebaut, Werkzeuge noch nicht)
 
 - **Werkzeuge:** Jeder Eintrag in `commands` hat `description`, `params` und `run(state, args)`. Ein LLM bekommt
   diese Liste als Werkzeuge. Danach wird wie in der Oberfläche gespeichert.

@@ -2,7 +2,7 @@
 
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
-| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | IN ARBEIT | freigegeben am 27.12.2026 | mittel | Test am PC bauen, danach meldet sich der Nutzer selbst an |
+| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | du hast dich am PC angemeldet und Tipps geholt | OFFEN (gebaut, echte Anmeldung noch nicht getestet) | freigegeben am 27.12.2026 | mittel | Nutzer startet das Programm am PC und meldet sich an |
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 
@@ -49,6 +49,12 @@ Als Zusatzpaket nur das offizielle OpenAI-SDK, falls nötig.
 
 **Vor dem Start klären (Nutzer):** Welches ChatGPT-Abo hast du und willst du dafür nutzen? Die Antworten aus der App
 gehen dabei an OpenAI.
+
+**Stand 2026-12-27:** Gebaut und mit nachgestellten OpenAI-Antworten getestet (31 Tests grün). Offen ist nur der Test
+mit echtem Konto: Goal 1 und 2. Start: `node tools/coach/server.mjs`, dann http://localhost:8765/. Der Nutzer hat ein
+ChatGPT-Plus-Abo.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, keine Nachbesserung
 
 ### PT-2: Spielidee: Überlebens-Simulation mit Figur
 
