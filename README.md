@@ -50,6 +50,8 @@ Dann http://localhost:8765/ öffnen, auf "Coach" tippen und mit dem eigenen Chat
 - **Lernstand vom Handy:** dort "Sichern", die Datei auf den PC holen, hier "Wiederherstellen".
 - **An OpenAI gehen** bei "Tipps holen": Gruppen, Karten mit Level und Fälligkeit, häufigste Fehler und die letzten
   200 Antworten. Keine Bilder. Die Anfrage nutzt das Kontingent des ChatGPT-Abos.
+- **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/tipps.mjs`). Fehlt es, kommt eine Meldung und
+  es wird kein anderes genommen.
 - **Zugangsdaten** bleiben im Arbeitsspeicher. Nach einem Neustart ist eine neue Anmeldung nötig.
 - **Auf der Festplatte** liegt nur `~/.portugues-trainer/coach.json` mit drei nicht geheimen Kennungen: dieser PC,
   die Verbindung zu ChatGPT und das Konto dazu. Für ein anderes Konto diese Datei löschen und neu anmelden.

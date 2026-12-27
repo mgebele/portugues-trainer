@@ -2,7 +2,7 @@
 
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
-| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | du hast dich am PC angemeldet und Tipps geholt | OFFEN (gebaut, echte Anmeldung noch nicht getestet) | freigegeben am 27.12.2026 | mittel | Nutzer startet das Programm am PC und meldet sich an |
+| PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | du hast einmal Tipps mit dem günstigen Modell geholt | OFFEN (läuft mit echtem Konto, günstiges Modell noch nicht getestet) | freigegeben am 27.12.2026 | mittel | Nutzer startet das Programm neu und holt Tipps |
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 
@@ -54,7 +54,11 @@ gehen dabei an OpenAI.
 mit echtem Konto: Goal 1 und 2. Start: `node tools/coach/server.mjs`, dann http://localhost:8765/. Der Nutzer hat ein
 ChatGPT-Plus-Abo.
 
-Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, keine Nachbesserung
+**Test des Nutzers am 2026-12-27:** Anmeldung, Tipps und Wortliste funktionieren mit echtem Konto. Dabei lief GPT-6.3
+Astra, weil das Programm das erste Modell der Liste nahm. Nutzerentscheidung: immer das günstigste Modell. Seitdem fest
+GPT-6 Luna mit wenig Nachdenken, ohne Ausweichen. Offen: ob die Tipps damit gut genug sind.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: mittel, teures Modell gewählt und bei der Abnahme übersehen
 
 ### PT-2: Spielidee: Überlebens-Simulation mit Figur
 
