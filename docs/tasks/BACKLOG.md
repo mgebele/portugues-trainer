@@ -8,6 +8,7 @@
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | IN ARBEIT (Stufe 1) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Stufe 1 bauen: Chat, Gruppen mit Wörtern und Bildern anlegen |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | Stufe 1 von PT-4 ist übernommen | OFFEN | freigegeben am 27.12.2026 | mittel | Nach Stufe 1 von PT-4 bauen |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
+| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | PT-5 fertig | OFFEN | wartet auf Freigabe | mittel | Nach PT-5 bauen, vor Stufe 2 von PT-4 |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -137,7 +138,8 @@ Idee des Nutzers vom 2026-12-27. Ausgearbeitet von: Claude Code, Modell Claude O
 **Idee:** Das Programm auf dem PC ist auch im Heimnetz erreichbar. Der Nutzer meldet sich am PC bei ChatGPT an und nutzt
 die App dann am Handy. Der PC muss dafür laufen.
 
-**Reihenfolge (Nutzerentscheidung 2026-12-27):** nach Stufe 1 von PT-4, vor Stufe 2 und vor den Konten (PT-6).
+**Reihenfolge (Nutzerentscheidung 2026-12-27):** nach Stufe 1 von PT-4, dann PT-7, dann Stufe 2 von PT-4. Konten (PT-6)
+später.
 
 **Betroffene Dateien:** `tools/coach/`, `app/js/store.js`, `app/js/app.js`, `test/`, README.
 
@@ -178,3 +180,40 @@ einen fertigen Dienst nehmen. Die App bleibt ohne Konto nutzbar. Das Konto erset
 Bei fremden Nutzern kommen Datenschutz, Passwort-Rücksetzung und Kontolöschung dazu.
 
 **Größe:** groß. **Vor dem Start:** Ja des Nutzers zu Dienst und möglichen Kosten, Entscheidung für wen, Fragenprobe.
+
+### PT-7: Ganze Sätze üben, der Agent erklärt Fehler
+
+Aufgenommen auf Wunsch des Nutzers am 2026-12-27. Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Ziel und Nutzen:** Der Nutzer schreibt ganze Sätze auf Portugiesisch. Der Agent zeigt, was falsch war, warum und wo der
+Denkfehler liegt, und gibt einen Tipp. So übt er das Formulieren für echte Gespräche in Brasilien.
+
+**Ablauf:**
+
+1. Der Agent gibt eine kleine Alltagssituation auf Deutsch vor, passend zu den Karten, z. B. "Du hast Durst. Bitte um
+   Wasser."
+2. Der Nutzer schreibt den Satz. Ein Hilfe-Knopf zeigt die nötigen Wörter.
+3. Der Agent antwortet: verständlich oder nicht, der verbesserte Satz, je Fehler eine kurze Erklärung mit dem
+   vermutlichen Denkfehler, ein Tipp. Der verbesserte Satz lässt sich anhören.
+4. Der Nutzer versucht es noch einmal oder geht weiter. Sätze mit Fehlern kommen in derselben Runde wieder.
+
+**Betroffene Dateien:** Agent und Oberfläche unter `app/js/`, `app/js/store.js` (Verlauf der Sätze), `test/`, README.
+
+**Goal:** Fertig, wenn (1) eine Runde mit fünf Situationen durchläuft, (2) die Rückmeldung die Teile aus Schritt 3
+enthält, (3) von 20 vorbereiteten Sätzen (10 richtig, 10 mit bekanntem Fehler) höchstens 2 falsch beurteilt werden,
+gemessen mit dem echten Modell am Konto des Nutzers, (4) die Sätze gespeichert werden und der Agent sie später auswerten
+kann, (5) die App ohne Agent wie bisher läuft und (6) `node --test` grün ist. Sonst Stopp nach 15 Runden.
+
+**Größe:** mittel. **Gehört nicht dazu:** Spracheingabe, Bilder zum Gesagten, Spiel (PT-2).
+
+**Schon entschieden:**
+
+- Mehrere richtige Formulierungen gelten. Umgangssprache aus Brasilien ist richtig, nicht nur Schulbuchsprache.
+- Fehlende Akzente und Satzzeichen sind kein Fehler, werden aber gezeigt. Grund: gleiche Regel wie bei den Karten.
+- Sätze ändern keine Level. Level entscheidet weiter nur `app/js/learn.js`.
+- Fest GPT-6 Luna. Reicht es beim Test in Goal 3 nicht, entscheidet der Nutzer über ein anderes Modell.
+
+**Darf selbst entscheiden:** Aussehen, Wortlaut der Anweisung an das Modell, Auswahl der Situationen, Speicherformat.
+
+**Größtes Risiko:** Das günstige Modell könnte richtige Sätze als falsch bewerten. Deshalb die Messung in Goal 3.
+**Vor dem Start:** Fragenprobe auf dem Stand nach PT-5.
