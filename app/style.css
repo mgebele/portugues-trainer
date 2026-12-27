@@ -20,7 +20,7 @@ p { margin: .35rem 0; }
 .muted { color: var(--muted); font-size: .9rem; }
 .center { text-align: center; }
 
-button, input, select {
+button, input, select, textarea {
   font: inherit; color: inherit; background: var(--panel);
   border: 1px solid var(--line); border-radius: .7rem; padding: .65rem 1rem; min-height: 2.9rem;
 }
@@ -78,10 +78,7 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
 .suggest:empty { display: none; }
 .suggest button { text-align: left; }
 .suggest small { display: block; color: var(--muted); font-size: .75rem; }
-.title { margin-bottom: .8rem; }
 .problem { color: var(--wrong); }
-.tips { padding-left: 1.1rem; }
-.tips li { margin-bottom: .6rem; }
 .list { list-style: none; padding: 0; }
 .list button { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .7rem; align-items: center; width: 100%; text-align: left; margin-bottom: .4rem; padding: .4rem .7rem .4rem .4rem; }
 .list .media { border-radius: .5rem; }
@@ -89,3 +86,37 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
 .list .media.empty { font-size: .65rem; }
 .list span strong, .list span small { display: block; }
 .list small { color: var(--muted); }
+
+/* Assistent: schmal eine Leiste unten, breit eine Spalte rechts. Der Inhalt scrollt in main, so verdeckt der Chat nichts. */
+.has-chat { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.has-chat > header, .has-chat > main { width: 100%; max-width: none; padding-inline: max(1rem, calc(50% - 14rem)); }
+.has-chat > main { overflow-y: auto; }
+#chat { display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--line); background: var(--panel); }
+#chat-body { display: none; }
+.chat-toggle { display: flex; justify-content: space-between; align-items: center; gap: .7rem; width: 100%; border: 0; border-radius: 0; }
+.chat-toggle::after { content: "▴"; color: var(--muted); }
+.chat-toggle span { margin-left: auto; }
+.open .chat-toggle::after { content: "▾"; }
+#chat.open { height: 62dvh; }
+.open #chat-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 0 1rem .5rem; overflow-wrap: anywhere; }
+.chat-log p { white-space: pre-wrap; }
+.mine { width: fit-content; max-width: 85%; margin: .8rem 0 .6rem auto; padding: .5rem .8rem; border-radius: 1rem; background: var(--line); }
+.steps { list-style: none; margin: .4rem 0; padding: 0 0 0 .7rem; border-left: 2px solid var(--line); color: var(--muted); font-size: .85rem; }
+.question { border: 1px solid var(--line); border-radius: 1rem; padding: .6rem .9rem .8rem; margin: .6rem 0; }
+.question .danger { margin-top: 0; }
+.chat-foot { padding: .3rem 1rem .8rem; }
+.chat-foot .row { margin: 0 0 .5rem; }
+.chat-foot .row button { min-height: 2.2rem; padding-block: .3rem; font-size: .9rem; }
+.composer { display: flex; gap: .5rem; align-items: stretch; }
+.composer textarea { flex: 1; min-width: 0; resize: none; }
+.account { display: flex; flex-wrap: wrap; gap: 0 .8rem; align-items: center; margin-top: .4rem; color: var(--muted); font-size: .75rem; }
+.account a { color: inherit; }
+.account button { min-height: 1.8rem; padding-block: 0; }
+@media (min-width: 60rem) {
+  .has-chat { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 25rem; }
+  #chat, #chat.open { grid-area: 1 / 2 / 3 / 3; height: auto; border-top: 0; border-left: 1px solid var(--line); }
+  #chat #chat-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .chat-toggle:disabled { cursor: default; color: inherit; }
+  .chat-toggle::after { display: none; }
+}

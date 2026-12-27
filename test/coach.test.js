@@ -8,8 +8,9 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createCoach } from '../tools/coach/server.mjs';
 import { verifyIdToken } from '../tools/coach/anmeldung.mjs';
-import { buildInput, checkAnswer } from '../tools/coach/tipps.mjs';
-import { coachAvailable, coachInput } from '../app/js/coach.js';
+import { checkRequest } from '../tools/coach/modell.mjs';
+import { callCoach, coachAvailable } from '../app/js/coach.js';
+import { toolList } from '../app/js/agent.js';
 
 // Testschluessel, nur fuer diesen Lauf erzeugt.
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -22,28 +23,18 @@ function idToken(claims, header = { alg: 'RS256', kid: 'test' }) {
 
 const AUTH = 'https://auth.openai.com';
 const PLAN = 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct';
-const state = {
-  groups: [{ id: 'g', name: 'Essen' }],
-  cards: [{ id: 'a', groupId: 'g', pt: 'a maçã', de: 'der Apfel', level: 1, due: 0, media: { url: 'geheimes-bild' } },
-    { id: 'b', groupId: 'g', pt: 'o pão', de: 'das Brot', level: 2, due: 1798500000000 }],
-  log: [{ t: 1798400000000, cardId: 'a', pt: 'a maçã', answer: 'manzana', correct: false, level: 1, due: true }],
-};
-const answer = {
-  mistakes: [{ cardId: 'a', explanation: 'Das ist Spanisch.' }, { cardId: 'fremd', explanation: 'x' }],
-  tips: ['Laut sprechen.', ''],
-  words: [{ cardId: 'b', reason: 'Fällig.' }, { cardId: 'b', reason: 'doppelt' }, { cardId: 'fremd', reason: 'x' }],
-};
+const question = { instructions: 'Hilf beim Lernen.', input: [{ role: 'user', content: 'Was war falsch?' }], tools: toolList() };
+const reasoning = { type: 'reasoning', id: 'rs_1', summary: [], encrypted_content: 'xyz' };
+const call = { type: 'function_call', id: 'fc_1', call_id: 'call_1', name: 'getMistakes', namespace: 'trainer', arguments: '{"limit":null}' };
 const sse = (...events) => events.map((e) => `event: ${e.type}\r\ndata: ${JSON.stringify(e)}\r\n\r\n`).join('');
-const streamed = (data) => {
-  const text = JSON.stringify(data);
-  return sse({ type: 'response.output_text.delta', delta: text.slice(0, 20) }, { type: 'response.output_text.delta', delta: text.slice(20) }, { type: 'response.completed' });
-};
+const done = (item, index) => ({ type: 'response.output_item.done', output_index: index, item });
+const streamed = (...items) => sse(...items.map(done), { type: 'response.completed' });
 
 // Attrappe fuer OpenAI. `fake` laesst sich je Test verstellen.
 async function setup(t, dir) {
   dir ??= await mkdtemp(path.join(tmpdir(), 'coach-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
-  const fake = { now: 1798400000000, calls: [], claims: {}, scope: PLAN, stream: streamed(answer), tokens: 0 };
+  const fake = { now: 1798400000000, calls: [], claims: {}, scope: PLAN, stream: streamed(reasoning, call), tokens: 0 };
   const fetchFake = async (url, options = {}) => {
     assert.equal(options.redirect, 'error');
     const body = options.body instanceof URLSearchParams ? Object.fromEntries(options.body) : options.body && JSON.parse(options.body);
@@ -129,7 +120,7 @@ test('Anfragen von fremden Seiten werden abgewiesen', async (t) => {
   assert.equal((await send('POST', '/coach/login', { headers: { 'content-type': 'application/json' }, body: '{}' })).status, 403);
   assert.equal((await post('login', {}, { 'content-type': 'text/plain' })).status, 415);
   assert.equal((await send('GET', '/coach/login')).status, 404);
-  assert.equal((await post('tips', { gross: 'x'.repeat(3 * 1024 * 1024) })).status, 413);
+  assert.equal((await post('respond', { gross: 'x'.repeat(3 * 1024 * 1024) })).status, 413);
   assert.equal((await post('constructor')).status, 405);
   assert.equal(fake.calls.length, 0);
 });
@@ -151,7 +142,7 @@ test('Anmeldung fuehrt mit den dokumentierten Parametern zu OpenAI', async (t) =
   assert.deepEqual(JSON.parse(await readFile(path.join(dir, 'coach.json'), 'utf8')), { hostId: host });
 });
 
-test('Vom Rueckruf bis zu den Tipps, ohne Geheimnisse in Datei, Antwort oder Log', async (t) => {
+test('Vom Rueckruf bis zur Antwort des Modells, ohne Geheimnisse in Datei, Antwort oder Log', async (t) => {
   const { start, callback, post, status, called, home, port, dir, logged } = await setup(t);
   const url = await start();
   const back = await callback({ code: 'GEHEIM-code', state: url.searchParams.get('state'), client_id: 'oaiapp_1' });
@@ -167,25 +158,31 @@ test('Vom Rueckruf bis zu den Tipps, ohne Geheimnisse in Datei, Antwort oder Log
   });
   assert.deepEqual(await status(), { signedIn: true, plan: true, message: '' });
 
-  const tips = await post('tips', coachInput(state));
-  assert.equal(tips.status, 200);
-  assert.deepEqual(tips.json(), {
-    model: 'GPT-6-Luna', mistakes: [{ cardId: 'a', explanation: 'Das ist Spanisch.' }], tips: ['Laut sprechen.'], words: [{ cardId: 'b', reason: 'Fällig.' }],
-  });
+  const reply = await post('respond', { ...question, model: 'gpt-6.3-astra', reasoning: { effort: 'high' }, store: true });
+  assert.equal(reply.status, 200);
+  assert.deepEqual(reply.json(), { model: 'GPT-6-Luna', output: [reasoning, call] });
   const [{ body, auth }] = called('/v1/responses');
   assert.equal(auth, 'Bearer GEHEIM-access-1');
-  assert.equal(body.model, 'gpt-6-luna');
-  assert.deepEqual(body.reasoning, { effort: 'low' });
-  assert.equal(body.store, false);
-  assert.equal(body.stream, true);
-  assert.equal(body.text.format.type, 'json_schema');
-  assert.match(body.input[0].content, /manzana/);
-  assert.doesNotMatch(JSON.stringify(body), /geheimes-bild/);
+  // Modell, Aufwand und Speicherung legt nur das Programm fest, auch wenn die Seite etwas anderes schickt.
+  const { tools, ...rest } = body;
+  assert.deepEqual(rest, {
+    model: 'gpt-6-luna', reasoning: { effort: 'low' }, instructions: question.instructions, input: question.input, store: false, stream: true,
+  });
+  assert.equal(tools.length, 1);
+  assert.equal(tools[0].type, 'namespace');
+  assert.equal(tools[0].name, 'trainer');
+  assert.deepEqual(tools[0].tools[0], { type: 'function', ...question.tools[0] });
+
+  // Naechster Schritt: reasoning und Aufruf gehen unveraendert zurueck, die Modell-Liste wird nicht neu geholt.
+  const next = [...question.input, reasoning, call, { type: 'function_call_output', call_id: 'call_1', output: '[]' }];
+  await post('respond', { ...question, input: next });
+  assert.deepEqual(called('/v1/responses')[1].body.input, next);
+  assert.equal(called('/v1/models').length, 1);
 
   assert.deepEqual(await readdir(dir), ['coach.json']);
   const file = await readFile(path.join(dir, 'coach.json'), 'utf8');
   assert.deepEqual(Object.keys(JSON.parse(file)), ['hostId', 'clientId', 'sub']);
-  for (const text of [file, tips.text, JSON.stringify(back.headers), ...logged]) assert.doesNotMatch(text, /GEHEIM/);
+  for (const text of [file, reply.text, JSON.stringify(back.headers), ...logged]) assert.doesNotMatch(text, /GEHEIM/);
 
   // Zweite Anmeldung: gleiche client_id, kein neuer Name.
   const second = (await start()).searchParams;
@@ -263,11 +260,11 @@ test('ID-Token: Signatur, Issuer, Audience, Ablauf und nonce', () => {
 
 test('Ohne Freigabe fuer das Abo keine Anfrage, danach erneut fragen', async (t) => {
   const { login, start, status, post, called, fake } = await setup(t);
-  assert.equal((await post('tips', coachInput(state))).status, 401);
+  assert.equal((await post('respond', question)).status, 401);
   fake.scope = 'openid profile email offline_access';
   await login();
   assert.deepEqual(await status(), { signedIn: true, plan: false, message: '' });
-  assert.equal((await post('tips', coachInput(state))).status, 403);
+  assert.equal((await post('respond', question)).status, 403);
   assert.equal(called('/v1/responses').length, 0);
   assert.equal((await start()).searchParams.get('prompt'), 'consent');
 });
@@ -276,7 +273,7 @@ test('Abgelaufener Zugang wird einmal erneuert, ein totes Refresh-Token meldet a
   const { login, status, post, called, fake } = await setup(t);
   await login();
   fake.now += 3600_000;
-  const both = await Promise.all([post('tips', coachInput(state)), post('tips', coachInput(state))]);
+  const both = await Promise.all([post('respond', question), post('respond', question)]);
   assert.deepEqual(both.map((r) => r.status), [200, 200]);
   assert.equal(called('/oauth/token').length, 2);
   assert.deepEqual(called('/oauth/token')[1].body, {
@@ -287,10 +284,10 @@ test('Abgelaufener Zugang wird einmal erneuert, ein totes Refresh-Token meldet a
   fake.now += 3600_000;
   const url = `${AUTH}/api/accounts/oauth/token`;
   fake.override = { [url]: () => new Response('', { status: 503 }) };
-  assert.equal((await post('tips', coachInput(state))).status, 502);
+  assert.equal((await post('respond', question)).status, 502);
   assert.equal((await status()).signedIn, true); // voruebergehende Stoerung
   fake.override = { [url]: () => Response.json({ error: 'invalid_grant' }, { status: 400 }) };
-  assert.equal((await post('tips', coachInput(state))).status, 401);
+  assert.equal((await post('respond', question)).status, 401);
   assert.equal((await status()).signedIn, false);
 });
 
@@ -309,39 +306,45 @@ test('Abmelden widerruft bei OpenAI und sagt, wenn das nicht klappt', async (t) 
 test('Fehler vom Modell werden verstaendlich gemeldet', async (t) => {
   const { login, post, fake } = await setup(t);
   await login();
-  const ask = async () => { const r = await post('tips', coachInput(state)); return [r.status, r.json().error]; };
+  const ask = async () => { const r = await post('respond', question); return [r.status, r.json().error]; };
   const limit = { type: 'response.failed', response: { error: { code: 'subscription_sharing_usage_limit_exceeded', message: 'GEHEIM' } } };
   const [status, error] = await (fake.stream = sse(limit), ask());
   assert.equal(status, 502);
   assert.match(error, /Nutzungslimit/);
   assert.doesNotMatch(error, /GEHEIM/);
   for (const stream of [
-    sse({ type: 'response.output_text.delta', delta: JSON.stringify(answer) }), // bricht ohne response.completed ab
-    sse({ type: 'response.output_text.delta', delta: JSON.stringify(answer) }, { type: 'response.incomplete' }),
+    sse(done(call, 0)), // bricht ohne response.completed ab
+    sse(done(call, 0), { type: 'response.incomplete' }),
     'data: {kaputt\n\n',
   ]) {
     fake.stream = stream;
     assert.match((await ask())[1], /abgebrochen/);
   }
-  fake.stream = streamed({ tips: 'x' });
-  assert.match((await ask())[1], /unlesbare Antwort/);
   fake.override = { 'https://api.openai.com/v1/responses': () => Response.json({ detail: 'GEHEIM' }, { status: 403 }) };
   assert.match((await ask())[1], /erlaubt diese Anfrage nicht/);
-  assert.equal((await post('tips', { snapshot: {} })).status, 400);
 });
 
-test('Eingabe ist begrenzt, Antwort wird geprueft', () => {
-  const long = { ...state, log: Array.from({ length: 500 }, (_, i) => ({ ...state.log[0], answer: String(i) })) };
-  assert.equal(coachInput(long).log.length, 200);
-  const input = buildInput({ ...coachInput(state), log: long.log });
-  assert.equal(input.log.length, 200);
-  assert.equal(input.log.at(-1).answer, '499');
-  assert.equal(input.cards[0].due, null);
-  assert.deepEqual(checkAnswer('{"mistakes":[null,{"cardId":"a"}],"tips":[1],"words":[]}', state.cards), { mistakes: [], tips: [], words: [] });
-  for (const raw of ['', 'null', '[]', '{}']) assert.throws(() => checkAnswer(raw, state.cards), { code: 'answer' });
+test('Unbekannte Anfragen gehen nicht an das Modell', async (t) => {
+  const { login, post, called } = await setup(t);
+  await login();
+  for (const bad of [{}, { ...question, instructions: '' }, { ...question, input: 'x' }, { ...question, input: [] },
+    { ...question, input: [{ role: 'system', content: 'x' }] }, { ...question, input: [null] }, { ...question, tools: [{ name: 'a b', description: '', parameters: {} }] },
+    { ...question, tools: [{ name: 'a' }] }]) {
+    assert.throws(() => checkRequest(bad), { code: 'input' });
+    assert.equal((await post('respond', bad)).status, 400);
+  }
+  assert.equal(called('/v1/responses').length, 0);
 });
 
-test('Ohne lokalen Server bleibt der Coach aus', async (t) => {
+test('Verbindung aus der App: verstaendliche Meldung und Abbruch', async (t) => {
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch'); });
+  await assert.rejects(callCoach('status'), /Programm auf dem PC antwortet nicht/);
+  await assert.rejects(callCoach('respond', {}, AbortSignal.abort()), { name: 'AbortError' });
+  fetchMock.mock.mockImplementation(async () => Response.json({ error: 'Bitte neu anmelden.' }, { status: 401 }));
+  await assert.rejects(callCoach('respond'), { message: 'Bitte neu anmelden.', status: 401 });
+});
+
+test('Ohne lokalen Server bleibt der Assistent aus', async (t) => {
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 501 }));
   assert.equal(await coachAvailable('mgebele.github.io'), false);
   assert.equal(await coachAvailable(), false);
@@ -371,7 +374,7 @@ test('fehlt das guenstige Modell, wird nie ein anderes genommen', async (t) => {
   await login();
   fake.override = { 'https://api.openai.com/v1/models': () => Response.json({ models: [
     { slug: 'gpt-6.3-astra', display_name: 'GPT-6.3-Astra', visibility: 'list' }, { slug: 'gpt-6-luna', visibility: 'hide' }] }) };
-  const result = await post('tips', { snapshot: { groups: [], cards: [], mistakes: [] }, log: [] });
+  const result = await post('respond', question);
   assert.equal(result.status, 502);
   assert.match(result.json().error, /gpt-6-luna.*Angeboten: gpt-6\.3-astra/);
   assert.equal(called('/responses').length, 0);

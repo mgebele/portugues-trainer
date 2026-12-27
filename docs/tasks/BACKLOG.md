@@ -5,8 +5,8 @@
 | PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
-| PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | IN ARBEIT (Stufe 1) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Stufe 1 bauen: Chat, Gruppen mit Wörtern und Bildern anlegen |
-| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | Stufe 1 von PT-4 ist übernommen | OFFEN | freigegeben am 27.12.2026 | mittel | Nach Stufe 1 von PT-4 bauen |
+| PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | PT-7 fertig | OFFEN (Stufe 1 gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer testet Stufe 1 am PC, Stufe 2 nach PT-7 |
+| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | - | IN ARBEIT | freigegeben am 27.12.2026 | mittel | Programm im Heimnetz mit Kopplung und gemeinsamem Lernstand bauen |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
 | PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | PT-5 fertig | OFFEN | freigegeben am 27.12.2026 | mittel | Nach PT-5 bauen, vor Stufe 2 von PT-4 |
 
@@ -121,6 +121,13 @@ die Karten wie bisher.
 passenden Wörtern und Bildern an, die man rückgängig machen kann, (3) beantwortet der Agent Fragen zu Fehlern aus den
 echten Antworten und startet auf Wunsch eine Runde, (4) löscht er nichts ohne Rückfrage, (5) läuft die App ohne Agent
 wie heute und (6) ist `node --test` grün. Sonst Stopp nach 15 Runden.
+
+**Stand 2026-12-27, Stufe 1:** Gebaut und mit nachgestelltem Modell geprüft (49 Tests grün, Ablauf im Browser schmal und
+breit, hell und dunkel). Offen ist der Test mit dem echten Modell: Nimmt OpenAI die Werkzeugaufrufe an, wie gut wählt
+GPT-6 Luna Wörter und Bilder, wie lange dauert ein Auftrag? Bilder: 18 von 20 Wörtern mit passendem ersten Treffer (davon
+2 Emojis), vorher 10. Bei 10 frischen Wörtern 9. Die Suchbegriffe waren vorgegeben, nicht von Luna gewählt.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, nur eine ältere Lücke bei Offline-Bildern ergänzt
 
 **Stufe 2 (Goal):** Der Agent (1) schlägt beim Öffnen die Runde für heute mit Begründung vor, (2) erklärt einen Fehler
 während der Runde und (3) schreibt danach eine Notiz, die er beim nächsten Start nutzt. Sonst Stopp nach 15 Runden.

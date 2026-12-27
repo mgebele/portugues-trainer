@@ -1,11 +1,11 @@
-// Lokaler Server fuer den Coach: liefert die App aus app/ und spricht mit OpenAI.
+// Lokaler Server fuer den Agenten: liefert die App aus app/ und spricht mit OpenAI.
 // Start: node tools/coach/server.mjs
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { createSignIn } from './anmeldung.mjs';
-import { buildInput, getTips } from './tipps.mjs';
+import { checkRequest, createModel } from './modell.mjs';
 import { CoachError } from './fehler.mjs';
 
 const APP = path.resolve(import.meta.dirname, '../../app');
@@ -34,7 +34,7 @@ async function readJson(req) {
     size += chunk.length;
     if (size <= MAX_BODY) chunks.push(chunk); // Rest verwerfen, damit die Meldung noch ankommt
   }
-  if (size > MAX_BODY) throw new CoachError('Der Lernstand ist zu groß.', { status: 413, code: 'size' });
+  if (size > MAX_BODY) throw new CoachError('Die Anfrage ist zu groß.', { status: 413, code: 'size' });
   try {
     return JSON.parse(Buffer.concat(chunks));
   } catch {
@@ -44,6 +44,7 @@ async function readJson(req) {
 
 export function createCoach({ fetch = globalThis.fetch, dir = path.join(homedir(), '.portugues-trainer'), now = Date.now } = {}) {
   const signIn = createSignIn({ fetch, dir, now });
+  const respond = createModel({ fetch });
 
   const actions = {
     '/coach/status': () => signIn.status(),
@@ -51,9 +52,9 @@ export function createCoach({ fetch = globalThis.fetch, dir = path.join(homedir(
       url: await signIn.start(`http://127.0.0.1:${port}/auth/callback`, `${origin}/#coach`),
     }),
     '/coach/logout': async () => { await signIn.signOut(); return signIn.status(); },
-    '/coach/tips': async (body, { signal }) => {
-      const input = buildInput(body, now());
-      return getTips({ fetch, token: await signIn.accessToken(), input, signal });
+    '/coach/respond': async (body, { signal }) => {
+      const checked = checkRequest(body);
+      return respond({ ...checked, token: await signIn.accessToken(), signal });
     },
   };
 
@@ -92,7 +93,7 @@ export function createCoach({ fetch = globalThis.fetch, dir = path.join(homedir(
       if (res.headersSent || res.destroyed) return res.destroy();
       if (error instanceof CoachError) return json(error.status, { error: error.message });
       console.error(`Unerwarteter Fehler: ${error.name} ${error.code ?? ''}`);
-      return json(500, { error: 'Im Coach-Programm ist etwas schiefgegangen.' });
+      return json(500, { error: 'Im Programm auf dem PC ist etwas schiefgegangen.' });
     }
   });
   return { server, signIn };
@@ -104,7 +105,7 @@ if (import.meta.main) {
     console.error(error.code === 'EADDRINUSE' ? `Port ${PORT} ist belegt. Läuft der Trainer schon in einem anderen Fenster?` : error.message);
     process.exit(1);
   });
-  server.listen(PORT, '127.0.0.1', () => console.log(`Trainer mit Coach: http://localhost:${PORT}/  (Beenden mit Strg+C)`));
+  server.listen(PORT, '127.0.0.1', () => console.log(`Trainer mit Assistent: http://localhost:${PORT}/  (Beenden mit Strg+C)`));
   process.once('SIGINT', async () => {
     await signIn.signOut(); // Zugang bei OpenAI beenden, nicht nur vergessen
     const { message } = signIn.status();

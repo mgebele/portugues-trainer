@@ -38,19 +38,28 @@ Das gesuchte Wort geht dabei an Wiktionary.
 freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia).
 Eigene Fotos werden verkleinert und bleiben auf dem Gerät.
 
-## Coach mit ChatGPT (Test, nur am PC)
+## Assistent mit ChatGPT (nur am PC)
 
 ```
 node tools/coach/server.mjs
 ```
 
-Dann http://localhost:8765/ öffnen, auf "Coach" tippen und mit dem eigenen ChatGPT-Konto (Plus oder Pro) anmelden.
-"Tipps holen" zeigt Erklärungen zu Fehlern, Tipps und Wörter für morgen. Beenden mit Strg+C, das meldet auch ab.
+Dann http://localhost:8765/ öffnen und im Chat mit dem eigenen ChatGPT-Konto (Plus oder Pro) anmelden. Der Chat ist
+auf jeder Seite da: breit als Spalte rechts, schmal als Leiste unten. Beenden mit Strg+C, das meldet auch ab.
+Ohne dieses Programm und auf dem Handy gibt es keinen Chat, sonst ist alles gleich.
 
+- **Karten anlegen:** "Ich reise bald nach Rio, leg mir eine Gruppe dazu an." Der Assistent sucht Wörter und freie
+  Bilder und legt alles an. "Rückgängig" nimmt den ganzen Auftrag zurück, solange die Seite offen ist.
+- **Fragen und üben:** Er erklärt Fehler aus den echten Antworten und startet Lernrunden. "Tipps zu meinen Fehlern"
+  ist ein fertiger Auftrag dafür.
+- **Löschen** nur nach einer Rückfrage je Karte oder Gruppe.
+- **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
+- **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **Lernstand vom Handy:** dort "Sichern", die Datei auf den PC holen, hier "Wiederherstellen".
-- **An OpenAI gehen** bei "Tipps holen": Gruppen, Karten mit Level und Fälligkeit, häufigste Fehler und die letzten
-  200 Antworten. Keine Bilder. Die Anfrage nutzt das Kontingent des ChatGPT-Abos.
-- **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/tipps.mjs`). Fehlt es, kommt eine Meldung und
+- **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
+  Fälligkeit, Fehler und Antworten. Keine eigenen Bilder. Suchbegriffe für Bilder gehen an Wikimedia.
+  Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
+- **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/modell.mjs`). Fehlt es, kommt eine Meldung und
   es wird kein anderes genommen.
 - **Zugangsdaten** bleiben im Arbeitsspeicher. Nach einem Neustart ist eine neue Anmeldung nötig.
 - **Auf der Festplatte** liegt nur `~/.portugues-trainer/coach.json` mit drei nicht geheimen Kennungen: dieser PC,
@@ -66,16 +75,22 @@ Dann http://localhost:8765/ öffnen, auf "Coach" tippen und mit dem eigenen Chat
 | `app/js/store.js` | Speicherung und Sicherung |
 | `app/js/speech.js` | Aussprache |
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
-| `app/js/coach.js` | Verbindung zum lokalen Coach |
-| `app/js/app.js` | Oberfläche |
-| `tools/coach/` | lokales Programm: Anmeldung bei ChatGPT und Tipps |
+| `app/js/images.js` | freie Bilder von Wikimedia |
+| `app/js/app.js`, `dom.js` | Oberfläche |
+| `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
+| `app/js/changes.js` | Änderungen eines Auftrags übernehmen und zurücknehmen |
+| `app/js/chat.js` | Chat |
+| `app/js/coach.js` | Verbindung zum lokalen Programm |
+| `tools/coach/` | lokales Programm: Anmeldung bei ChatGPT und Anfragen an das Modell |
 | `tools/make_seed.mjs` | erzeugt die Startkarten samt Bildnachweis |
 
-## LLM-Anbindung (Lesen gebaut, Werkzeuge noch nicht)
+## Wie der Assistent arbeitet
 
-- **Werkzeuge:** Jeder Eintrag in `commands` hat `description`, `params` und `run(state, args)`. Ein LLM bekommt
-  diese Liste als Werkzeuge. Danach wird wie in der Oberfläche gespeichert.
-- **Lesen:** `commands.snapshot` liefert Gruppen, Karten mit Level und die häufigsten Fehler ohne Bilder.
-  `state.log` enthält jede Antwort mit Zeitpunkt, Eingabe, Ergebnis und Level.
+- **Schleife:** `agent.js` schickt Nachricht und Werkzeuge an das Modell, führt dessen Aufrufe aus und wiederholt das,
+  bis eine Antwort kommt. Das passiert auf einer Kopie des Lernstands.
+- **Werkzeuge:** eine Auswahl der `commands` (`description`, `params`, `run(state, args)`), dazu Bildersuche und
+  Lernrunde. Parameter werden vor dem Ausführen geprüft. Bilder wählt das Modell nur per Kennung aus der Suche.
+- **Anbieter:** steckt hinter einer Funktion, `ask({ instructions, input, tools }, signal)` in `chat.js`. Sie liefert
+  die Ausgabe des Modells in der Form der OpenAI Responses API. Für einen anderen Anbieter wird nur sie getauscht.
 - **Schlüssel:** Der Zugangsschlüssel des Anbieters gehört auf einen kleinen Server, nie in die App.
-- **Regeln:** Das LLM schlägt vor. Level und Fälligkeit entscheidet weiter `learn.js`.
+- **Regeln:** Level, Fälligkeit und richtig oder falsch entscheidet nur `learn.js`. `submitAnswer` ist kein Werkzeug.
