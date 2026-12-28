@@ -3,7 +3,7 @@
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
 | PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
-| PT-2 | Überlebens-Spiel: erste Szene am Esstisch | - | Karten üben einzelne Wörter. Im Gespräch muss der Lerner selbst Sätze bilden, und das macht mit einer Geschichte mehr Spaß. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
+| PT-2 | Überlebens-Spiel: erste Szene am Esstisch | - | Karten üben einzelne Wörter. Im Gespräch muss der Lerner selbst Sätze bilden, und das macht mit einer Geschichte mehr Spaß. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | du hast den Tagesplan ausprobiert | OFFEN (beide Stufen gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer probiert Tagesplan, Erklärung und Chat mit seinem Konto aus |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast am Handy eine Runde geübt | OFFEN (gebaut, Handy verbunden, Runde am Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer übt eine Runde am Handy und sieht den Stand danach am PC |
@@ -20,6 +20,8 @@
 | PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | du hast "Sätze dazu anlegen lassen" mit deinem Konto ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer lässt Sätze anlegen und meldet, ob sie natürlich klingen |
 | PT-17 | Merkbilder: verrückte Bilder als Eselsbrücke | - | Normale Fotos zeigen nur das Ding, helfen aber nicht, sich das portugiesische Wort zu merken. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Mit etwa zehn Wörtern ausprobieren, vorher Weg und Kosten der Bilder klären |
 | PT-18 | Bessere Bilder für Verben: Zeichnungen von ARASAAC | - | Zu Wörtern wie "levar" gab es kein passendes Foto, die Karte zeigte nur ein Emoji. Das hilft beim Merken nicht. | du hast den Assistenten Karten mit Verben anlegen lassen | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer lässt Verben anlegen und meldet, ob die Bilder passen |
+| PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer entscheidet, ob die Szene gebaut wird |
+| PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | PT-19 fertig | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nutzer entscheidet, ob die Szene gebaut wird |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -113,7 +115,7 @@ und keinen Lerneffekt. Deshalb zuerst die 20 Sätze messen, dann die Oberfläche
 
 **Größe:** mittel.
 
-**Stand 2026-12-28: gebaut.**
+**Stand 2026-12-28: erledigt.** Rückmeldung des Nutzers nach dem Bau: "Macht Spaß". Weitere Szenen: PT-19 und PT-20.
 - **Messung zuerst:** Mit den 20 vorab festgelegten Sätzen stimmten je Durchlauf 20, 19 und 19 Handlungen, Ziel 18. Danach wurde die Anweisung
   toleranter gegen Anfängerfehler. Mit zwölf neuen Sätzen dazu waren es 31 und 32 von 32. Wiederholen: `node tools/szene_messen.mjs`.
 - **Abweichung vom Plan:** zwei Anfragen je Satz statt einer. Die Oma erfährt das Bedürfnis nicht und kann es deshalb nicht erraten.
@@ -844,3 +846,61 @@ Eigene GIFs und kurze Videos kann man schon hochladen.
 **Bekannte Schwächen:** "chegar" ist auch als Zeichnung unklar. Für ganze Sätze gibt es meist nichts, dort bleibt ein Emoji.
 
 Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: mittel, drei Verbesserungen nach der Abnahme (Zeitlimit je Quelle, Fehler je Wort, neue Suche nach Korrektur des Worts). Die Verbesserungen hat der Ausführende selbst geprüft.
+
+### PT-19: Überlebens-Spiel: Szene in der Bäckerei
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. Anlass: Dem Nutzer macht PT-2 Spaß.
+
+**Idee:** Du sollst für die Familie Frühstück holen. Die Verkäuferin gibt dir genau das, was du sagst. Sagst du die falsche Zahl, stehst
+du mit einem Berg Brötchen da.
+
+**Fünf Bedürfnisse (Entwurf):**
+1. vier Brötchen bestellen ("quatro pães")
+2. 200 Gramm Käse in Scheiben
+3. einen Kaffee ohne Zucker
+4. nach dem Preis fragen
+5. sagen, dass du mit Karte zahlst
+
+**Nutzen:** übt Zahlen, Mengen, "com" und "sem" und das Bezahlen. Das braucht man bei jedem Einkauf.
+
+**Umfang:** Dazu gehört eine kleine Szenenauswahl auf der Startseite. `app/js/scene.js` trennt Regeln und Szene, damit weitere Szenen nur noch
+Texte, Handlungen und die Rolle für das Modell brauchen. Die Szene am Esstisch verhält sich danach unverändert.
+
+**Schon entschieden:** Regeln wie bei PT-2 (drei Herzen, kein Zeitlimit, zwei Anfragen je Satz, das Modell erfährt das Bedürfnis nicht, Level und
+Termine ändern sich nie). Festes günstiges Modell.
+
+**Darf selbst entscheiden:** Texte, Hilfswörter, Emojis, falsche Handlungen, Aussehen der Auswahl im vorhandenen Stil.
+
+**Nicht dabei:** Sprechen, Punkte, frei erfundene Szenen, weitere Szenen.
+
+**Goal (Entwurf):** Vor der Oberfläche 20 feste Sätze mit dem echten Modell, davon mindestens fünf mit falscher Zahl oder Menge: mindestens 18 richtige
+Handlungen. `node tools/szene_messen.mjs` für den Esstisch weiter mindestens 29 von 32. `node --test` grün, Szene im Browser gewonnen und
+verloren. Oder stopp nach 15 Runden.
+
+**Größtes Risiko:** Das günstige Modell überhört falsche Zahlen. Dann fehlt der Witz der Szene. Deshalb wird das zuerst gemessen.
+
+**Größe:** mittel.
+
+### PT-20: Überlebens-Spiel: Szene im Bus
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. Anlass: Dem Nutzer macht PT-2 Spaß.
+
+**Idee:** Du willst mit dem Bus ins Zentrum. Der Fahrer tut genau das, was du sagst. Geht es schief, landest du an der Endstation.
+
+**Fünf Bedürfnisse (Entwurf):**
+1. fragen, ob der Bus ins Zentrum fährt
+2. nach dem Fahrpreis fragen
+3. bitten, dass er dir an der richtigen Haltestelle Bescheid sagt
+4. sagen, dass du hier aussteigen willst
+5. nach dem Weg zum Markt fragen
+
+**Nutzen:** übt Fragen, Orte und Richtungen, also alles, was man allein unterwegs braucht.
+
+**Umfang:** eine weitere Szene auf der Grundlage von PT-19. Regeln, Entscheidungen und Grenzen wie dort.
+
+**Goal (Entwurf):** 20 feste Sätze mit dem echten Modell, mindestens 18 richtige Handlungen. `node --test` grün, Szene im Browser gewonnen und verloren.
+Oder stopp nach 15 Runden.
+
+**Größtes Risiko:** Mehrere Fragen klingen ähnlich, z. B. Preis und Ziel. Das Modell kann sie verwechseln, deshalb zuerst messen.
+
+**Größe:** klein bis mittel, wenn PT-19 fertig ist.
