@@ -44,5 +44,5 @@ Alle deutschen Texte in einfachen kurzen Sätzen, ohne Markdown.`;
 
 // Was in dieser Anfrage zu tun ist.
 export const FIRST = 'Jetzt: Stelle den ersten Block zusammen, je eine Aufgabe zu jeder Art in "arten", auf der Stufe "stufe". Antworte nur mit einem Aufruf von aufgaben.';
-export const NEXT = 'Jetzt: Bewerte den letzten Block in "bisher" (ratings: je Aufgabe eine Bewertung, in derselben Reihenfolge), wähle die Stufe und stelle den nächsten Block zusammen, je eine Aufgabe zu jeder Art in "arten". Antworte nur mit einem Aufruf von block.';
+export const NEXT = 'Jetzt: Bewerte den letzten Block in "bisher" (ratings: zu jeder nr eine Bewertung, etwa aufgabe_1 für nr 1), wähle die Stufe und stelle den nächsten Block zusammen, je eine Aufgabe zu jeder Art in "arten". Antworte nur mit einem Aufruf von block.';
 export const RESULT = 'Jetzt: Bewerte alle Antworten und gib Ergebnis und Lernplan. Antworte nur mit einem Aufruf von einstufung.';

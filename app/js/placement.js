@@ -30,10 +30,12 @@ function near(level, from) {
 const oneOf = (values) => ({ type: 'string', enum: values });
 const taskList = array(object({ kind: oneOf(BLOCKS[0]), task: string, pt: string }));
 const tasksTool = { name: 'aufgaben', description: 'Den ersten Block an die App geben.', parameters: object({ tasks: taskList }) };
-const blockTool = (levels) => ({
+// Name der Bewertung zur Aufgabe nr. Ein Feld je Aufgabe statt einer Liste: Bei Listen verzaehlt sich das Modell.
+const ratingKey = (nr) => `aufgabe_${nr}`;
+const blockTool = (levels, keys) => ({
   name: 'block',
   description: 'Bewertung und nächsten Block an die App geben.',
-  parameters: object({ ratings: array(oneOf(RATINGS)), level: oneOf(levels), tasks: taskList }),
+  parameters: object({ ratings: object(Object.fromEntries(keys.map((key) => [key, oneOf(RATINGS)]))), level: oneOf(levels), tasks: taskList }),
 });
 const resultTool = (levels) => ({
   name: 'einstufung',
@@ -84,29 +86,30 @@ export function createPlacement(ask, { why, who, minutes, self }, cards = []) {
   let block = null; // { level, tasks, given? }
   let result = null;
 
-  const sent = ({ level, tasks, given, ratings }) => ({
+  const sent = ({ level, tasks, given, ratings, before }) => ({
     stufe: level,
     aufgaben: tasks.map(({ kind, task, pt }, i) => (
-      { art: kind, auftrag: task || undefined, pt: pt || undefined, ...given[i], bewertung: ratings?.[i] })),
+      { nr: before + i + 1, art: kind, auftrag: task || undefined, pt: pt || undefined, ...given[i], bewertung: ratings?.[i] })),
   });
   const request = (step, data, tool, read, signal) => askTool(ask, `${SKILL}\n\n${step}`, { angaben: about, ...data }, tool, read, signal);
 
   async function first(signal) {
     const tasks = await request(FIRST, { stufe: self, arten: BLOCKS[0] }, tasksTool,
       (args) => readTasks(args.tasks, BLOCKS[0]), signal);
-    block = { level: self, tasks };
+    block = { level: self, tasks, before: 0 };
   }
 
   async function next(signal) {
     const levels = neighbours(block.level);
     const kinds = BLOCKS[done.length + 1];
-    const found = await request(NEXT, { bisher: [...done, block].map(sent), erlaubte_stufen: levels, arten: kinds }, blockTool(levels), (args) => {
-      const ratings = list(args.ratings);
-      need(ratings.length === block.tasks.length && ratings.every((r) => RATINGS.includes(r)));
+    const keys = block.tasks.map((_, i) => ratingKey(block.before + i + 1));
+    const found = await request(NEXT, { bisher: [...done, block].map(sent), erlaubte_stufen: levels, arten: kinds }, blockTool(levels, keys), (args) => {
+      const ratings = keys.map((key) => args.ratings?.[key]);
+      need(ratings.every((r) => RATINGS.includes(r)));
       return { ratings, level: near(args.level, block.level), tasks: readTasks(args.tasks, kinds) };
     }, signal);
     done.push({ ...block, ratings: found.ratings });
-    block = { level: found.level, tasks: found.tasks };
+    block = { level: found.level, tasks: found.tasks, before: block.before + block.tasks.length };
   }
 
   async function finish(signal) {
