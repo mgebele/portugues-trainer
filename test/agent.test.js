@@ -32,6 +32,7 @@ function setup(rounds, { confirm = async () => true, state = base(), save = asyn
       return typeof round === 'function' ? round(results) : round;
     },
     findImages: async (terms) => terms.map((term) => ({ term, images: term === 'nichts' ? [] : [{ title: `${term}.jpg`, about: '', media: picture(term) }] })),
+    findDrawings: async (words) => words.map((term) => ({ term, images: [{ title: term, about: '', media: picture(`zeichnung-${term}`) }] })),
     getState: () => state,
     // wie store.js: auf einer Kopie, die erst nach dem Speichern gilt
     update: async (action) => {
@@ -262,4 +263,15 @@ test('Aenderungen passen nicht mehr: Stand bleibt gueltig', () => {
   assert.equal(applyChanges(live, changes), 2);
   assert.equal(live.cards[1].de, 'das Weißbrot');
   assert.equal(live.cards.length, 2);
+});
+
+test('Zeichnung: Das Modell sieht id und Titel, die Karte bekommt das Bild', async () => {
+  const { agent, seen, state } = setup([
+    [call('searchDrawings', { words: ['levar'] })],
+    ([found]) => [call('saveCard', { id: null, groupId: 'g', pt: 'levar', de: 'mitnehmen', hint: null, image: found[0].images[0].id, emoji: null })],
+    [message('Fertig.')],
+  ]);
+  await agent.send('Lege levar an');
+  assert.equal(state.cards.at(-1).media.url, picture('zeichnung-levar').url);
+  assert.ok(!JSON.stringify(seen.requests.at(-1).input).includes('wikimedia'));
 });

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findImages, searchImages } from '../app/js/images.js';
+import { findDrawings, findImages, isDrawing, searchImages } from '../app/js/images.js';
 
 const info = (name, over = {}) => ({
   url: `https://upload.wikimedia.org/${name}`, thumburl: `https://thumb.wikimedia.org/500px-${name}`, descriptionurl: `https://commons.wikimedia.org/wiki/File:${name}`,
@@ -69,4 +69,70 @@ test('Formular: Leitbild des deutschen Artikels zuerst, dann die Suche', async (
     return { query: { pages: gsrsearch ? [{ ...file('tanz.gif'), index: 1 }] : [file('Strand.jpg')] } };
   });
   assert.deepEqual((await searchImages('Strand')).map((m) => m.url), ['https://thumb.wikimedia.org/500px-Strand.jpg', 'https://upload.wikimedia.org/tanz.gif']);
+});
+
+const pictogram = (id, over = {}) => ({ _id: id, sex: false, violence: false, keywords: [{ keyword: 'levar' }, { keyword: 'carregar' }, { keyword: 'levar' }], ...over });
+const drawing = (id) => `https://static.arasaac.org/pictograms/${id}/${id}_500.png`;
+// Attrappe fuer beide Quellen: found nennt je Wort die Zeichnungen, photos: false laesst Wikimedia ausfallen.
+function sources(t, found, { photos = true } = {}) {
+  const words = [];
+  t.mock.method(globalThis, 'fetch', async (address) => {
+    const url = new URL(address);
+    if (url.host === 'api.arasaac.org') {
+      words.push(decodeURIComponent(url.pathname.split('/').slice(3).join('/')));
+      const list = found[words.at(-1).split('/').pop()];
+      if (list === 'kaputt') return new Response('', { status: 500 });
+      return list ? Response.json(list) : Response.json([], { status: 404 });
+    }
+    if (!photos) return new Response('', { status: 503 });
+    if (url.host === 'de.wikipedia.org') return Response.json({ query: { pages: [] } });
+    return Response.json({ query: { pages: ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'].map((name, index) => ({ ...file(name), index })) } });
+  });
+  return words;
+}
+const short = (list) => list.map((m) => m.url.split('/').pop().replace('500px-', ''));
+
+test('Zeichnungen: brasilianische Suche ohne Artikel, mit Bildnachweis, nichts Anstoessiges', async (t) => {
+  const words = sources(t, { levar: [pictogram(1), pictogram(2, { sex: true }), pictogram(3, { violence: true }), pictogram(4), pictogram(5), pictogram(6)] });
+  const found = await findDrawings(['levar', 'a irmã', 'obrigado / obrigada', 'tudo bem?', '?']);
+  assert.deepEqual(words, ['br/bestsearch/levar', 'br/bestsearch/irmã', 'br/bestsearch/obrigado', 'br/bestsearch/tudo bem']);
+  assert.deepEqual(found.map((f) => [f.term, f.images.length]), [['levar', 3], ['a irmã', 0], ['obrigado / obrigada', 0], ['tudo bem?', 0], ['?', 0]]);
+  assert.deepEqual(found[0].images[0], {
+    title: 'levar, carregar', about: '',
+    media: { type: 'image', url: drawing(1), credit: { author: 'Sergio Palao / ARASAAC (Regierung von Aragón)', license: 'CC BY-NC-SA', source: 'https://arasaac.org/pictograms/en/1' } },
+  });
+  assert.ok(isDrawing(drawing(1)) && !isDrawing('https://static.arasaac.org.boese.example/x.png') && !isDrawing(undefined));
+});
+
+test('Formular: bei Dingen Fotos zuerst, sonst Zeichnungen', async (t) => {
+  sources(t, { levar: [pictogram(1)], garfo: [pictogram(2)] });
+  assert.deepEqual(short(await searchImages('mitnehmen', 'levar')), ['1_500.png', 'a.jpg', 'b.jpg', 'c.jpg', 'd.jpg']);
+  assert.deepEqual(short(await searchImages('Gabel', 'o garfo')), ['a.jpg', 'b.jpg', 'c.jpg', '2_500.png', 'd.jpg']);
+});
+
+test('Formular: faellt eine Quelle aus, zaehlt die andere', async (t) => {
+  sources(t, { levar: 'kaputt' });
+  assert.equal((await searchImages('mitnehmen', 'levar')).length, 4);
+  t.mock.restoreAll();
+  sources(t, { levar: [pictogram(1)] }, { photos: false });
+  assert.deepEqual(short(await searchImages('mitnehmen', 'levar')), ['1_500.png']);
+  await assert.rejects(searchImages('nichts', 'nada'), /503/);
+});
+
+test('Formular: antwortet eine Quelle nicht, kommt nach dem Zeitlimit die andere', async (t) => {
+  t.mock.method(AbortSignal, 'timeout', () => { const c = new AbortController(); setImmediate(() => c.abort(new Error('Zeitlimit'))); return c.signal; });
+  sources(t, {});
+  const answer = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', (address, { signal } = {}) => (new URL(address).host === 'api.arasaac.org'
+    ? new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(signal.reason)); }) : answer(address)));
+  assert.equal((await searchImages('mitnehmen', 'levar')).length, 4);
+});
+
+test('Agent: ein kaputtes Wort verwirft nicht die anderen, ein Abbruch schon', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  sources(t, { levar: [pictogram(1)], chegar: 'kaputt' });
+  assert.deepEqual((await findDrawings(['levar', 'chegar'])).map((f) => f.images.length), [1, 0]);
+  const stop = new AbortController();
+  stop.abort();
+  await assert.rejects(findDrawings(['chegar'], stop.signal), { name: 'AbortError' });
 });

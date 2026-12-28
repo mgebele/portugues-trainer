@@ -87,6 +87,8 @@ progress::-moz-progress-bar { background: var(--l3); border-radius: 1rem; }
 .media { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; max-height: 36vh; width: 100%; overflow: hidden; border-radius: 1rem; background: var(--line); }
 .media img, .media video { width: 100%; height: 100%; object-fit: contain; }
 .media.emoji { font-size: 6rem; }
+/* Zeichnungen haben schwarze Linien auf durchsichtigem Grund. */
+.media.drawing, .tile-picture .media.drawing { background: #fff; }
 /* Helle Fotos blenden im Dunkeln weniger. */
 :root[data-theme="dark"] .media img, :root[data-theme="dark"] .media video, :root[data-theme="dark"] .results img { filter: brightness(.82); }
 .media.empty { color: var(--muted); }
@@ -107,6 +109,7 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
 .results { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
 .results button { padding: 0; overflow: hidden; aspect-ratio: 1; min-width: 0; }
 .results img { width: 100%; height: 100%; object-fit: cover; }
+.results img.drawing { background: #fff; object-fit: contain; }
 .quick button { width: 100%; margin-bottom: .8rem; }
 /* Foto wird Karte */
 .photo-entry { margin-bottom: .8rem; text-align: center; }
@@ -248,6 +251,7 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .tile-picture { position: relative; display: block; flex: 1; min-height: 0; }
 .tile-picture .media { position: absolute; inset: 0; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; background: none; }
 .tile-picture .media img, .tile-picture .media video { object-fit: cover; }
+.tile-picture .media.drawing img { object-fit: contain; }
 .tile-picture .media.emoji { font-size: 55cqmin; line-height: 1; }
 .tile-picture:not(.loaded) .media { opacity: 0; }
 .tile-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 2px; font-size: clamp(.6rem, 15cqw, 1rem); line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
