@@ -299,6 +299,13 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .now { display: inline-block; margin-left: .5rem; padding: .05rem .55rem; border-radius: 1rem; background: var(--accent); color: var(--on-accent); font-size: .75rem; white-space: nowrap; }
 .restart { margin-bottom: .8rem; }
 
+/* Fortschritt */
+.progress-view .stats { grid-template-columns: repeat(2, 1fr); }
+.progress-view .words { columns: 2; }
+.curve { margin: .8rem 0 0; color: var(--right); }
+.curve svg { display: block; height: auto; }
+.curve figcaption { font-size: .75rem; }
+
 /* Bewegungen: kurz, nur wenn etwas passiert. Sie halten keine Eingabe auf. */
 main.enter > * { animation: rise .28s ease-out backwards; }
 main.enter > :nth-child(2) { animation-delay: .04s; }
