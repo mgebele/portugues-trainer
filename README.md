@@ -85,8 +85,9 @@ Kommt die App vom Programm, liegt der Lernstand auf dem PC und gilt für PC und 
 ## Am Handy im Heimnetz
 
 1. Am PC `node tools/coach/server.mjs --heimnetz` starten. Es zeigt eine Adresse und einen Code mit 8 Ziffern.
-2. Fragt die Windows-Firewall, nur "Private Netzwerke" erlauben, nicht "Öffentliche Netzwerke". Das eigene WLAN muss in
-   Windows als privates Netzwerk eingestellt sein.
+2. Fragt die Windows-Firewall, am besten nur "Private Netzwerke" erlauben. Dann muss das Heimnetz in Windows auch als
+   privates Netzwerk eingestellt sein. Fragt sie nicht, ist Node.js schon erlaubt. Kommt das Handy nicht durch, passen
+   Freigabe und Netzwerktyp meist nicht zusammen.
 3. Am PC http://localhost:8765/ einmal öffnen (Umzug des Lernstands) und bei ChatGPT anmelden. Das geht nur dort.
 4. Am Handy im selben WLAN die Adresse mit `http://` öffnen und den Code eingeben.
 

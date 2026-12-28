@@ -6,9 +6,10 @@
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | PT-7 fertig | OFFEN (Stufe 1 gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer testet Stufe 1 am PC, Stufe 2 nach PT-7 |
-| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | - | IN ARBEIT | freigegeben am 27.12.2026 | mittel | Programm im Heimnetz mit Kopplung und gemeinsamem Lernstand bauen |
+| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast dein Handy verbunden | OFFEN (gebaut, Test mit echtem Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer verbindet sein Handy, Anleitung in der README |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
-| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | PT-5 fertig | OFFEN | freigegeben am 27.12.2026 | mittel | Nach PT-5 bauen, vor Stufe 2 von PT-4 |
+| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | IN ARBEIT | freigegeben am 27.12.2026 | mittel | Satzübung bauen, vor Stufe 2 von PT-4 |
+| PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -175,6 +176,20 @@ Mikrofon, und Daten gehen unverschlüsselt durchs eigene WLAN.
 **Annahme:** Die OpenAI-Regel für lokal betriebene Apps gilt auch dafür. Das Heimnetz wird dort nicht ausdrücklich
 genannt.
 
+**Ergebnis (28.12.2026):** Gebaut und auf `main`. Start mit `--heimnetz`, Kopplung mit Einmalcode, gemeinsamer Lernstand
+auf dem PC, Agent am Handy.
+
+- **Geprüft:** 69 Tests. Abnahme über die echte Heimnetz-Adresse des PCs: Ohne Kopplung antwortet kein Endpunkt, fremde
+  Webseiten und Adressen werden abgewiesen, nach 5 falschen Eingaben ist der Code gesperrt, ein entferntes Gerät verliert
+  den Zugang, ein veralteter Stand wird nicht geschrieben. Der Worker hat Lernen, Fotos, Chat mit Attrappe, Konflikt und
+  Umzug im Browser geprüft.
+- **Offen:** echtes Handy samt Kamera, iPhone, echtes Modell.
+- **Bekannte Schwächen:** Geht nur die Antwort des PCs verloren und der Nutzer drückt noch einmal, steht der Eintrag
+  doppelt da. Vergibt der Router dem PC eine neue Adresse, braucht das Handy einen neuen Code. Es gibt keine tägliche
+  Sicherungskopie.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, nur ein Satz zur Firewall in der README angepasst
+
 ### PT-6: Konten: Anmeldung mit Google oder E-Mail
 
 Idee des Nutzers vom 2026-12-27. Ausgearbeitet von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
@@ -224,3 +239,16 @@ kann, (5) die App ohne Agent wie bisher läuft und (6) `node --test` grün ist. 
 
 **Größtes Risiko:** Das günstige Modell könnte richtige Sätze als falsch bewerten. Deshalb die Messung in Goal 3.
 **Vor dem Start:** Fragenprobe auf dem Stand nach PT-5.
+
+### PT-8: Von unterwegs über Tailscale
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28.
+
+**Idee:** Tailscale (privates Netz nur zwischen eigenen Geräten) ist auf dem PC des Nutzers schon eingerichtet. Kommt das
+Handy dazu, erreicht es das Programm auf dem PC auch von unterwegs.
+
+**Nutzen:** Agent und gemeinsamer Lernstand auch in Brasilien, solange der PC zu Hause läuft. Über Tailscale ist auch
+`https` möglich. Dann erlaubt der Browser Installation und Mikrofon, und die Adresse bleibt gleich.
+
+**Aufwand:** klein bis mittel. **Größtes Risiko:** Der PC muss dauerhaft laufen. Ob das Handy Tailscale schon hat und was
+OpenAI zu dieser Nutzung sagt, ist nicht geklärt.
