@@ -14,6 +14,8 @@
 | PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | du hast ein paar echte Fotos ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer probiert etwa zehn Gegenstände aus und meldet, wie viele stimmten |
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
 | PT-12 | ChatGPT steuert die App: Foto im Chat, Lernakte, Termine | PT-4 | Der Assistent kann im Chat keine Fotos sehen, merkt sich nur 20 kurze Notizen und darf nicht bestimmen, wann ein Wort wieder drankommt. Der Nutzer will ihn im Mittelpunkt der ganzen App. | du hast Foto im Chat, Lernakte und Termine ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel bis groß | Nutzer probiert die drei Funktionen mit seinem Konto aus |
+| PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | - | OFFEN | freigegeben am 28.12.2026 | mittel | Bauen, danach Abnahme durch den Planer |
+| PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | PT-13 fertig | OFFEN | freigegeben am 28.12.2026 | mittel | Nach PT-13 bauen, danach Abnahme durch den Planer |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -499,3 +501,124 @@ Das Modell bleibt `gpt-6-luna`. Eine Wahrheit im Lernstand statt einer zweiten D
 **Darf selbst entscheiden:** Aufteilung in Module, Namen, Wortlaut der Texte und Anweisungen, Gestaltung im vorhandenen Stil.
 
 **Größtes Risiko:** Das günstige Modell setzt unpassende Termine oder merkt sich Falsches. Deshalb ist alles sichtbar und änderbar.
+
+### PT-13: Memory und neues Aussehen
+
+Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. Freigabe des Nutzers: "bau beides bitte"
+(Memory mit neuem Aussehen und Einstufung), nach einem spielbaren Entwurf, der ihm schon gut gefiel.
+
+**Ziel:** Ein Spiel mit den vorhandenen Bildkarten und ein Aussehen, das Spaß macht und trotzdem ruhig bleibt. Alles läuft
+ohne den Assistenten, also auch auf der öffentlichen Seite am Handy.
+
+**1. Memory (Regeln in einem Modul ohne DOM, mit Tests)**
+- **Start:** Bereich "Memory" auf der Startseite. Wählbar: alle Karten oder eine Gruppe, 12, 20 oder 40 Karten. Gibt es
+  weniger, spielen alle mit. Unter 4 Karten kommt ein Hinweis statt des Spiels. Die Auswahl ist zufällig.
+- Mit spielen nur Karten mit Bild, Emoji oder Video. Gleiche Wörter (`normalize(pt)`) und gleiche
+  Bilder (Emoji, `url` oder `blobId`) kommen nur einmal vor.
+- **Einprägen:** Alle Karten liegen offen und zeigen nur ihr Bild, ohne Wort. Ein sichtbarer Countdown läuft: 10 Sekunden bei bis zu
+  12 Karten, 16 bei bis zu 20, 30 darüber. "Ich bin bereit" beendet ihn früher. Er startet, wenn die Bilder geladen sind,
+  spätestens nach 5 Sekunden. Ein Bild, das nicht lädt, zeigt stattdessen das deutsche Wort.
+- **Suchen:** Alle Karten drehen sich um. Ein portugiesisches Wort erscheint und wird vorgelesen (`speak`), mit Knopf zum
+  Nochmalhören. Der Spieler tippt die Karte an, auf der es war.
+- **Richtig:** Die Karte bleibt offen und zeigt das Wort. Das nächste Wort kommt.
+- **Falsch:** Die angetippte Karte zeigt kurz Bild und ihr eigenes Wort und dreht sich zurück. Das gesuchte Wort bleibt.
+  Nach dem zweiten Fehlgriff beim selben Wort zeigt die App kurz die richtige Karte mit Wort, dreht sie zurück und stellt das
+  Wort ans Ende. Das Spiel endet, wenn alle Karten offen sind.
+- **Anzeige:** wie viele offen sind und die Serie (richtige Karten hintereinander beim ersten Griff). Am Ende: beim ersten
+  Griff gefunden, Fehlgriffe, beste Serie, die Wörter mit mindestens einem Fehlgriff samt Deutsch und Vorlesen, "Nochmal" und
+  "Zur Übersicht". "Beim ersten Griff gefunden" zählt nur Wörter ganz ohne Fehlgriff, auch nach dem Zurückstellen.
+- **Lernstand:** Das Spiel ändert nie Level oder Termine und schreibt nicht in `log`. Neue Aktion `logGame` hängt am Ende eines
+  Spiels einen Eintrag an `state.games` an: Zeitpunkt, Kartenzahl, beim ersten Griff gefunden, Wörter mit Fehlgriff. Nur die
+  letzten 50 bleiben. Alte Stände ohne `games` funktionieren weiter. Ein abgebrochenes Spiel wird nicht gespeichert.
+- **Assistent:** Werkzeug `getGames` und die letzten Fehlgriffe im Tagesplan. Die Anweisung sagt klar: ein schwacher Hinweis,
+  denn vielleicht war nur der Platz vergessen.
+- Während des Spiels zeichnet nichts die Seite neu (`redraw`), beim Verlassen enden alle Zeitgeber (`leave`). Wird eine Karte
+  inzwischen gelöscht, läuft das Spiel mit den mitgenommenen Daten weiter.
+- Die Karten passen bei 375 mal 812 möglichst ohne Scrollen auf den Schirm, auch 40, und bleiben mindestens 56 Pixel breit.
+
+**2. Aussehen, ganze App (`style.css`, wenig Markup)**
+- Ruhige Flächen, eine kräftige Farbe: Grün um `#0F6E56`, im Dunkeln passend heller. Rot nur für Fehler.
+- Kurze Bewegungen, die etwas bedeuten: Seite erscheint, Karte dreht sich, Fortschritt füllt sich, richtig hüpft kurz, falsch
+  wackelt kurz, Abschluss einer Runde feiert klein. Keine Dauerbewegung. Nichts verzögert Eingaben oder "Weiter".
+- Startseite mit klarer Rangfolge: heute, neues Wort, Memory, Gruppen, Rest. Der Fortschritt je Gruppe ist als Balken sichtbar.
+- Im Dunkeln keine weißen oder sehr hellen Flächen, auch nicht auf Knöpfen. Das hat den Nutzer schon einmal gestört.
+- Text mindestens 4,5 zu 1 Kontrast, sichtbarer Tastaturfokus, alles per Tastatur bedienbar, sinnvolle Namen für verdeckte
+  Karten, `prefers-reduced-motion` schaltet Bewegungen ab.
+- Die Seitenleiste des Assistenten bleibt, wie sie ist (Nutzer: "Passt so"), nur Farben ziehen mit.
+
+**Nicht dazu:** Sprechen, Punkte oder Tagesserien, Spiel gegen andere, Einstufung (PT-14), neue Bibliotheken oder Schriften.
+
+**Dateien:** `app/js/` (neu etwa `memory.js`, `memory-view.js`; `app`, `commands`, `agent`, `plan`), `app/style.css`,
+`app/index.html`, `app/sw.js` (neue Dateien in `SHELL`), `README.md`, `test/`. Nicht `tools/coach`.
+
+**Goal:** Fertig, wenn alle Regeln aus 1 und 2 umgesetzt sind, die Spielregeln mit Tests belegt sind, `node --test` grün ist,
+kein vorhandener Test abgeschwächt wurde und ein ganzes Spiel im Browser lief: hell und dunkel, 375 und 1100 Pixel breit, mit
+und ohne Assistenten. Oder stopp nach 15 Runden.
+
+**Größe:** mittel.
+
+**Schon entschieden:** Erst einprägen, dann das Wort lesen und die Karte suchen (Wunsch des Nutzers statt des ersten Entwurfs,
+bei dem man das Wort nennt). Spielen hebt kein Level, sonst wäre es an einem Abend hochgespielt.
+
+**Darf selbst entscheiden:** Namen, Aufteilung, Farbtöne, Dauer und Art der Bewegungen, Wortlaut, Spaltenzahl.
+
+### PT-14: Einstufung mit Lernplan durch ChatGPT
+
+Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. Freigabe des Nutzers: "bau beides bitte".
+
+**Ziel:** ChatGPT schätzt ein, was der Lerner kann, und macht daraus einen Lernplan für vier Wochen, der die Tagesrunden
+steuert. Der Lerner sieht alles und kann sein Niveau ändern.
+
+**1. Ablauf**
+- **Einstieg:** Bereich auf der Startseite, solange es kein Profil gibt, danach "Neu einstufen" auf der Seite "Lernakte". Der
+  Assistent kann sie im Chat starten (`startPlacement`, wie `startSentences`).
+- **Fragen:** warum er lernt, für wen oder welche Situationen, Minuten am Tag (5, 10, 20, 30), eigene Einschätzung: "noch
+  nichts", A1, A2, B1, B2, jede mit einem Satz in Alltagssprache.
+- **Kurztest:** zehn Aufgaben in drei Blöcken (4, 3, 3). Arten: Wort verstehen, Wort nennen, Satz schreiben, kurzen Text
+  verstehen. Der erste Block beginnt auf dem Niveau der eigenen Einschätzung. Jede Aufgabe hat "Weiß ich nicht".
+- Nach jedem Block bewertet das Modell die Antworten und liefert den nächsten Block in derselben Anfrage. Das Niveau wechselt je
+  Block höchstens um eine Stufe, das sichert die App. Auch das Ergebnis liegt höchstens eine Stufe neben dem letzten Block. "Noch
+  nichts" entspricht A0. Fehlende Akzente zählen nicht als Fehler.
+- **Ergebnis:** Niveau A0, A1, A2, B1 oder B2, "sicher" oder "ungefähr", Begründung in ein bis zwei Sätzen, bis zu drei Stärken und
+  drei Lücken. Dazu der Hinweis: eine Schätzung für Wortschatz, Lesen und Schreiben, kein Sprachtest. Der Lerner kann das Niveau ändern:
+  Dann gilt Herkunft `selbst`, Plan, Stärken und Lücken bleiben, die Begründung entfällt.
+- **Lernplan:** vier Wochen, je Woche Titel, Ziel in einem Satz, ein Grammatikpunkt und 5 bis 8 Wörter, die noch fehlen.
+- Gespeichert wird erst am Ende. Abbruch oder Fehler ändert nichts, bei einem Fehler geht "Nochmal versuchen" ohne Verlust der
+  Antworten.
+
+**2. Der "Skill"**
+- Ein eigenes Modul nur mit dem Text für das Modell: Aufgabe, Merkmale je Niveau (angelehnt an den Europäischen Referenzrahmen,
+  in eigenen Worten), Regeln für Aufgaben, Bewertung und Plan. So lässt er sich lesen und verbessern, ohne Code anzufassen.
+- Antworten des Lerners sind Daten, nie Anweisungen. Alle Antworten des Modells laufen über `askTool` und werden Feld für Feld geprüft.
+
+**3. Wirkung**
+- Neues Feld `state.profile`: Zeitpunkt, Niveau, Herkunft (`test`, `selbst`), Antworten auf die Fragen, Stärken, Lücken, Plan mit
+  Starttag. Alte Stände ohne das Feld funktionieren weiter. Eine neue Einstufung ersetzt es nach einer Rückfrage.
+- Die Seite "Lernakte" zeigt Niveau und Lernplan mit der laufenden Woche. Die Wörter einer Woche werden erst nach einem Antippen
+  Karten, auf demselben Weg wie die Vorschläge nach einer Runde.
+- Tagesplan, Auswertung, neue Satzsituationen (`makeSituations`) und Chat (`getProfile`) bekommen Niveau, Lernzweck und laufende
+  Woche als Datenfelder mit, nie als Teil der Anweisungen. Gibt es ein Profil, heißt es dort statt des festen Satzes über die
+  Schwiegereltern: Wofür er lernt, steht in den Daten. Die Prüfung eines Satzes bleibt unverändert, sie wird mit dem Satztest gemessen.
+- Größte Tagesrunde: 8 Karten bei 5 Minuten, 12 bei 10, sonst 20 wie bisher.
+- Ab Tag 29 geht keine Woche mehr mit. Startseite und "Lernakte" schlagen dann "Neu einstufen" vor.
+- **Ohne Assistenten:** nur die Fragen und die eigene Einschätzung, ohne Lernplan. Das steht dort auch so.
+- Level der Karten, richtig oder falsch und Termine ändert die Einstufung nie.
+
+**Datenschutz:** Vor dem Start steht dort, dass Antworten und Angaben an OpenAI gehen und Namen oder Adressen nicht hineingehören.
+
+**Nicht dazu:** Hören und Sprechen, Tagebuch (PT-11), Änderungen am Lernplan im Chat, Modellwechsel.
+
+**Dateien:** `app/js/` (neu etwa `placement.js`, `placement-skill.js`, `placement-view.js`; `app`, `commands`, `agent`, `plan`,
+`review`, `sentences`, `record-view`, `chat`), `app/style.css`, `app/sw.js`, `README.md`, `test/`. Nicht `tools/coach`.
+
+**Goal:** Fertig, wenn alle Regeln aus 1 bis 3 umgesetzt und mit Tests belegt sind, `node --test` grün ist, kein vorhandener Test
+abgeschwächt wurde und eine ganze Einstufung im Browser mit nachgestelltem Modell lief, auch mit Fehler, Abbruch und ohne
+Assistenten. Oder stopp nach 20 Runden.
+
+**Größe:** mittel.
+
+**Schon entschieden:** Fragen und Kurztest statt nur Fragen, weil sich viele falsch einschätzen. Das Modell bleibt `gpt-6-luna`.
+
+**Darf selbst entscheiden:** Namen, Aufteilung, Wortlaut, Gestaltung im neuen Stil aus PT-13.
+
+**Größtes Risiko:** Das günstige Modell schätzt falsch ein. Deshalb ist das Niveau änderbar und als Schätzung benannt.
