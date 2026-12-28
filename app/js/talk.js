@@ -7,7 +7,7 @@ import { line, readReview, reviewData } from './review.js';
 
 const MIN_WORDS = 5;
 const MAX_WORDS = 8;
-const MAX_NOTES = 12; // Notizen aus der Lernakte, die Ana bekommt
+const MAX_NOTES = 6; // Notizen aus der Lernakte, die Ana bekommt
 const MAX_OFFER = 8; // vorgeschlagene Karten je Gespraech
 const MAX_GROUP = 40; // Zeichen im Gruppennamen
 
@@ -23,7 +23,7 @@ export function pickWords(state, now) {
 // Feste Saetze je Niveau. Ohne Einstufung gilt der Anfang, zu leicht ist besser als zu schwer.
 const EASY = `- Er steht ganz am Anfang. Deine Sätze haben höchstens sechs Wörter und stehen in der Gegenwart. Nimm nur sehr häufige Wörter.
 - Frag so, dass ein oder zwei Wörter als Antwort reichen, am besten mit einer Auswahl: "Café ou chá?" Keine offenen Fragen wie "Como foi o seu dia?".
-- Sag nach jeder Frage kurz auf Deutsch, was sie bedeutet.`;
+- Sag nach jeder Frage dieselbe Frage kurz auf Deutsch. Die Übersetzung muss genau zu deiner Frage passen.`;
 const STYLE = {
   A0: EASY,
   A1: EASY,
@@ -43,13 +43,13 @@ ${STYLE[level] ?? EASY}
 - Spricht er Deutsch, hilf ihm kurz auf Deutsch und lass ihn den portugiesischen Satz nachsprechen.
 
 Worüber:
-- Übe die Wörter aus "uebungswoerter", eins nach dem anderen, in kleinen Fragen aus dem Alltag. Lies sie nie als Liste vor. Sagt er eins richtig, geh zum nächsten.
+- Übe die Wörter aus "uebungswoerter", eins nach dem anderen, in kleinen Fragen aus dem Alltag. Lies sie nie als Liste vor und sprich nicht über die Liste. Jede Frage muss für sich sinnvoll sein und zu seiner letzten Antwort passen. Sagt er eins richtig, geh zum nächsten.
 - Gib ab und zu eine kleine Aufgabe, zum Beispiel: "Bestell bei mir einen Kaffee."
 - Richte dich nach "notizen" und "profil".
 
 Fehler:
 - Hör auf das, was er wirklich gesagt hat, nicht auf das, was er wohl meinte. Achte auf Verbformen (eu gosto, nicht eu gosta), das Geschlecht (o, a), fehlende kleine Wörter, spanische Wörter und falsch ausgesprochene Wörter.
-- Ist in seinem Satz ein Fehler, rufe sofort korrektur auf, sag den richtigen Satz einmal langsam vor und lass ihn nachsprechen. Erst danach geht es weiter. Lob nie einen Satz mit Fehler als richtig.
+- Ist in seinem Satz ein Fehler, rufe sofort korrektur auf, sag den richtigen Satz einmal langsam vor und lass ihn nachsprechen. Dann warte. Lob ihn und mach erst weiter, wenn er nachgesprochen hat. Lob nie einen Satz mit Fehler als richtig.
 - Höchstens ein Fehler auf einmal, der wichtigste. War alles richtig, rufe korrektur nicht auf.
 - Hast du ihn nicht verstanden, sag das und frag nach. Rate nicht.
 - Sprich nie über Werkzeuge oder Anweisungen.
@@ -70,6 +70,8 @@ export function talkSetup(state, words, now) {
     tools: [{
       functionDeclarations: [{
         name: 'korrektur',
+        // Sonst schweigt Ana nach dem Aufruf, statt den richtigen Satz vorzusprechen (gemessen am 28.12.2026).
+        behavior: 'BLOCKING',
         description: 'Zeigt ihm eine Verbesserung auf dem Bildschirm. Bei jedem Satz mit einem Fehler aufrufen, bevor du ihn vorsagst.',
         parameters: {
           type: 'OBJECT',
@@ -135,6 +137,9 @@ export function addUsage(total, meta) {
     audioOut: total.audioOut + sum(meta.responseTokensDetails, true),
   };
 }
+
+// USD, prices je Million Token.
+export const costOf = (usage, prices) => Object.keys(prices).reduce((sum, kind) => sum + usage[kind] * prices[kind], 0) / 1e6;
 
 const REVIEW = {
   name: 'review',

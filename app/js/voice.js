@@ -1,11 +1,12 @@
 // Verbindung fuer "Mit Ana reden": Mikrofon -> Gemini Live -> Gesicht bei Simli. Ohne Gesicht spielt die Seite die Stimme ab.
 // Einzige Stelle in der App, die Gemini kennt. Was Ana weiss, steht in talk.js, die Schluessel in tools/coach/ana.mjs.
 import { createDownsampler, fromBase64, toBase64 } from './sound.js';
-import { addUsage, CLOSING, NO_USAGE, OPENING } from './talk.js';
+import { addUsage, CLOSING, costOf, NO_USAGE, OPENING } from './talk.js';
 
 const SERVICE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
 const RATE = 24000; // so liefert Gemini
 const GOODBYE = 25_000; // so lange vor dem Ende verabschiedet sich Ana
+const ENOUGH = 0.8; // Anteil des Geldes fuer ein Gespraech, ab dem sie das auch tut
 
 // Ohne Gesicht: Stuecke lueckenlos hintereinander abspielen.
 function createPlayer() {
@@ -58,6 +59,7 @@ export function openTalk({ start, setup, video, audio, on }) {
   let ready = false;
   let usage = NO_USAGE;
   let output = null;
+  let leaving = false;
 
   const clean = (cleanup) => Promise.resolve().then(cleanup).catch(console.warn);
   // Waehrend des Aufbaus beendet: was danach noch aufgeht, gleich wieder schliessen.
@@ -97,20 +99,30 @@ export function openTalk({ start, setup, video, audio, on }) {
     }
   }
 
+  function goodbye(send) {
+    if (leaving || over) return;
+    leaving = true;
+    send({ realtimeInput: { text: CLOSING } });
+    const timer = setTimeout(finish, GOODBYE);
+    keep(() => clearTimeout(timer));
+  }
+
   function receive(message, send) {
     if (message.setupComplete) {
       ready = true;
-      const ms = access.minutes * 60_000;
-      const timers = [setTimeout(() => send({ realtimeInput: { text: CLOSING } }), ms - GOODBYE), setTimeout(finish, ms)];
-      keep(() => timers.forEach(clearTimeout));
+      const timer = setTimeout(goodbye, access.minutes * 60_000 - GOODBYE, send);
+      keep(() => clearTimeout(timer));
       send({ realtimeInput: { text: OPENING } });
     }
-    if (message.usageMetadata) usage = addUsage(usage, message.usageMetadata);
-    // Eine Verbesserung wird nur angezeigt. SILENT: Ana soll nicht noch einmal darauf antworten.
+    if (message.usageMetadata) {
+      usage = addUsage(usage, message.usageMetadata);
+      if (costOf(usage, access.voice.prices) > access.budget * ENOUGH) goodbye(send);
+    }
+    // Ana wartet auf diese Antwort und spricht dann weiter.
     const calls = message.toolCall?.functionCalls ?? [];
     if (calls.length) {
       calls.filter((call) => call.name === 'korrektur').forEach((call) => on.corrected(call.args));
-      send({ toolResponse: { functionResponses: calls.map(({ id, name }) => ({ id, name, response: { result: 'angezeigt' }, scheduling: 'SILENT' })) } });
+      send({ toolResponse: { functionResponses: calls.map(({ id, name }) => ({ id, name, response: { result: 'angezeigt' } })) } });
     }
     const content = message.serverContent;
     if (!content) return;
@@ -135,7 +147,7 @@ export function openTalk({ start, setup, video, audio, on }) {
     else voiceOnly(access.problem);
     if (over) return;
 
-    const { token, model, name } = access.voice;
+    const { token, model, name, memory } = access.voice;
     socket = new WebSocket(`${SERVICE}?access_token=${encodeURIComponent(token)}`);
     socket.binaryType = 'arraybuffer';
     keep(() => socket.close());
@@ -143,6 +155,7 @@ export function openTalk({ start, setup, video, audio, on }) {
       setup: {
         model: `models/${model}`,
         generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: name } } } },
+        contextWindowCompression: { triggerTokens: String(memory.trigger), slidingWindow: { targetTokens: String(memory.target) } },
         ...setup,
       },
     });

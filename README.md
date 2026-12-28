@@ -158,7 +158,7 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
-  Fälligkeit, Fehler, Antworten, Sätze, Memory-Spiele, die Lernakte und das Profil aus der Einstufung samt Antworten im
+  Fälligkeit, Fehler, Antworten, Sätze, Memory-Spiele, Gespräche mit Ana, die Lernakte und das Profil aus der Einstufung samt Antworten im
   Kurztest. Von den eigenen Bildern nur ein Foto, das man im
   Chat anhängt (höchstens 1024 Pixel, bei Rückfragen geht es erneut mit) oder über "Foto wird Karte" auswählt (höchstens 768 Pixel),
   beides neu gezeichnet und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia und ARASAAC.
@@ -226,6 +226,32 @@ In der Bäckerei zählt auch die Menge: Wer 40 Brötchen sagt, bekommt 40 Brötc
   nicht gespeichert.
 - `node tools/szene_messen.mjs esstisch` (oder `baeckerei`, `bus`) misst mit dem echten Modell, ob die Figur den Lerner beim
   Wort nimmt, ohne etwas zu speichern.
+
+## Mit Ana reden
+
+Ana ist eine KI-Lehrerin mit Stimme und Gesicht. Der Bereich steht auf der Startseite, nur am PC selbst mit dem Programm und angemeldet.
+Am Handy fehlt ohne `https` das Mikrofon.
+
+- **Vorher:** Die App wählt fünf bis acht fällige oder oft falsche Karten. Ana richtet sich nach Niveau, Lernplan und Lernakte.
+- **Dabei:** Sie stellt kleine Fragen und verbessert Fehler. "Gesagt" und "Richtig" stehen unter dem Bild.
+- **Danach:** Der Text des Gesprächs wird gespeichert, kein Ton. Der Assistent wertet ihn aus, ergänzt die Lernakte, setzt Termine mit "Rückgängig" und schlägt Karten
+  vor, auf Wunsch als eigene Gruppe. Level ändert ein Gespräch nie.
+- **Frühere Gespräche** (die letzten 100) lassen sich ansehen und löschen. Im Chat geht auch "leg mir Karten aus dem letzten Gespräch mit Ana an".
+- **Grenzen:** 5 Minuten je Gespräch, im Kalendermonat höchstens 10 Gespräche und 3 USD (`LIMIT` in `tools/coach/ana.mjs`). Gezählt wird in `~/.portugues-trainer/ana.json`.
+  Der Betrag ist aus dem gemeldeten Verbrauch gerechnet, die echte Rechnung steht bei Google. Kommt keine Meldung, zählt der vorgemerkte Betrag.
+- **Verlass dich nicht auf jede Verbesserung:** Im Test mit einer Computerstimme verbesserte Ana 4 von 6 eingebauten Fehlern, richtige Sätze ließ sie in Ruhe. Manche Fehler hört
+  die Spracherkennung nicht. Eine Note für die Aussprache gibt es deshalb nicht.
+- **An Google gehen** deine Stimme, die gewählten Wörter samt falscher Eingaben, bis zu sechs Einträge der Lernakte (ohne "Sonstiges") und das Profil. **An Simli** geht Anas Stimme.
+  **An OpenAI** geht danach die Mitschrift zur Auswertung.
+
+Einrichten, einmalig:
+
+1. Schlüssel von [Google AI Studio](https://aistudio.google.com/apikey) und für das Gesicht von [Simli](https://app.simli.com) anlegen.
+2. In eine Datei `.env` im Ordner über diesem Repo schreiben: `GEMINI_GRATIS_KEY=...` und `SIMLI_API_KEY=...`. Umgebungsvariablen gehen auch.
+3. Für das Gesicht in `tools/gesicht` einmal `npm ci --ignore-scripts` ausführen. Ohne diesen Schritt ist Ana nur zu hören.
+
+Eine bessere Stimme oder ein anderes Modell wird in `VOICE` in `tools/coach/ana.mjs` eingetragen, mit den Preisen dazu. Ein anderer Anbieter braucht eine neue Verbindung in
+`app/js/voice.js` (Stimme) oder `tools/gesicht/gesicht.js` (Gesicht).
 
 ## Gemeinsamer Lernstand
 
@@ -298,6 +324,9 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/scene.js` | Überlebens-Spiel: Anfrage an die Figur, Spielregeln und Mengentexte ohne Oberfläche |
 | `app/js/scenes.js` | die Szenen als Daten: Figur, Handlungen, Bedürfnisse |
 | `app/js/scene-view.js` | Oberfläche dazu |
+| `app/js/talk.js` | Mit Ana reden: Anweisung, Wortwahl, Mitschrift, Auswertung |
+| `app/js/voice.js`, `sound.js`, `microphone.js` | Verbindung zur Stimme und Umrechnen des Tons |
+| `app/js/talk-view.js` | Oberfläche dazu |
 | `app/js/coverage.js`, `haeufig.js` | Abdeckung der Alltagssprache: Rechnung und Wortliste |
 | `app/js/progress-view.js` | Ansicht "Fortschritt" |
 | `app/js/profile.js` | Einstufung: feste Regeln für Niveau, Wochen und Tagesrunde |
@@ -309,6 +338,8 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `tools/coach/stand.mjs`, `datei.mjs` | gemeinsamer Lernstand und Fotos als Dateien |
 | `tools/coach/geraete.mjs`, `netz.mjs` | Kopplung und Adresse im Heimnetz |
 | `tools/coach/anmeldung.mjs`, `modell.mjs` | Anmeldung bei ChatGPT und Anfragen an das Modell |
+| `tools/coach/ana.mjs` | Zugänge für Ana, Grenze für Gespräche und Kosten |
+| `tools/gesicht/` | Anas Gesicht, eigene Pakete |
 | `tools/make_seed.mjs` | erzeugt die Startkarten samt Bildnachweis |
 
 ## Wie der Assistent arbeitet

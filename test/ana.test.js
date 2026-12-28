@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { costOf, createAna, LIMIT, readKeys, RESERVED } from '../tools/coach/ana.mjs';
+import { createAna, LIMIT, readKeys, RESERVED, VOICE } from '../tools/coach/ana.mjs';
+import { costOf } from '../app/js/talk.js';
 import { createCoach } from '../tools/coach/server.mjs';
 
 const KEYS = { GEMINI_GRATIS_KEY: 'geheim-gemini', SIMLI_API_KEY: 'geheim-simli' };
@@ -90,7 +91,7 @@ test('Gleichzeitige Starts kommen nicht über die Grenze', async (t) => {
 });
 
 test('Verbrauch: Preise je Art, nur einmal je Gespräch, Unsinn wird abgelehnt', async (t) => {
-  assert.equal(costOf({ textIn: 1e6, audioIn: 1e6, textOut: 1e6, audioOut: 1e6 }), 0.75 + 3 + 4.5 + 12);
+  assert.equal(costOf({ textIn: 1e6, audioIn: 1e6, textOut: 1e6, audioOut: 1e6 }, VOICE.prices), 0.75 + 3 + 4.5 + 12);
   const { ana } = await setup(t);
   const { id } = await ana.start();
   for (const usage of [undefined, {}, { ...NONE, audioIn: -1 }, { ...NONE, audioIn: 0.5 }, { ...NONE, audioIn: '1' }]) {

@@ -70,7 +70,7 @@ export function talkView({ getState, run, review, order, home, busy }) {
         : h('div', { class: 'row' }, button('Gespräch starten', () => begin(words), 'primary')),
       voice && !face ? h('p', { class: 'muted' }, 'Ohne den Schlüssel von Simli ist Ana nur zu hören.') : null,
       h('p', { class: 'muted' }, `Diesen Monat noch ${left} ${left === 1 ? 'Gespräch' : 'Gespräche'}. Verbraucht: etwa ${money(usd)} von ${money(limit.usd)} USD.`),
-      h('p', { class: 'muted' }, 'Am besten mit Kopfhörern. Deine Stimme, diese Wörter, dein Niveau und die Lernnotizen deiner Lernakte (ohne "Sonstiges") gehen an Google. Anas Stimme geht an Simli, für das Gesicht. Gespeichert wird nur der Text, auf deinem PC.')),
+      h('p', { class: 'muted' }, 'Am besten mit Kopfhörern. Deine Stimme, diese Wörter, dein Niveau und die Lernnotizen deiner Lernakte (ohne "Sonstiges") gehen an Google. Anas Stimme geht an Simli, für das Gesicht. Die Mitschrift wertet danach der Assistent bei OpenAI aus. Gespeichert wird nur der Text, auf deinem PC.')),
     earlier());
   }
 
