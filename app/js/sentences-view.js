@@ -7,15 +7,15 @@ import { checkSentence, createRound, makeSituations, MAX_ANSWER, plain, sameSent
 import { speak, speechProblem } from './speech.js';
 import * as store from './store.js';
 
-const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
-const pt = (tag, content) => h(tag, { lang: 'pt-BR' }, content);
+export const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
+export const pt = (tag, content) => h(tag, { lang: 'pt-BR' }, content);
 
 const errorList = (errors) => h('ul', { class: 'errors' }, errors.map((e) => h('li', {},
   h('p', {}, pt('strong', e.right), ' statt ', pt('span', e.found)),
   h('p', {}, e.why),
   h('p', { class: 'muted' }, `Denkfehler: ${e.thinking}`))));
 
-function verdictNodes(answer, { correct, understandable, improved, errors, tip }) {
+export function verdictNodes(answer, { correct, understandable, improved, errors, tip }) {
   const label = !correct ? 'Besser:' : !sameSentence(answer, improved) ? 'Auch möglich:' : answer === improved ? '' : 'So schreibt man es:';
   return [
     h('p', { class: 'verdict' }, correct ? 'Richtig' : 'Noch nicht richtig'),

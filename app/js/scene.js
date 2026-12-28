@@ -2,27 +2,27 @@
 // Das Modell erfaehrt nie, was der Lerner braucht. So kann es nicht erraten, was er gemeint hat, sondern nur nehmen, was er sagt.
 import { askTool, need, object, string, text } from './ask.js';
 
-// Was die Oma tun kann. text steht im Spiel, hint nur in der Anweisung an das Modell.
+// Was die Oma tun kann. text und icon stehen im Spiel, hint nur in der Anweisung an das Modell.
 export const ACTIONS = {
-  wasser: { text: 'Vovó bringt Wasser.', hint: 'bringt Wasser, auch wenn er nur sagt, dass er Durst hat' },
-  leeres_glas: { text: 'Vovó bringt ein leeres Glas.', hint: 'bringt ein leeres Glas, wenn er nur ein Glas nennt, aber kein Getränk' },
-  kaffee: { text: 'Vovó bringt heißen Kaffee.', hint: 'bringt Kaffee' },
-  saft: { text: 'Vovó bringt Saft.', hint: 'bringt Saft' },
-  gabel: { text: 'Vovó bringt eine Gabel.', hint: 'bringt eine Gabel, auch wenn er nur sagt, dass ihm eine fehlt' },
-  messer: { text: 'Vovó bringt ein Messer.', hint: 'bringt ein Messer' },
-  loeffel: { text: 'Vovó bringt einen Löffel.', hint: 'bringt einen Löffel' },
-  serviette: { text: 'Vovó bringt eine Serviette.', hint: 'bringt eine Serviette' },
-  salz: { text: 'Vovó reicht das Salz.', hint: 'reicht das Salz' },
-  zucker: { text: 'Vovó reicht den Zucker.', hint: 'reicht den Zucker' },
-  brot: { text: 'Vovó bringt Brot.', hint: 'bringt Brot' },
-  fleisch: { text: 'Vovó legt dir noch ein Stück Fleisch auf.', hint: 'legt Fleisch nach' },
-  nachschlag: { text: 'Vovó füllt deinen Teller bis zum Rand.', hint: 'füllt den Teller, wenn er mehr Essen möchte oder Hunger hat, ohne ein bestimmtes Essen zu nennen' },
-  aufhoeren: { text: 'Vovó lässt dich in Ruhe satt sein.', hint: 'gibt kein Essen mehr, wenn er satt ist oder nichts mehr möchte' },
-  bad: { text: 'Vovó zeigt dir das Bad.', hint: 'zeigt die Toilette' },
-  handtuch: { text: 'Vovó gibt dir ein Handtuch zum Duschen.', hint: 'gibt ein Handtuch, wenn er duschen oder baden möchte' },
-  schlafzimmer: { text: 'Vovó zeigt dir das Schlafzimmer.', hint: 'zeigt das Schlafzimmer, wenn er danach fragt oder schlafen möchte' },
-  plaudern: { text: 'Vovó lächelt und plaudert weiter.', hint: 'versteht ihn, aber nichts aus dieser Liste passt' },
-  versteht_nicht: { text: 'Vovó versteht dich nicht.', hint: 'versteht nicht, was er will' },
+  wasser: { text: 'Vovó bringt Wasser.', icon: '💧', hint: 'bringt Wasser, auch wenn er nur sagt, dass er Durst hat' },
+  leeres_glas: { text: 'Vovó bringt ein leeres Glas.', icon: '🫙', hint: 'bringt ein leeres Glas, wenn er nur ein Glas nennt, aber kein Getränk' },
+  kaffee: { text: 'Vovó bringt heißen Kaffee.', icon: '☕', hint: 'bringt Kaffee' },
+  saft: { text: 'Vovó bringt Saft.', icon: '🧃', hint: 'bringt Saft' },
+  gabel: { text: 'Vovó bringt eine Gabel.', icon: '🍴', hint: 'bringt eine Gabel, auch wenn er nur sagt, dass ihm eine fehlt' },
+  messer: { text: 'Vovó bringt ein Messer.', icon: '🔪', hint: 'bringt ein Messer' },
+  loeffel: { text: 'Vovó bringt einen Löffel.', icon: '🥄', hint: 'bringt einen Löffel' },
+  serviette: { text: 'Vovó bringt eine Serviette.', icon: '🧻', hint: 'bringt eine Serviette' },
+  salz: { text: 'Vovó reicht das Salz.', icon: '🧂', hint: 'reicht das Salz' },
+  zucker: { text: 'Vovó reicht den Zucker.', icon: '🍬', hint: 'reicht den Zucker' },
+  brot: { text: 'Vovó bringt Brot.', icon: '🍞', hint: 'bringt Brot' },
+  fleisch: { text: 'Vovó legt dir noch ein Stück Fleisch auf.', icon: '🍖', hint: 'legt Fleisch nach' },
+  nachschlag: { text: 'Vovó füllt deinen Teller bis zum Rand.', icon: '🍲', hint: 'füllt den Teller, wenn er mehr Essen möchte oder Hunger hat, ohne ein bestimmtes Essen zu nennen' },
+  aufhoeren: { text: 'Vovó lässt dich in Ruhe satt sein.', icon: '😌', hint: 'gibt kein Essen mehr, wenn er satt ist oder nichts mehr möchte' },
+  bad: { text: 'Vovó zeigt dir das Bad.', icon: '🚽', hint: 'zeigt die Toilette' },
+  handtuch: { text: 'Vovó gibt dir ein Handtuch zum Duschen.', icon: '🚿', hint: 'gibt ein Handtuch, wenn er duschen oder baden möchte' },
+  schlafzimmer: { text: 'Vovó zeigt dir das Schlafzimmer.', icon: '🛏️', hint: 'zeigt das Schlafzimmer, wenn er danach fragt oder schlafen möchte' },
+  plaudern: { text: 'Vovó lächelt und plaudert weiter.', icon: '💬', hint: 'versteht ihn, aber nichts aus dieser Liste passt' },
+  versteht_nicht: { text: 'Vovó versteht dich nicht.', icon: '❓', hint: 'versteht nicht, was er will' },
 };
 
 // Keine Beispielsaetze aus tools/szene_messen.mjs: Sonst waere die Messung wertlos.
@@ -65,3 +65,32 @@ export const NEEDS = [
   { action: 'aufhoeren', task: 'Vovó will dir den Teller zum dritten Mal füllen. Sag, dass du satt bist.', check: 'Sag, dass du satt bist oder nichts mehr möchtest.', says: 'Quer mais um pouco?', saysDe: 'Möchtest du noch ein bisschen?', words: [{ pt: 'satisfeito / satisfeita', de: 'satt' }, { pt: 'estar', de: 'sein (Zustand)' }] },
   { action: 'bad', task: 'Es wird dringend. Frag, wo das Bad ist.', check: 'Frag, wo das Bad ist.', says: 'Vou fazer um cafezinho!', saysDe: 'Ich mache ein Käffchen!', words: [{ pt: 'o banheiro', de: 'das Bad' }, { pt: 'onde', de: 'wo' }] },
 ];
+
+export const HEARTS = 3;
+
+// Ein Spiel: die Beduerfnisse in fester Reihenfolge und drei Herzen. current ist das offene Beduerfnis, null am Ende.
+export function createScene() {
+  let hearts = HEARTS;
+  let solved = 0;
+  const last = []; // je Beduerfnis der letzte Zug: der Treffer, sonst der letzte Versuch
+  const scene = {
+    total: NEEDS.length,
+    get hearts() { return hearts; },
+    get solved() { return solved; },
+    get result() { return !hearts ? 'lost' : solved === NEEDS.length ? 'won' : null; },
+    get current() { return scene.result ? null : NEEDS[solved]; },
+    // action: was die Oma nach dem Satz tut. null: Das Spiel ist zu Ende. Sonst { need, answer, hit }. Die Ansicht haengt
+    // spaeter das Urteil zum Satz als check an, es aendert nichts am Zug.
+    turn(answer, action) {
+      const need = scene.current;
+      if (!need) return null;
+      const turn = { need, answer: answer.trim(), hit: action === need.action };
+      last[solved] = turn;
+      if (turn.hit) solved += 1;
+      else hearts -= 1;
+      return turn;
+    },
+    summary: () => [...last],
+  };
+  return scene;
+}

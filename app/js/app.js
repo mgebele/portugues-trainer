@@ -170,6 +170,10 @@ function showHome() {
     h('div', { class: 'quick' }, button('Neues Wort', tried(() => quickAdd()), 'primary'), photoEntry),
     placementPanel(),
     memoryPanel({ groups: state.groups, cards: state.cards, choice: memoryChoice, start: startMemory }),
+    assistant ? h('section', { class: 'panel' },
+      h('h2', {}, 'Am Esstisch'),
+      h('p', { class: 'muted' }, 'Vovó bedient dich und nimmt dich beim Wort. Sag auf Portugiesisch, was du brauchst.'),
+      h('div', { class: 'row' }, button('Spielen', tried(startScene), 'primary'))) : null,
     state.groups.map(groupPanel),
     assistant ? h('section', { class: 'panel' },
       h('h2', {}, 'Ganze Sätze'),
@@ -407,6 +411,16 @@ function startMemory() {
 async function startSentences(topic) {
   const { sentencesView } = await import('./sentences-view.js');
   const view = sentencesView({ topic, home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
+  show(view.node);
+  leave = view.leave;
+}
+
+// ---------- Am Esstisch ----------
+
+// Braucht den Assistenten, deshalb erst bei Bedarf geladen.
+async function startScene() {
+  const { sceneView } = await import('./scene-view.js');
+  const view = sceneView({ home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
   show(view.node);
   leave = view.leave;
 }
