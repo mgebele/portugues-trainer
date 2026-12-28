@@ -111,15 +111,15 @@ function readFeedback(args, answer) {
   need(typeof understandable === 'boolean' && typeof correct === 'boolean');
   const improved = text(args.improved, 2 * MAX_ANSWER);
   const tip = text(args.tip, 600);
-  const errors = list(args.errors);
+  const errors = list(args.errors)
+    .map((e) => ({ found: text(e.found), right: text(e.right), why: text(e.why, 600), thinking: text(e.thinking, 600) }));
+  const real = errors.filter((e) => !sameSentence(e.found, e.right));
   // Nur Akzente, Gross-/Kleinschreibung oder Satzzeichen anders: richtig, egal was das Modell meint.
   if (sameSentence(answer, improved)) {
+    need(!real.length); // echter Fehler gemeldet, aber nicht verbessert: nie als richtig zeigen
     need(correct || errors.length || improved !== answer); // "falsch", aber weder Fehler noch Aenderung
     return { understandable: true, correct: true, improved, errors: [], tip };
   }
-  const real = errors
-    .map((e) => ({ found: text(e.found), right: text(e.right), why: text(e.why, 600), thinking: text(e.thinking, 600) }))
-    .filter((e) => !sameSentence(e.found, e.right));
   need(correct ? understandable && !real.length : real.length);
   return { understandable, correct, improved, errors: real, tip };
 }

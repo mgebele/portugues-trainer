@@ -104,6 +104,7 @@ test('Ungueltige oder widerspruechliche Antwort: einmal neu fragen, dann verstae
     { ...good('A lua.'), arguments: 'null' },
     call('feedback', feedback('A lua.', [mistake], { correct: true })), // richtig, aber mit Fehlern
     call('feedback', feedback('o lua', [], { correct: false })), // falsch, ohne Fehler und ohne Aenderung
+    call('feedback', feedback('O lua.', [mistake])), // echter Fehler gemeldet, aber nicht verbessert: nie als richtig zeigen
     call('feedback', feedback('A lua.', [], { correct: false })), // falsch, ohne Erklaerung
     call('feedback', feedback('A lua.', [], { understandable: false })),
     call('feedback', feedback('A lua.', [{ ...mistake, why: ' ' }])),

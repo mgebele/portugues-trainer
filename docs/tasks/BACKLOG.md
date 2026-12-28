@@ -8,7 +8,7 @@
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | PT-7 fertig | OFFEN (Stufe 1 gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer testet Stufe 1 am PC, Stufe 2 nach PT-7 |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast dein Handy verbunden | OFFEN (gebaut, Test mit echtem Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer verbindet sein Handy, Anleitung in der README |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
-| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | IN ARBEIT | freigegeben am 27.12.2026 | mittel | Satzübung bauen, vor Stufe 2 von PT-4 |
+| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | du hast den Satztest gemacht | OFFEN (gebaut, Messung mit echtem Modell offen) | freigegeben am 27.12.2026 | mittel | Nutzer startet am PC den Satztest (README) und schickt das Ergebnis |
 | PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
@@ -238,7 +238,21 @@ kann, (5) die App ohne Agent wie bisher läuft und (6) `node --test` grün ist. 
 **Darf selbst entscheiden:** Aussehen, Wortlaut der Anweisung an das Modell, Auswahl der Situationen, Speicherformat.
 
 **Größtes Risiko:** Das günstige Modell könnte richtige Sätze als falsch bewerten. Deshalb die Messung in Goal 3.
-**Vor dem Start:** Fragenprobe auf dem Stand nach PT-5.
+Offene Fragen vor dem Start hat der Planer im Auftrag an den Worker beantwortet, statt einen eigenen Agenten zu fragen.
+
+**Ergebnis (28.12.2026):** Gebaut und auf `main`. Die Startseite hat den Bereich "Ganze Sätze", der Assistent kann die
+Sätze lesen und eine Runde starten.
+
+- **Geprüft:** 79 Tests, ganze Runde und Satztest im Browser mit nachgestelltem Modell, 375 px und breit.
+- **Offen:** Goal 3. Die Messung mit dem echten Modell macht der Nutzer am PC unter http://localhost:8765/#satztest, Ziel
+  mindestens 18 von 20. Vorher ist nicht belegt, dass GPT-6 Luna gut genug urteilt.
+- **Regel aus der Abnahme:** Meldet das Modell einen echten Fehler, verbessert den Satz aber nicht, fragt die App neu und
+  zeigt nie "Richtig".
+- **Bekannte Schwächen:** Nennt das Modell einen Satz richtig und formuliert ihn trotzdem um, zeigt die App "Auch möglich".
+  Der Satztest zählt nur richtig oder falsch, nicht die Güte der Erklärung. Die Anweisung nennt einzelne Wörter der
+  Umgangssprache (cadê, tô, a gente), die auch in Testsätzen vorkommen.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, eine Regel aus der Vorgabe des Planers bei der Abnahme korrigiert
 
 ### PT-8: Von unterwegs über Tailscale
 
