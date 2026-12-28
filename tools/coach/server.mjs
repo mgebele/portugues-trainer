@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { createAna } from './ana.mjs';
 import { createSignIn } from './anmeldung.mjs';
 import { checkRequest, createModel } from './modell.mjs';
 import { CoachError } from './fehler.mjs';
@@ -55,12 +56,13 @@ const cookieOf = (req) => (req.headers.cookie ?? '').split(/;\s*/).find((c) => c
 const cookie = (token) => `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${COOKIE_SECONDS}`;
 
 // homeAddress: private Adresse des PCs, unter der auch gekoppelte Geraete zugreifen duerfen. Ohne sie nur dieser PC.
-export function createCoach({ fetch = globalThis.fetch, dir = path.join(homedir(), '.portugues-trainer'), now = Date.now, homeAddress = null } = {}) {
+export function createCoach({ fetch = globalThis.fetch, dir = path.join(homedir(), '.portugues-trainer'), now = Date.now, homeAddress = null, ana: anaOptions = {} } = {}) {
   const signIn = createSignIn({ fetch, dir, now });
   const respond = createModel({ fetch });
 
   const devices = createDevices({ dir, now });
   const stand = createStand({ dir, now });
+  const ana = createAna({ fetch, dir, now, ...anaOptions });
 
   // Ohne Zusatz: dieser PC und gekoppelte Geraete. pc: nur dieser PC. open: auch ein fremdes Geraet im Heimnetz.
   const actions = {
@@ -102,6 +104,10 @@ export function createCoach({ fetch = globalThis.fetch, dir = path.join(homedir(
       run: async (body, { port }) => ({ address: homeAddress && `http://${homeAddress}:${port}`, code: devices.currentCode(), devices: await devices.list() }),
     },
     '/coach/code': { pc: true, run: () => devices.newCode() },
+    // Mikrofon gibt es nur am PC selbst: Im Heimnetz fehlt https.
+    '/coach/ana-status': { pc: true, run: () => ana.status() },
+    '/coach/ana-start': { pc: true, run: (body, { signal }) => ana.start(signal) },
+    '/coach/ana-finish': { pc: true, run: (body) => ana.finish(body ?? {}) },
     '/coach/remove': { pc: true, run: async (body) => { await devices.remove(body?.id); return {}; } },
   };
 
@@ -145,6 +151,11 @@ export function createCoach({ fetch = globalThis.fetch, dir = path.join(homedir(
         res.setHeader('content-security-policy', "default-src 'none'; sandbox; frame-ancestors 'none'");
         res.setHeader('cross-origin-resource-policy', 'same-origin'); // nicht in fremde Seiten einbettbar
         return res.writeHead(200, { 'content-type': media.type }).end(media.bytes);
+      }
+      if (local && url.pathname === '/coach/gesicht.js' && req.method === 'GET') {
+        const script = await ana.faceScript();
+        if (!script) return res.writeHead(404).end('Nicht gefunden');
+        return res.writeHead(200, { 'content-type': TYPES['.js'] }).end(script);
       }
       if (local && url.pathname === '/auth/callback' && req.method === 'GET') {
         const back = await signIn.callback(url.searchParams);

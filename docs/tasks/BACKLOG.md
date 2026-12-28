@@ -971,7 +971,7 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 - Stimme von Gemini Live, Gesicht von Simli. Modell, Stimme, Gesicht und Preise stehen an einer Stelle in `tools/coach/ana.mjs`, damit bessere
   Modelle später leicht hineinkommen (Wunsch des Nutzers).
 - Gespeichert wird der Text, kein Ton. Level und richtig oder falsch ändert ein Gespräch nie.
-- Niveau, Lernzweck, die gewählten Wörter und die Lernakte gehen dafür an Google.
+- Niveau, Lernzweck, die gewählten Wörter und die Lernnotizen (ohne "Sonstiges") gehen dafür an Google.
 - Die App bleibt ohne Zusatzpakete. Das Gesicht braucht welche, sie liegen getrennt in `tools/gesicht/`. Fehlen sie, läuft nur die Stimme.
 
 **Darf selbst entscheiden:** Texte, Aussehen im vorhandenen Stil, Aufteilung der Module, Zahl der gespeicherten Gespräche.

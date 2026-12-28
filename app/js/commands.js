@@ -8,6 +8,7 @@ export const MAX_NOTES = 60; // Eintraege der Lernakte
 export const MAX_NOTE = 300; // Zeichen je Eintrag
 export const TOPICS = ['Fehler', 'Fortschritt', 'Alltag', 'Ziele', 'Sonstiges'];
 export const MAX_GAMES = 50; // Memory-Spiele im Lernstand
+export const MAX_TALKS = 100; // Gespraeche mit Ana im Lernstand
 // Aeltere Notizen haben weder Thema noch Herkunft: Sie stehen unter "Sonstiges" und gelten als vom Assistenten.
 export const topicOf = (note) => (TOPICS.includes(note.topic) ? note.topic : 'Sonstiges');
 
@@ -146,6 +147,42 @@ export const commands = {
     params: { limit: 'number?' },
     run(state, { limit = 10 } = {}) {
       return (state.games ?? []).slice(-Math.max(1, limit)).reverse();
+    },
+  },
+
+  saveTalk: {
+    description: 'Ein Gespraech mit Ana festhalten. Aendert weder Level noch Faelligkeit.',
+    params: { seconds: 'number', lines: '{who, text}[]', corrections: '{said, right, why}[]', cardIds: 'string[]' },
+    run(state, { seconds, lines, corrections, cardIds }, now = Date.now()) {
+      const talk = { id: newId(), t: now, seconds, lines, corrections, cardIds, summary: '' };
+      // Aeltere Lernstaende haben das Feld noch nicht.
+      state.talks = [...(state.talks ?? []), talk].slice(-MAX_TALKS);
+      return talk;
+    },
+  },
+
+  summarizeTalk: {
+    description: 'Die Auswertung zu einem Gespraech festhalten, mit vorgeschlagenen Karten.',
+    params: { id: 'string', summary: 'string', cards: '{pt, de}[]', group: 'string' },
+    run(state, { id, summary, cards, group }) {
+      const talk = (state.talks ?? []).find((t) => t.id === id);
+      if (talk) Object.assign(talk, { summary, cards, group }); // sonst inzwischen geloescht
+    },
+  },
+
+  getTalks: {
+    description: 'Die letzten gesprochenen Gespraeche mit der Lehrerin Ana, neueste zuerst: Zeitpunkt, Mitschrift, Verbesserungen, Auswertung. Die Mitschrift stammt aus einer Spracherkennung und kann Fehler glaetten.',
+    params: { limit: 'number?' },
+    run(state, { limit = 3 } = {}) {
+      return (state.talks ?? []).slice(-Math.max(1, limit)).reverse();
+    },
+  },
+
+  removeTalk: {
+    description: 'Ein Gespraech mit Ana loeschen.',
+    params: { id: 'string' },
+    run(state, { id }) {
+      state.talks = (state.talks ?? []).filter((t) => t.id !== id);
     },
   },
 

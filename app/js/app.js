@@ -175,6 +175,11 @@ function showHome() {
       h('p', { class: 'muted' }, 'Sag auf Portugiesisch, was du brauchst. Du wirst beim Wort genommen.'),
       h('div', { class: 'row' }, [['esstisch', '🍽️ Am Esstisch'], ['baeckerei', '🥖 In der Bäckerei'], ['bus', '🚌 Im Bus']]
         .map(([id, title]) => button(title, tried(() => startScene(id)), 'primary')))) : null,
+    // Nur am PC selbst: Im Heimnetz gibt es kein Mikrofon.
+    assistant && shared?.local ? h('section', { class: 'panel' },
+      h('h2', {}, 'Mit Ana reden'),
+      h('p', { class: 'muted' }, 'Ein kurzes Gespräch mit einer KI-Lehrerin. Sie übt deine fälligen Wörter und zeigt dir deine Fehler.'),
+      h('div', { class: 'row' }, button('Zu Ana', tried(startTalk), 'primary'))) : null,
     state.groups.map(groupPanel),
     assistant ? h('section', { class: 'panel' },
       h('h2', {}, 'Ganze Sätze'),
@@ -422,6 +427,19 @@ async function startSentences(topic) {
 async function startScene(id) {
   const [{ sceneView }, { SCENES }] = await Promise.all([import('./scene-view.js'), import('./scenes.js')]);
   const view = sceneView({ scene: SCENES.find((s) => s.id === id), home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
+  show(view.node);
+  leave = view.leave;
+}
+
+// ---------- Mit Ana reden ----------
+
+// Braucht das Programm auf dem PC, deshalb erst bei Bedarf geladen.
+async function startTalk() {
+  const { talkView } = await import('./talk-view.js');
+  const view = talkView({
+    getState: () => state, run, review: tutor.reviewConversation, order, home: showHome,
+    busy: (on) => { redraw = on ? null : () => {}; },
+  });
   show(view.node);
   leave = view.leave;
 }
