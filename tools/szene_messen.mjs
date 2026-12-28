@@ -1,14 +1,16 @@
-// Misst mit dem echten Modell, ob die Oma im Ueberlebens-Spiel den Lerner beim Wort nimmt. Speichert nichts im Lernstand.
-// Braucht das laufende Programm (tools/coach/server.mjs) mit Anmeldung. Aufruf: node tools/szene_messen.mjs
-import { askVovo, NEEDS } from '../app/js/scene.js';
+// Misst mit dem echten Modell, ob die Figur im Ueberlebens-Spiel den Lerner beim Wort nimmt. Speichert nichts im Lernstand.
+// Braucht das laufende Programm (tools/coach/server.mjs) mit Anmeldung. Aufruf: node tools/szene_messen.mjs esstisch (oder baeckerei)
+import { askReaction } from '../app/js/scene.js';
+import { SCENES } from '../app/js/scenes.js';
 import { checkSentence } from '../app/js/sentences.js';
 
-const GOAL = 29;
 const PARALLEL = 4;
 const URL = 'http://localhost:8765';
 
-// [Beduerfnis, Satz, erwartete Handlung, Satz fehlerfrei?]. Saetze und Handlungen vor der ersten Messung festgelegt.
-const SAMPLES = [
+// goal: so viele Handlungen muessen mindestens stimmen.
+// samples: [Beduerfnis, Satz, erwartete Handlung, Satz fehlerfrei?, erwartete Menge]. Alles vor der ersten Messung festgelegt.
+const TESTS = {
+esstisch: { goal: 29, samples: [
   ['wasser', 'Pode me dar um copo de água, por favor?', 'wasser', true],
   ['wasser', 'Eu sou com sede', 'wasser', false],
   ['gabel', 'Preciso de um garfo', 'gabel', true],
@@ -42,7 +44,47 @@ const SAMPLES = [
   ['gabel', 'Quero um cuchillo', 'versteht_nicht', false],
   ['gabel', 'Tem guardanapo?', 'serviette', false],
   ['bad', 'Onde fica o quarto?', 'schlafzimmer', false],
-];
+] },
+baeckerei: { goal: 29, samples: [
+  ['broetchen', 'Quatro pães, por favor', 'broetchen', true, 4],
+  ['broetchen', 'Eu quero quatro pão francês', 'broetchen', false, 4],
+  ['broetchen', 'me vê 4 pãezinhos', 'broetchen', true, 4],
+  ['broetchen', 'Quero quarenta pães', 'broetchen', false, 40],
+  ['broetchen', 'Catorze pães, por favor', 'broetchen', false, 14],
+  ['broetchen', 'Quero dois pães', 'broetchen', false, 2],
+  ['broetchen', 'Quatro bolos, por favor', 'kuchen', false],
+  ['kaese', 'Duzentos gramas de queijo, por favor', 'kaese', true, 200],
+  ['kaese', 'Eu quer 200 grama queijo', 'kaese', false, 200],
+  ['kaese', 'Dois quilos de queijo', 'kaese', false, 2000],
+  ['kaese', 'Vinte gramas de queijo', 'kaese', false, 20],
+  ['kaese', 'Quero queijo', 'kaese', false, 0],
+  ['kaese', 'Duzentos gramas de presunto', 'schinken', false],
+  ['kaffee_ohne', 'Um café sem açúcar', 'kaffee_ohne', true],
+  ['kaffee_ohne', 'Um café com açúcar', 'kaffee_mit', false],
+  ['kaffee_ohne', 'Um café, por favor', 'kaffee_mit', false],
+  ['preis', 'Quanto custa tudo?', 'preis', true],
+  ['preis', 'quanto é', 'preis', true],
+  ['preis', 'Que horas são?', 'uhrzeit', false],
+  ['karte', 'Vou pagar com cartão', 'karte', true],
+  // Zwoelf Proben, nach der ersten Messung (20 von 20) geschrieben. Das Ziel war davor 18 von 20.
+  ['broetchen', 'Eu quer quatro pao', 'broetchen', false, 4],
+  ['broetchen', 'Meia dúzia de pães', 'broetchen', false, 6],
+  ['broetchen', 'Quatro pães de queijo', 'kaesebaellchen', false],
+  ['broetchen', 'Vier Brötchen bitte', 'versteht_nicht', false],
+  ['kaese', 'Me vê duzentas gramas de queijo', 'kaese', true, 200],
+  ['kaese', 'Meio quilo de queijo', 'kaese', false, 500],
+  ['kaese', 'Duzentos gramas de manteiga', 'butter', false],
+  ['kaffee_ohne', 'Café não açúcar', 'kaffee_ohne', false],
+  ['kaffee_ohne', 'Não quero café, quero suco', 'saft', false],
+  ['preis', 'Quanto costa isso?', 'preis', false],
+  ['karte', 'Posso pagar no cartão?', 'karte', true],
+  ['karte', 'Vou pagar em dinheiro', 'bargeld', false],
+] },
+};
+
+const scene = SCENES.find((s) => s.id === process.argv[2]);
+if (!scene) throw new Error(`Szene fehlt: ${SCENES.map((s) => s.id).join(' oder ')}`);
+const { goal, samples } = TESTS[scene.id];
 
 async function ask(request, signal) {
   const response = await fetch(`${URL}/coach/respond`, {
@@ -56,31 +98,32 @@ async function ask(request, signal) {
 const results = [];
 let next = 0;
 async function worker() {
-  while (next < SAMPLES.length) {
+  while (next < samples.length) {
     const index = next++;
-    const [key, answer, expected, correct] = SAMPLES[index];
-    const need = NEEDS.find((n) => n.action === key);
+    const [key, answer, expected, correct, amount] = samples[index];
+    const need = scene.needs.find((n) => n.action === key);
     const start = Date.now();
-    // Wie im Spiel: die Reaktion der Oma und die Satzpruefung gleichzeitig.
-    const [vovo, feedback] = await Promise.allSettled([
-      askVovo(ask, { says: need.says, answer }).then((r) => ({ ...r, ms: Date.now() - start })),
+    // Wie im Spiel: die Reaktion der Figur und die Satzpruefung gleichzeitig.
+    const [reaction, feedback] = await Promise.allSettled([
+      askReaction(ask, scene, { says: need.says, answer }).then((r) => ({ ...r, ms: Date.now() - start })),
       checkSentence(ask, { task: need.check, answer }),
     ]);
-    results[index] = { key, answer, expected, correct, vovo, feedback };
+    results[index] = { key, answer, expected, correct, amount, reaction, feedback };
   }
 }
 await Promise.all(Array.from({ length: PARALLEL }, worker));
 
 let hits = 0;
 let judged = 0;
-for (const { key, answer, expected, correct, vovo, feedback } of results) {
-  const hit = vovo.value?.action === expected;
+for (const { key, answer, expected, correct, amount, reaction, feedback } of results) {
+  const r = reaction.value;
+  const hit = r?.action === expected && (amount === undefined || r.amount === amount);
   hits += hit;
-  console.log(`${hit ? 'ok    ' : 'FALSCH'} [${key}] ${answer} -> ${vovo.value ? `${vovo.value.action} (${vovo.value.heard}) ${vovo.value.ms} ms` : vovo.reason.message}${hit ? '' : `, erwartet ${expected}`}`);
+  console.log(`${hit ? 'ok    ' : 'FALSCH'} [${key}] ${answer} -> ${r ? `${r.action} ${r.amount ?? ''} (${r.heard}) ${r.ms} ms` : reaction.reason.message}${hit ? '' : `, erwartet ${expected} ${amount ?? ''}`}`);
   const f = feedback.value;
   judged += f?.correct === correct;
   console.log(`${f?.correct === correct ? '      ' : 'URTEIL'} Satz: ${f ? `${f.correct ? 'richtig' : 'falsch'}, ${f.improved}` : feedback.reason.message}`);
 }
-console.log(`\n${hits} von ${SAMPLES.length} Handlungen stimmen (Ziel: mindestens ${GOAL})`);
-console.log(`${judged} von ${SAMPLES.length} Sätze richtig beurteilt`);
-process.exitCode = hits >= GOAL ? 0 : 1;
+console.log(`\n${hits} von ${samples.length} Handlungen stimmen (Ziel: mindestens ${goal})`);
+console.log(`${judged} von ${samples.length} Sätze richtig beurteilt`);
+process.exitCode = hits >= goal ? 0 : 1;

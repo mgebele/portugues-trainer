@@ -1,8 +1,8 @@
-// Oberflaeche zum Ueberlebens-Spiel "Am Esstisch". Die Regeln stehen in scene.js. Wird erst bei Bedarf geladen.
+// Oberflaeche zum Ueberlebens-Spiel. Die Regeln stehen in scene.js, Figur und Texte einer Szene in scenes.js. Wird erst bei Bedarf geladen.
 import { needSignIn } from './coach.js';
 import { commands } from './commands.js';
 import { button, cheer, h } from './dom.js';
-import { ACTIONS, askVovo, createScene, HEARTS } from './scene.js';
+import { askReaction, createScene, HEARTS, serving } from './scene.js';
 import { ask, pt, verdictNodes } from './sentences-view.js';
 import { checkSentence, MAX_ANSWER, plain } from './sentences.js';
 import { hush, speak, speechProblem } from './speech.js';
@@ -25,15 +25,36 @@ const seat = () => {
   };
 };
 
+// Der Gast vor der Theke. fall: unter einem Berg Broetchen begraben.
+const shopper = () => {
+  const guest = h('span', {}, '🧑');
+  const el = h('span', { class: 'shopper' }, guest);
+  return {
+    el,
+    fall() {
+      guest.textContent = '😵';
+      // Drei Reihen, die unterste faellt zuerst.
+      el.append(h('span', { class: 'heap' }, [2, 4, 6].map((n, row) => h('span', { style: `--i:${2 - row}` }, '🥖'.repeat(n)))));
+    },
+  };
+};
+
+// Was die Figur bringt. Mehrere Stueck liegen als Haufen da, Abgewogenes ist so gross wie die Menge.
+const dish = (icon, { drawn, more, size }) => h('span', { class: drawn > 1 ? 'dish pile many' : 'dish', style: size && `font-size:${size}rem` },
+  drawn > 1 ? Array.from({ length: drawn }, () => h('span', {}, icon)) : icon,
+  more ? h('b', {}, `+ ${more.toLocaleString('de-DE')}`) : null);
+
 const listenTo = (sentence, after) => {
   const listen = button('🔊', () => { speak(sentence); after?.(); }, 'link');
   listen.setAttribute('aria-label', `Vorlesen: ${sentence}`);
   return listen;
 };
 
-// home(): zur Startseite. busy(ja): darf der Assistent die Ansicht wechseln?
+// scene: Eintrag aus SCENES. home(): zur Startseite. busy(ja): darf der Assistent die Ansicht wechseln?
 // Liefert { node, leave }. leave bricht laufende Anfragen ab, danach wird nichts mehr gezeichnet oder gespeichert.
-export function sceneView({ home, busy }) {
+export function sceneView({ scene, home, busy }) {
+  const { view } = scene;
+  const person = view.counter ? shopper : seat;
   const node = h('div', { class: 'esstisch' });
   const abort = new AbortController();
   const { signal } = abort;
@@ -44,14 +65,14 @@ export function sceneView({ home, busy }) {
   async function load() {
     busy(true);
     draw(h('div', { class: 'bar' }, button('Zurück', home, 'link')),
-      h('p', { class: 'muted center', role: 'status' }, 'Vovó deckt den Tisch…'));
+      h('p', { class: 'muted center', role: 'status' }, view.loading));
     try {
       await needSignIn(signal);
     } catch (error) {
       if (signal.aborted) return;
       busy(false);
       return draw(h('section', { class: 'panel' },
-        h('h2', {}, 'Am Esstisch'),
+        h('h2', {}, scene.title),
         h('p', { class: 'problem', role: 'alert' }, error.message),
         h('div', { class: 'row' }, button('Nochmal versuchen', load, 'primary'), button('Zur Übersicht', home))));
     }
@@ -59,7 +80,7 @@ export function sceneView({ home, busy }) {
   }
 
   function start() {
-    game = createScene();
+    game = createScene(scene);
     listed = () => {};
     busy(true);
     step();
@@ -101,20 +122,21 @@ export function sceneView({ home, busy }) {
     }, 'link');
     translate.setAttribute('aria-expanded', 'false');
     const voice = h('p', { class: 'translation' });
-    const guest = seat();
+    const guest = person();
     const served = h('span', { class: 'served' });
     const air = h('span', { class: 'air', 'aria-hidden': 'true' });
     const outcome = h('div', { class: 'outcome', 'aria-live': 'polite' });
-    const scene = h('section', { class: 'scene' },
+    const picture = h('section', { class: 'scene' },
       h('div', { class: 'granny' },
-        h('span', { class: 'face', 'aria-hidden': 'true' }, '👵', air),
+        h('span', { class: 'face', 'aria-hidden': 'true' }, view.face, air),
         h('div', { class: 'bubble' },
           h('p', {}, pt('strong', need.says)),
           german,
           h('div', { class: 'tools' }, listenTo(need.says, () => { voice.textContent = speechProblem(); }), translate),
           voice)),
-      h('div', { class: 'table', 'aria-hidden': 'true' },
-        guest.el, h('div', { class: 'top' }, h('span', {}, '🍽️'), served)),
+      view.counter
+        ? h('div', { class: 'counter', 'aria-hidden': 'true' }, h('div', { class: 'goods' }, served), guest.el)
+        : h('div', { class: 'table', 'aria-hidden': 'true' }, guest.el, h('div', { class: 'top' }, h('span', {}, '🍽️'), served)),
       outcome);
 
     // ---------- Eingabe ----------
@@ -166,12 +188,12 @@ export function sceneView({ home, busy }) {
       notes.replaceChildren();
       served.replaceChildren();
       outcome.className = 'outcome';
-      outcome.replaceChildren(h('p', { class: 'muted' }, 'Vovó hört zu…'));
-      // Beides gleichzeitig. Die Reaktion der Oma wartet nicht auf die Satzpruefung.
+      outcome.replaceChildren(h('p', { class: 'muted' }, view.listening));
+      // Beides gleichzeitig. Die Reaktion der Figur wartet nicht auf die Satzpruefung.
       const checking = checkSentence(ask, { task: need.check, answer }, signal).catch(() => null);
       let reaction;
       try {
-        reaction = await askVovo(ask, { says: need.says, answer }, signal);
+        reaction = await askReaction(ask, scene, { says: need.says, answer }, signal);
       } catch (error) {
         if (signal.aborted) return;
         // Der Zug zaehlt nicht: kein Herz weg, der Satz bleibt stehen, sein Urteil wird verworfen.
@@ -180,18 +202,19 @@ export function sceneView({ home, busy }) {
         return input.focus();
       }
       if (signal.aborted) return;
-      const turn = game.turn(answer, reaction.action);
-      const { icon, text } = ACTIONS[reaction.action];
+      const turn = game.turn(answer, reaction);
+      const action = scene.actions[reaction.action];
+      const shown = serving(action, reaction.amount);
       answered = turn.hit || !game.hearts;
-      served.replaceChildren(h('span', { class: 'dish' }, icon));
+      served.replaceChildren(dish(action.icon, shown));
       outcome.className = `outcome ${turn.hit ? 'right' : 'wrong'}`;
       outcome.replaceChildren(...[
-        h('p', { class: 'verdict' }, text),
+        h('p', { class: 'verdict' }, shown.text),
         turn.hit ? null : h('p', {}, reaction.action === 'versteht_nicht'
-          ? 'Sie weiß nicht, was du möchtest. Ist jedes Wort Portugiesisch?' : `Bei Vovó kam an: "${reaction.heard}"`),
+          ? 'Sie weiß nicht, was du möchtest. Ist jedes Wort Portugiesisch?' : `${view.arrived}: "${reaction.heard}"`),
         turn.hit ? null : h('p', { class: 'muted' }, game.hearts
           ? `Ein Herz weg, noch ${game.hearts}. Sag es anders.`
-          : 'Das war zu viel: Du kippst vom Stuhl. Vovó fächelt dir Luft zu.'),
+          : view.lastHeart),
       ].filter(Boolean));
       if (turn.hit) {
         progress.value = game.solved;
@@ -201,12 +224,12 @@ export function sceneView({ home, busy }) {
         hearts.replaceChildren(heartRow(game.hearts, true));
         if (!game.hearts) {
           guest.fall();
-          air.textContent = '💨';
+          if (!view.counter) air.textContent = '💨';
         }
       }
       unlock();
       input.focus({ preventScroll: true }); // Nach einem Treffer heisst die Eingabetaste "Weiter".
-      scene.scrollIntoView({ block: 'nearest' });
+      picture.scrollIntoView({ block: 'nearest' });
       judge(turn, checking, () => show(turn));
     }
 
@@ -215,10 +238,10 @@ export function sceneView({ home, busy }) {
     draw(
       h('div', { class: 'bar' },
         button('Beenden', home, 'link'),
-        h('span', { class: 'muted' }, `Am Esstisch · ${game.solved + 1} von ${game.total}`),
+        h('span', { class: 'muted' }, `${scene.title} · ${game.solved + 1} von ${game.total}`),
         hearts),
       progress,
-      scene,
+      picture,
       form);
     input.focus();
   }
@@ -230,7 +253,7 @@ export function sceneView({ home, busy }) {
     let verdict;
     if (check === undefined) verdict = h('p', { class: 'muted' }, 'Wird noch geprüft…');
     else if (!check) verdict = h('p', { class: 'muted' }, hit ? 'Nicht geprüft.' : 'Nicht geprüft, darum gibt es hier keinen Vorschlag.');
-    else if (!hit) verdict = better('So hättest du es sagen können:');
+    else if (!hit) verdict = check.correct ? h('p', { class: 'muted' }, 'Der Satz stimmt, passt hier aber nicht.') : better('So hättest du es sagen können:');
     else verdict = check.correct ? h('p', { class: 'muted' }, 'Ohne Fehler.') : better('Besser:');
     return h('li', {},
       h('p', { class: 'muted' }, need.task),
@@ -246,16 +269,16 @@ export function sceneView({ home, busy }) {
     const list = h('ul', { class: 'errors' });
     listed = () => list.replaceChildren(...turns.map(entry));
     listed();
-    const guest = seat();
+    const guest = person();
     if (!won) guest.fall();
     const again = button('Nochmal spielen', start, 'primary');
     draw(h('section', { class: 'panel center result' },
       won ? cheer() : h('div', { class: 'table fainted', 'aria-hidden': 'true' },
-        guest.el, h('span', { class: 'face' }, '👵', h('span', { class: 'air' }, '💨'))),
-      h('h2', {}, won ? 'Alle satt und zufrieden' : 'Vom Stuhl gekippt'),
+        guest.el, h('span', { class: 'face' }, view.face, view.counter ? null : h('span', { class: 'air' }, '💨'))),
+      h('h2', {}, won ? view.won : view.lost),
       h('p', {}, won
-        ? `Vovó hat alle ${game.total} Wünsche verstanden. Übrige Herzen: ${game.hearts} von ${HEARTS}.`
-        : `Vovó fächelt dir Luft zu, gleich geht es wieder. Erfüllte Wünsche: ${game.solved} von ${game.total}.`),
+        ? `${view.who} hat alle ${game.total} Wünsche verstanden. Übrige Herzen: ${game.hearts} von ${HEARTS}.`
+        : `${view.rescue} Erfüllte Wünsche: ${game.solved} von ${game.total}.`),
       list,
       h('div', { class: 'row' }, again, button('Zur Übersicht', home))));
     window.scrollTo(0, 0);

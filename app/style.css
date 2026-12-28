@@ -274,7 +274,7 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .missed button { flex: none; min-height: 2.4rem; padding-block: .25rem; }
 .result .row { justify-content: center; }
 
-/* Am Esstisch */
+/* Ueberlebens-Spiel */
 .hearts { color: var(--wrong); font-size: 1.3rem; letter-spacing: .12em; }
 .hearts span { display: inline-block; }
 .hearts .gone { color: var(--muted); }
@@ -301,6 +301,15 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .fainted { justify-content: center; gap: 1.5rem; margin-bottom: .6rem; }
 .esstisch .result .errors li p { margin: .15rem 0; }
 .esstisch .result .errors button { min-height: 2.2rem; padding-block: .1rem; }
+/* Baeckerei: oben die Verkaeuferin, dann die Theke, davor der Gast. */
+.counter { margin-top: .4rem; text-align: center; }
+.goods { display: flex; justify-content: center; align-items: flex-end; min-height: 3.6rem; overflow: hidden; border-bottom: .9rem solid var(--back); border-radius: .25rem; line-height: 1.15; }
+.goods .served { max-width: 100%; }
+.pile { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.pile.many { font-size: 1.4rem; }
+.pile b { margin-left: .4rem; font-size: 1rem; }
+.shopper { display: inline-flex; flex-direction: column; align-items: center; font-size: 2.2rem; line-height: 1.15; }
+.heap { display: flex; flex-direction: column; align-items: center; margin-top: -.5em; font-size: .75em; line-height: .7; white-space: nowrap; }
 
 /* Abschluss einer Runde */
 .cheer { position: relative; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; margin: .4rem auto .8rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 2rem; }
@@ -356,6 +365,8 @@ main.enter .meter span { animation: grow .7s .1s ease-out backwards; }
 .hearts .broke { animation: broke .6s ease-out; }
 .seat.fallen .guest { animation: topple .7s cubic-bezier(.5, 0, .7, 1.4) backwards; }
 .air:not(:empty) { animation: wiggle .5s .7s 4; }
+.heap span { animation: drop .4s ease-in backwards; animation-delay: calc(var(--i) * 150ms); }
+@keyframes drop { from { opacity: 0; transform: translateY(-3rem); } }
 @keyframes serve { from { opacity: 0; transform: translateX(3rem); } }
 @keyframes broke { 30% { transform: scale(1.7) rotate(-15deg); color: var(--wrong); } 60% { transform: scale(.8) rotate(12deg); } }
 @keyframes topple { from { transform: none; } }
