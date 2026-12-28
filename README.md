@@ -73,6 +73,30 @@ hinzufügen, ändern und löschen. Sie liegen im Lernstand (`notes`), also auch 
 Höchstens 60 Einträge zu je 300 Zeichen. Ist sie voll, fällt der älteste Eintrag des Assistenten weg, nie einer des
 Nutzers. Frühere Notizen stehen unter "Sonstiges" und gelten als vom Assistenten.
 
+## Einstufung und Lernplan
+
+Solange es kein Profil gibt, hat die Startseite den Bereich "Wo stehst du?". Später steht "Neu einstufen" auf der Seite
+"Lernakte", und der Assistent kann sie im Chat starten.
+
+- **Fragen:** warum du lernst, für wen oder welche Situationen, Minuten am Tag (5, 10, 20, 30) und die eigene
+  Einschätzung ("Noch nichts", A1, A2, B1, B2).
+- **Kurztest** (nur mit dem Assistenten): zehn Aufgaben in drei Blöcken (4, 3, 3): Wort verstehen, Wort nennen, Satz
+  schreiben, kurzen Text verstehen. Jede hat "Weiß ich nicht". Das Niveau wechselt je Block höchstens um eine Stufe, auch
+  das Ergebnis liegt höchstens eine Stufe neben dem letzten Block.
+- **Ergebnis:** A0 bis B2, "sicher" oder "ungefähr", Begründung, bis zu drei Stärken und Lücken. Eine Schätzung für
+  Wortschatz, Lesen und Schreiben, kein Sprachtest. Du kannst das Niveau ändern, dann gilt es als selbst gewählt.
+- **Lernplan:** vier Wochen mit Titel, Ziel, einem Grammatikpunkt und 5 bis 8 neuen Wörtern. Karten werden sie erst nach
+  "Diese Karten anlegen". Ab Tag 29 schlägt die App "Neu einstufen" vor.
+- **Gespeichert** wird erst am Ende (`profile` im Lernstand, auch in der Sicherung). Abbruch oder Fehler ändert nichts.
+  Level, Termine und Protokoll der Karten ändert die Einstufung nie.
+- **Wirkung:** Tagesplan, Auswertung, Satzsituationen und Chat bekommen Niveau, Lernzweck und laufende Woche als Daten.
+  Die Tagesrunde hat höchstens 8 Karten bei 5 Minuten, 12 bei 10, sonst 20.
+- **Ohne Assistenten:** nur die Fragen und die eigene Einschätzung, ohne Lernplan.
+- **An OpenAI gehen** die Antworten auf die Fragen, die Antworten im Kurztest und die portugiesischen Wörter der Karten,
+  danach das Profil mit den oben genannten Anfragen. Namen und Adressen gehören nicht hinein.
+
+Der Text für das Modell steht allein in `app/js/placement-skill.js`, die festen Regeln in `app/js/profile.js`.
+
 ## Foto wird Karte
 
 Nur mit dem Programm auf dem PC und angemeldet. Auf der Startseite "Foto wird Karte" wählen und ein Bild aussuchen. Ob
@@ -116,13 +140,14 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
-  Fälligkeit, Fehler, Antworten, Sätze, Memory-Spiele und die Lernakte. Von den eigenen Bildern nur ein Foto, das man im
+  Fälligkeit, Fehler, Antworten, Sätze, Memory-Spiele, die Lernakte und das Profil aus der Einstufung samt Antworten im
+  Kurztest. Von den eigenen Bildern nur ein Foto, das man im
   Chat anhängt (höchstens 1024 Pixel, bei Rückfragen geht es erneut mit) oder über "Foto wird Karte" auswählt (höchstens 768 Pixel),
   beides neu gezeichnet und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
 - **Auch von selbst:** Sobald man angemeldet ist, gehen beim ersten Öffnen am Tag (Tagesplan), nach falschen Antworten
-  (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte an
-  OpenAI, ohne dass man etwas antippt.
+  (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze, Memory-Fehlgriffe, Lernakte und
+  Profil an OpenAI, ohne dass man etwas antippt.
 - **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/modell.mjs`). Fehlt es, kommt eine Meldung und
   es wird kein anderes genommen.
 - **Zugangsdaten** bleiben im Arbeitsspeicher. Nach einem Neustart ist eine neue Anmeldung nötig.
@@ -137,7 +162,8 @@ Nur mit dem Programm auf dem PC und angemeldet. Sonst bleibt alles wie ohne Assi
 - **Heute:** Beim ersten Öffnen am Tag schlägt der Assistent oben auf der Startseite eine Runde vor, mit kurzem Grund.
   "Los" startet sie, "Neu planen" fragt noch einmal. Ganz geschafft steht dort "Für heute geschafft". PC und Handy zeigen
   denselben Plan (`plan` im Lernstand). Haben beide gleichzeitig geplant, gilt der zuerst gespeicherte.
-- **Zur Wahl** stehen nur fällige Karten und Karten mit Fehlern, höchstens 120. Eine Runde hat 5 bis 20 davon. Die App
+- **Zur Wahl** stehen nur fällige Karten und Karten mit Fehlern, höchstens 120. Eine Runde hat 5 bis 20 davon, mit einem
+  Profil bei wenig Zeit weniger (siehe "Einstufung und Lernplan"). Die App
   prüft die Antwort, fragt bei Unbrauchbarem einmal neu und meldet dann "Nochmal versuchen". Ist nichts fällig und gab es
   keine Fehler, wird nicht gefragt.
 - **Beim Üben:** Nach einer falschen Antwort kommt unter "Weiter" eine kurze Erklärung nach, auch in Runden ohne Plan.
@@ -235,6 +261,10 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/sentences.js` | ganze Sätze: Anfragen an das Modell, Prüfung der Antworten, Runde |
 | `app/js/sentences-view.js` | Oberfläche der Satzübung und des Satztests |
 | `app/js/satztest.js` | 20 Testsätze und Auswertung |
+| `app/js/profile.js` | Einstufung: feste Regeln für Niveau, Wochen und Tagesrunde |
+| `app/js/placement.js` | Kurztest: Anfragen an das Modell, Prüfung der Antworten, Ablauf |
+| `app/js/placement-skill.js` | der Text für das Modell |
+| `app/js/placement-view.js` | Oberfläche der Einstufung, auch ohne Assistenten |
 | `app/js/coach.js` | Verbindung zum lokalen Programm |
 | `tools/coach/server.mjs` | Programm auf dem PC: Start, Zugriffsregeln, Endpunkte |
 | `tools/coach/stand.mjs`, `datei.mjs` | gemeinsamer Lernstand und Fotos als Dateien |

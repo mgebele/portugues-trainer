@@ -9,8 +9,8 @@ const TIPS = 'Sieh dir meine Fehler, meine letzten Antworten und meine geübten 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const PHOTO_SIZE = 1024; // laengste Seite eines Fotos im Chat, in Pixeln
 
-// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), isBusy(), statusChanged(),
-//   storePhoto(file) -> media }
+// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), startPlacement(),
+//   isBusy(), statusChanged(), storePhoto(file) -> media }
 // local: laeuft am PC selbst. Nur dort kann man sich an- und abmelden.
 export function createChat(app, { open = false, local = true } = {}) {
   let running = null; // AbortController des laufenden Auftrags
@@ -109,7 +109,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     showComposer();
   }
 
-  function showResult({ text, changes, skipped, session, sentences, groups }) {
+  function showResult({ text, changes, skipped, session, sentences, placement, groups }) {
     say(text);
     if (changes.length) {
       const cards = changes.filter((c) => c.list === 'cards');
@@ -145,6 +145,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     const rounds = [
       session && [`Runde "${session.title}" starten`, () => app.startSession(session.title, session.cardIds)],
       sentences && ['Sätze üben', () => app.startSentences(sentences.topic)],
+      placement && ['Einstufung starten', () => app.startPlacement()],
     ].filter(Boolean).map(([label, run]) => [label, () => { closeIfNarrow(); run(); }]);
     // Wer gerade lernt oder ein Formular ausfuellt, wird nicht herausgerissen.
     if (rounds.length === 1 && !app.isBusy()) rounds[0][1]();
@@ -220,7 +221,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern.');
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern. Machst du die Einstufung, gehen deine Angaben, die Antworten im Kurztest und deine portugiesischen Wörter an OpenAI. Dein Profil daraus (wofür du lernst, Niveau, Lernplan) geht danach bei Tagesplan, Auswertung, Sätzen und im Chat mit.');
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);
