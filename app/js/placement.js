@@ -1,7 +1,7 @@
 // Kurztest der Einstufung: Anfragen an das Modell, Pruefung der Antworten, Ablauf in drei Bloecken. Ohne DOM.
 // ask({ instructions, input, tools }, signal) liefert die Ausgabe des Modells als Liste, wie in agent.js.
 // Hier entsteht nur das Ergebnis. Gespeichert wird erst am Ende, Karten und Protokoll bleiben unberuehrt.
-import { array, askTool, list, need, object, string, text } from './ask.js';
+import { array, askTool, list, need, object, short, string, text, usable } from './ask.js';
 import { newCards } from './learn.js';
 import { FIRST, NEXT, RESULT, SKILL } from './placement-skill.js';
 import { LEVELS } from './profile.js';
@@ -14,7 +14,6 @@ export const MIN_WORDS = 5; // neue Woerter je Woche
 export const MAX_WORDS = 8;
 const WEEKS = 4;
 const MAX_POINTS = 3; // Staerken und Luecken
-const MAX_CARDS = 400; // vorhandene Karten, die mitgehen
 const RATINGS = ['richtig', 'teilweise', 'falsch'];
 const SURE = ['sicher', 'ungefähr'];
 
@@ -65,16 +64,16 @@ function readTasks(tasks, kinds) {
   });
 }
 
-const line = (value, max = 100) => text(value, max).replace(/\s+/g, ' ');
+const line = (value) => text(value, 100).replace(/\s+/g, ' ');
 
 function readWeeks(weeks, cards) {
   need(list(weeks).length >= WEEKS);
   const taken = [...cards]; // Karten und Woerter frueherer Wochen
   return weeks.slice(0, WEEKS).map(({ title, goal, grammar, words }) => {
-    const fresh = newCards(list(words).map(({ pt, de }) => ({ pt: line(pt), de: line(de) })), taken).slice(0, MAX_WORDS);
+    const fresh = newCards(usable(words, ({ pt, de }) => ({ pt: line(pt), de: line(de) })), taken).slice(0, MAX_WORDS);
     need(fresh.length >= MIN_WORDS);
     taken.push(...fresh);
-    return { title: line(title, 80), goal: line(goal, 200), grammar: line(grammar, 200), words: fresh };
+    return { title: short(title, 80), goal: short(goal, 200), grammar: short(grammar, 200), words: fresh };
   });
 }
 
@@ -114,10 +113,10 @@ export function createPlacement(ask, { why, who, minutes, self }, cards = []) {
 
   async function finish(signal) {
     const levels = neighbours(block.level);
-    const data = { bisher: [...done, block].map(sent), erlaubte_stufen: levels, karten: cards.slice(-MAX_CARDS).map((c) => c.pt) };
+    const data = { bisher: [...done, block].map(sent), erlaubte_stufen: levels, karten: cards.map((c) => c.pt) /* alle: Was schon Karte ist, faellt unten weg */ };
     result = await request(RESULT, data, resultTool(levels), (args) => {
       need(SURE.includes(args.sure));
-      const points = (values) => list(values).slice(0, MAX_POINTS).map((v) => line(v, 150));
+      const points = (values) => usable(values, (v) => short(v, 150)).slice(0, MAX_POINTS);
       return {
         level: near(args.level, block.level),
         sure: args.sure === 'sicher',

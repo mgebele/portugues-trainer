@@ -42,7 +42,7 @@ Antworte nur mit einem Aufruf von plan.
 - title: kurzer Titel auf Deutsch, höchstens fünf Wörter.
 - reason: warum genau diese Runde, ein bis zwei kurze deutsche Sätze in der Du-Form. Behaupte nur, was in den Daten steht.${profileHint(profile)}`;
 
-// Die Wahl des Modells: { title, reason, cardIds }. Nur ids aus den Kandidaten, keine doppelt.
+// Die Wahl des Modells: { title, reason, cardIds }. Nur ids aus den Kandidaten.
 export function makePlan(ask, state, now, signal) {
   const cards = candidates(state, now);
   const ids = new Set(cards.map((c) => c.id));
@@ -56,9 +56,9 @@ export function makePlan(ask, state, now, signal) {
     profil: profileData(state.profile, now),
   };
   return askTool(ask, instructions(min, max, state.profile), data, PLAN, (args) => {
-    const chosen = list(args.cardIds);
-    need(chosen.every((id) => ids.has(id)) && new Set(chosen).size === chosen.length);
-    need(chosen.length >= min && chosen.length <= max);
+    need(list(args.cardIds).every((id) => ids.has(id)));
+    const chosen = [...new Set(args.cardIds)].slice(0, max); // doppelt oder zu viel: faellt weg
+    need(chosen.length >= min);
     return { title: text(args.title, 80), reason: text(args.reason, 400), cardIds: chosen };
   }, signal);
 }

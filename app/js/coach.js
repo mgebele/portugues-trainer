@@ -16,10 +16,14 @@ async function send(url, options) {
   }
 }
 
+// Der Chat zeigt daraufhin die Anmeldung, auch wenn der Fehler woanders auftrat.
+const signInNeeded = () => globalThis.dispatchEvent?.(new Event('sign-in-needed'));
+
 async function failed(response) {
   const { error, code } = await response.json().catch(() => ({}));
   // Das Geraet wurde am PC entfernt: Die neu geladene Seite fragt nach einem Code.
   if (code === 'pairing') globalThis.location?.reload();
+  else if (response.status === 401) signInNeeded();
   return Object.assign(new Error(error ?? 'Das Programm auf dem PC antwortet nicht.'), { status: response.status, code });
 }
 
@@ -39,7 +43,8 @@ export async function callCoach(action, data = {}, signal) {
 export async function needSignIn(signal) {
   const status = await callCoach('status', {}, signal);
   if (!status.signedIn || !status.plan) {
-    throw new Error('Du bist noch nicht bei ChatGPT angemeldet. Öffne den Assistenten (breit rechts, schmal unten) und folge dort der Anmeldung.');
+    signInNeeded();
+    throw new Error('Du bist noch nicht bei ChatGPT angemeldet. Öffne den Assistenten (breit rechts, schmal über den Knopf oben) und folge dort der Anmeldung.');
   }
 }
 

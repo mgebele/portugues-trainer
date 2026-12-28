@@ -80,7 +80,7 @@ test('Kandidaten sind faellige Karten und Karten mit Fehlern, nur die gehen ans 
   assert.equal(candidates(many, at(5)).length, MAX_CANDIDATES);
 });
 
-test('Unbrauchbare Plaene: fremde oder doppelte ids, zu wenige oder zu viele', async () => {
+test('Unbrauchbare Plaene: fremde ids oder zu wenige; zu viele werden gekuerzt', async () => {
   for (const reply of [
     chosen(['a', 'b', 'c', 'd', 'spaeter']),
     chosen(['a', 'b', 'c', 'd', 'fremd']),
@@ -102,9 +102,12 @@ test('Unbrauchbare Plaene: fremde oder doppelte ids, zu wenige oder zu viele', a
   const few = { ...base(), cards: [card('a'), card('b')] };
   assert.deepEqual((await makePlan(model(chosen(['b', 'a'])).ask, few, at(5))).cardIds, ['b', 'a']);
   await assert.rejects(makePlan(model(chosen(['a'])).ask, few, at(5)));
-  // Nie mehr als 20.
+  // Zu viele oder doppelte: Ueberzaehliges faellt weg, ohne neue Anfrage.
   const many = { ...base(), cards: Array.from({ length: 30 }, (_, i) => card(`k${i}`)) };
-  await assert.rejects(makePlan(model(chosen(many.cards.slice(0, MAX_PLAN + 1).map((c) => c.id))).ask, many, at(5)));
+  const ids = many.cards.map((c) => c.id);
+  const over = model(chosen([ids[0], ...ids.slice(0, MAX_PLAN + 1)]));
+  assert.deepEqual((await makePlan(over.ask, many, at(5))).cardIds, ids.slice(0, MAX_PLAN));
+  assert.equal(over.requests.length, 1);
 });
 
 test('Einmal am Tag, nie zwei Anfragen gleichzeitig, am neuen Tag neu', async () => {
@@ -278,13 +281,26 @@ test('Auswertung: hoechstens drei Vorschlaege, leere Notiz geht, Unbrauchbares w
   assert.deepEqual(newCards([{ pt: '?', de: 'x' }], []), []);
   const broken = (extra) => call('review', { summary: 'x', entries: [], cards: [], dates: [], ...extra });
   for (const reply of [
-    reviewed('x'.repeat(MAX_NOTE + 1)), broken({ entries: null }), broken({ entries: [entry(null)] }), broken({ entries: [entry('x', '', 'Geld')] }),
-    broken({ summary: '' }), broken({ dates: 'morgen' }), reviewed('', [{ pt: '', de: 'x' }]),
+    broken({ entries: null }), broken({ summary: '' }), broken({ dates: 'morgen' }), broken({ cards: 'keine' }),
   ]) {
     const { ask, requests } = model(reply);
     await assert.rejects(reviewRound(ask, base(), answers), /keine brauchbare Antwort/, reply.arguments);
     assert.equal(requests.length, 2);
   }
+});
+
+test('Auswertung: Schlechte Neben-Eintraege fallen weg, der Rest gilt', async () => {
+  const state = { ...base(), notes: [{ id: 'n1', t: 1, text: 'alt', topic: 'Fehler', by: 'assistant' }] };
+  const reply = call('review', {
+    summary: 'Gut.', dates: [],
+    entries: [entry('x'.repeat(MAX_NOTE + 1)), entry(null), entry('x', '', 'Geld'), entry('neu', 'n1'), entry('noch einmal', 'n1'), entry('frisch')],
+    cards: [{ pt: '', de: 'x' }, ...state.cards.slice(0, 3).map(({ pt, de }) => ({ pt, de })), { pt: 'a pera', de: 'die Birne' }],
+  });
+  const { ask, requests } = model(reply);
+  const found = await reviewRound(ask, state, answers);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(found.entries.map((e) => [e.replaces, e.text]), [['n1', 'neu'], ['', 'frisch']]);
+  assert.deepEqual(found.cards, [{ pt: 'a pera', de: 'die Birne' }]);
 });
 
 test('Notizen: hoechstens 20, die aeltesten fallen weg, kein Text doppelt, alter Stand geht', () => {

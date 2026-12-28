@@ -57,7 +57,6 @@ test('Unbrauchbare Antworten: einmal neu fragen, dann verstaendlich melden', asy
     seen('o garfo', ''),
     seen('x'.repeat(101)),
     seen('o garfo', 'die Gabel', 'keine'),
-    seen('o garfo', 'die Gabel', [{ pt: 'a faca' }]),
     call('plan', {}),
     { type: 'message', role: 'assistant', content: [] },
   ]) {
@@ -68,6 +67,12 @@ test('Unbrauchbare Antworten: einmal neu fragen, dann verstaendlich melden', asy
     await assert.rejects(recognize(twice.ask, IMAGE), /keine brauchbare Antwort/);
     assert.equal(twice.requests.length, 2);
   }
+});
+
+test('Eine unbrauchbare andere Deutung faellt weg, die Karte entsteht trotzdem', async () => {
+  const { ask, requests } = model(seen('o garfo', 'die Gabel', [{ pt: 'a faca' }, { pt: '', de: 'x' }, { pt: 'a colher', de: 'der Löffel' }]));
+  assert.deepEqual((await recognize(ask, IMAGE)).others, [{ pt: 'a colher', de: 'der Löffel' }]);
+  assert.equal(requests.length, 1);
 });
 
 test('Nichts erkannt ist eine gueltige Antwort, ein Abbruch geht direkt weiter', async () => {

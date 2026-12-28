@@ -1,6 +1,6 @@
 // Foto wird Karte: was auf dem Foto ist, und was das im Lernstand aendert. Ohne DOM.
 // Die Aktionen laufen in store.update, bei einem Konflikt also auf dem frischen Stand noch einmal.
-import { array, askTool, boolean, list, need, object, string, text } from './ask.js';
+import { array, askTool, boolean, need, object, string, text, usable } from './ask.js';
 import { commands, everydayGroup } from './commands.js';
 import { newCards, sameWord } from './learn.js';
 
@@ -33,7 +33,7 @@ export function recognize(ask, image, signal) {
     if (!args.found) return { found: false };
     const main = word(args);
     need(newCards([main], []).length); // nur Satzzeichen ist kein Wort
-    return { found: true, ...main, others: newCards(list(args.others).map(word), [main]).slice(0, MAX_OTHERS) };
+    return { found: true, ...main, others: newCards(usable(args.others, word), [main]).slice(0, MAX_OTHERS) };
   }, signal, image);
 }
 

@@ -83,7 +83,8 @@ export function createChat(app, { open = false, local = true } = {}) {
     });
   }
 
-  async function send(text, photo = null) {
+  // typed: selbst getippt, kommt nach einem Fehler zurueck ins Feld.
+  async function send(text, photo = null, typed = false) {
     if (running || (!text.trim() && !photo)) return;
     running = new AbortController();
     if (photo) add(h('img', { class: 'mine photo', src: photo.url, alt: 'Dein Foto' }));
@@ -102,6 +103,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     if (problem) {
       say(problem.message, 'problem');
       if (photo && !attached) attach(photo); // nicht noch einmal suchen muessen
+      if (typed && !input.value) input.value = text;
       if (problem.status === 401 || problem.status === 403) return refresh();
     } else {
       showResult(result);
@@ -199,17 +201,24 @@ export function createChat(app, { open = false, local = true } = {}) {
       if (running || submit.disabled) return;
       const photo = attached;
       attach(null);
-      send(input.value, photo);
+      const text = input.value;
       input.value = '';
+      send(text, photo, true);
     },
   }, clip, input, submit);
   const stop = button('Stopp', () => running?.abort());
   const tips = button('Tipps zu meinen Fehlern', () => send(TIPS));
 
+  // Mitten in einer Uebung oder einem Kurztest in einem neuen Tab: Diese Seite zu verlassen wuerde die Antworten loeschen.
   const login = async () => {
+    const tab = app.isBusy() ? window.open('', '_blank') : null; // sofort, spaeter blockiert es der Browser
     try {
-      location.assign((await callCoach('login')).url);
+      const { url } = await callCoach('login');
+      if (!tab) return location.assign(url);
+      tab.location = url;
+      foot.replaceChildren(h('p', {}, 'Die Anmeldung läuft im neuen Tab. Komm danach hierher zurück, deine Übung ist noch da.'), button('Nochmal prüfen', () => refresh(), 'primary'));
     } catch (error) {
+      tab?.close();
       refresh(error.message);
     }
   };
@@ -260,6 +269,8 @@ export function createChat(app, { open = false, local = true } = {}) {
     showComposer();
     foot.prepend(...warning);
   }
+
+  window.addEventListener('sign-in-needed', () => { if (!running) refresh(); });
 
   setOpen(open);
   document.body.classList.add('has-chat');

@@ -3,6 +3,7 @@ import { checkSentence } from './sentences.js';
 
 export const GOAL = 18; // so viele muessen richtig beurteilt sein
 const PARALLEL = 4;
+const STOP = /limit_exceeded$/; // Kontingent des Abos erschoepft
 
 const right = (task, answer) => ({ task, answer, correct: true });
 const wrong = (task, answer, expected) => ({ task, answer, correct: false, expected });
@@ -35,8 +36,9 @@ export async function runTest(ask, { samples = SAMPLES, signal, onProgress } = {
   const results = [];
   let next = 0;
   let done = 0;
+  let stopped = false;
   async function worker() {
-    while (next < samples.length) {
+    while (next < samples.length && !stopped) {
       signal?.throwIfAborted();
       const index = next++;
       const sample = samples[index];
@@ -45,6 +47,10 @@ export async function runTest(ask, { samples = SAMPLES, signal, onProgress } = {
         results[index] = { ...sample, feedback, hit: feedback.correct === sample.correct };
       } catch (error) {
         signal?.throwIfAborted();
+        if (STOP.test(error.code) || error.status === 401) {
+          stopped = true;
+          throw error;
+        } // die uebrigen Anfragen scheitern genauso
         results[index] = { ...sample, error: error.message, hit: false };
       }
       onProgress?.(done += 1);

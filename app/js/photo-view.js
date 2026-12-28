@@ -1,7 +1,7 @@
 // Oberflaeche zu photo.js: Knopf "Foto wird Karte" und die Ansicht danach. Wird erst geladen, wenn das lokale Programm laeuft.
 import { callCoach } from './coach.js';
 import { button, h } from './dom.js';
-import { addPhotoCard, recognize, removePhotoCard, renameCard, sameWord, setPhoto } from './photo.js';
+import { addPhotoCard, recognize, removePhotoCard, renameCard, cardWith, setPhoto } from './photo.js';
 import { speak, speechProblem } from './speech.js';
 import * as store from './store.js';
 
@@ -144,7 +144,7 @@ export function createPhotoEntry(app) {
         await store.sync().catch(console.warn); // auch die Karten vom anderen Geraet kennen
         signal.throwIfAborted();
         let card;
-        let existing = sameWord(store.state.cards, found.pt);
+        let existing = cardWith(store.state.cards, found.pt);
         if (!existing) {
           const media = await app.storePhoto(file); // erst jetzt steht fest, dass eine Karte das Foto bekommt
           ({ card, existing } = await store.update((draft) => {
