@@ -116,7 +116,8 @@ export function createPhotoEntry(app) {
           draw('Foto übernommen', ...word(card), h('p', { class: 'muted' }, 'Die Karte hat jetzt dein Foto. Level und Fälligkeit bleiben.'),
             row(another('Nächstes Foto', 'primary'), toHome()));
         }), 'primary')),
-        row(another('Nächstes Foto'), toHome()));
+        // Hat sich das Modell geirrt, geht es hier mit dem richtigen Wort weiter.
+        row(button('Anderes Wort eintragen', () => app.manual(file)), another('Nächstes Foto'), toHome()));
     }
 
     function fail(message) {

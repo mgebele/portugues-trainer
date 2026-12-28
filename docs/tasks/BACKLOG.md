@@ -11,7 +11,7 @@
 | PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | ERLEDIGT (28.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
 | PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | groß | - |
-| PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Erster Durchstich: Bild am PC auswählen, Karte entsteht |
+| PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | du hast ein paar echte Fotos ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer probiert etwa zehn Gegenstände aus und meldet, wie viele stimmten |
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
@@ -384,6 +384,17 @@ Level, Fälligkeit und richtig oder falsch bleiben bei `learn.js`.
 **Darf selbst entscheiden:** Texte, Aufbau der Ansicht, Bildgröße für das Modell.
 
 **Nicht Teil der Aufgabe:** mehrere Gegenstände je Foto, Fotos im Chat, eigener Kamera-Ablauf am Handy.
+
+**Stand 2026-12-28:** Gebaut und auf `main`.
+
+- **Geprüft:** 106 Tests. Im Browser mit nachgestelltem Modell: neue Karte, andere Deutung, Rückgängig, Wort schon
+  vorhanden, nichts erkannt, Fehler, Abbruch, schmal und breit. Beim Modell kam ein Bild ohne die Ortsangabe an.
+- **Offen:** Trefferquote des echten Modells, echtes Handy, echte HEIC-Fotos.
+- **Bekannte Schwächen:** Der Vergleich übersieht Artikel und Akzente, "avô" und "avó" gelten als dasselbe Wort.
+  Übernimmt eine vorhandene Karte das Foto, ist ihr altes Bild ersetzt. Für die Karte selbst kann das Originalfoto samt
+  Ortsangabe auf dem PC liegen, wie schon bisher bei eigenen Fotos.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, ein Knopf gegen eine Sackgasse ergänzt
 
 **Größtes Risiko:** Das günstige Modell erkennt den falschen Gegenstand oder nennt das europäische Wort. Dafür gibt es
 "Rückgängig" und die anderen Deutungen.
