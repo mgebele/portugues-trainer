@@ -68,7 +68,7 @@ const bakery = {
     kuchen: { text: 'Sie gibt dir ein Stück Kuchen.', icon: '🍰', many: 'Sie gibt dir {n} Stück Kuchen.', hint: 'gibt Kuchen oder anderes süßes Gebäck' },
     kaese: { text: 'Sie legt dir einen ganzen Laib Käse hin.', icon: '🧀', weigh: 'Käse', hint: 'wiegt Käse ab' },
     schinken: { text: 'Sie legt dir einen ganzen Schinken hin.', icon: '🥓', weigh: 'Schinken', hint: 'wiegt Schinken oder Wurst ab' },
-    butter: { text: 'Sie gibt dir ein Stück Butter.', icon: '🧈', many: 'Sie gibt dir {n} Stück Butter.', hint: 'gibt Butter' },
+    butter: { text: 'Sie gibt dir Butter.', icon: '🧈', hint: 'gibt Butter' },
     kaffee_ohne: { text: 'Sie gibt dir einen Kaffee ohne Zucker.', icon: '☕', many: 'Sie gibt dir {n} Kaffee ohne Zucker.', hint: 'gibt Kaffee ohne Zucker, nur wenn er ausdrücklich keinen Zucker möchte' },
     kaffee_mit: { text: 'Sie gibt dir einen sehr süßen Kaffee.', icon: '☕🍬', many: 'Sie gibt dir {n} sehr süße Kaffee.', hint: 'gibt gesüßten Kaffee, auch wenn er Kaffee bestellt und Zucker nicht erwähnt' },
     milch: { text: 'Sie gibt dir ein Glas Milch.', icon: '🥛', many: 'Sie gibt dir {n} Gläser Milch.', hint: 'gibt Milch, wenn er nur Milch ohne Kaffee möchte' },
@@ -87,7 +87,7 @@ const bakery = {
     { action: 'broetchen', amount: 4, task: 'Die Familie wartet aufs Frühstück. Bestell vier Brötchen.', check: 'Bestell vier Brötchen.', says: 'Bom dia! O que vai querer?', saysDe: 'Guten Morgen! Was darf es sein?', words: [{ pt: 'o pão, os pães', de: 'das Brötchen, die Brötchen' }, { pt: 'quatro', de: 'vier' }] },
     { action: 'kaese', amount: 200, task: 'Dazu gehört Käse. Bestell 200 Gramm.', check: 'Bestell 200 Gramm Käse. Beides ist richtig: duzentos gramas und duzentas gramas.', says: 'Mais alguma coisa?', saysDe: 'Noch etwas?', words: [{ pt: 'o queijo', de: 'der Käse' }, { pt: 'duzentos gramas', de: '200 Gramm' }] },
     { action: 'kaffee_ohne', task: 'Du magst deinen Kaffee nicht süß. Bestell einen ohne Zucker.', check: 'Bestell einen Kaffee ohne Zucker, kurz oder als ganzer Satz.', says: 'E para beber?', saysDe: 'Und zu trinken?', words: [{ pt: 'o café', de: 'der Kaffee' }, { pt: 'sem', de: 'ohne' }, { pt: 'o açúcar', de: 'der Zucker' }] },
-    { action: 'preis', task: 'Du hast alles. Frag, was es kostet.', check: 'Frag nach dem Preis oder nach der Rechnung. Kosten heißt custar, costar ist Spanisch.', says: 'Prontinho, está tudo aqui!', saysDe: 'So, hier ist alles!', words: [{ pt: 'quanto', de: 'wie viel' }, { pt: 'custar', de: 'kosten' }] },
+    { action: 'preis', task: 'Du hast alles. Frag, was es kostet.', check: 'Frag nach dem Preis oder nach der Rechnung. Üblich sind quanto é, quanto deu und quanto custa. Die Form costa ist Spanisch.', says: 'Prontinho, está tudo aqui!', saysDe: 'So, hier ist alles!', words: [{ pt: 'quanto', de: 'wie viel' }, { pt: 'custar', de: 'kosten' }] },
     { action: 'karte', task: 'Du hast kein Bargeld dabei. Sag, dass du mit Karte zahlst.', check: 'Sag, dass du mit Karte zahlst, oder frag, ob das geht.', says: 'São vinte e cinco reais.', saysDe: 'Das macht 25 Reais.', words: [{ pt: 'o cartão', de: 'die Karte' }, { pt: 'pagar', de: 'zahlen' }] },
   ],
 };
