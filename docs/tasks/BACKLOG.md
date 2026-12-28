@@ -5,10 +5,10 @@
 | PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
-| PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | PT-7 fertig | OFFEN (Stufe 1 gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer testet Stufe 1 am PC, Stufe 2 nach PT-7 |
+| PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | IN ARBEIT (Stufe 2) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Stufe 2 bauen: Tagesplan, Erklärung beim Üben, Notizen |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast dein Handy verbunden | OFFEN (gebaut, Test mit echtem Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer verbindet sein Handy, Anleitung in der README |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
-| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | du hast den Satztest gemacht | OFFEN (gebaut, Messung mit echtem Modell offen) | freigegeben am 27.12.2026 | mittel | Nutzer startet am PC den Satztest (README) und schickt das Ergebnis |
+| PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | ERLEDIGT (28.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
@@ -133,11 +133,22 @@ Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Clau
 **Stufe 2 (Goal):** Der Agent (1) schlägt beim Öffnen die Runde für heute mit Begründung vor, (2) erklärt einen Fehler
 während der Runde und (3) schreibt danach eine Notiz, die er beim nächsten Start nutzt. Sonst Stopp nach 15 Runden.
 
+**Festgelegt für Stufe 2 (28.12.2026, Planer):**
+
+- Der Plan entsteht einmal am Tag beim Öffnen und liegt im gemeinsamen Lernstand. Grund: Das Handy zeigt denselben Plan,
+  und es kostet nur eine Anfrage. "Neu planen" geht von Hand.
+- Zur Wahl stehen nur fällige Karten und Karten mit Fehlern. Ist nichts davon da, fragt die App das Modell nicht.
+- Erklärung nur nach einer falschen Antwort, je Fehler eine Anfrage. Sie hält das Üben nie auf.
+- Nach einer ganz geschafften Kartenrunde: kurze Auswertung, höchstens eine Notiz und bis zu drei Vorschläge für neue
+  Karten. Angelegt wird erst nach Antippen, über den Chat und mit "Rückgängig".
+- Notizen sind auf der Startseite sichtbar und einzeln löschbar, höchstens 20. Der Agent darf sie schreiben, nicht löschen.
+- Ohne Anmeldung oder bei Fehlern läuft die App wie bisher.
+
 **Größe:** mittel je Stufe. **Gehört nicht dazu:** Handy (PT-5), Konten (PT-6), Sprache, Spiele (PT-2, PT-3).
 
 **Schon entschieden:** fest GPT-6 Luna, kein Ausweichen auf teurere Modelle (Nutzer, 2026-12-27).
 
-**Größtes Risiko:** Am Handy gibt es den Agenten damit noch nicht, und PC und Handy haben getrennte Lernstände.
+**Größtes Risiko:** Das günstige Modell plant oder erklärt schwach. Das zeigt erst die Nutzung mit dem echten Konto.
 
 ### PT-5: Agent am Handy über das Heimnetz
 
@@ -244,8 +255,8 @@ Offene Fragen vor dem Start hat der Planer im Auftrag an den Worker beantwortet,
 Sätze lesen und eine Runde starten.
 
 - **Geprüft:** 79 Tests, ganze Runde und Satztest im Browser mit nachgestelltem Modell, 375 px und breit.
-- **Offen:** Goal 3. Die Messung mit dem echten Modell macht der Nutzer am PC unter http://localhost:8765/#satztest, Ziel
-  mindestens 18 von 20. Vorher ist nicht belegt, dass GPT-6 Luna gut genug urteilt.
+- **Goal 3:** Der Nutzer hat am 28.12.2026 gemeldet: 18 oder mehr von 20 richtig beurteilt, mit dem echten Modell. Die
+  genaue Zahl und die Liste liegen nicht vor.
 - **Regel aus der Abnahme:** Meldet das Modell einen echten Fehler, verbessert den Satz aber nicht, fragt die App neu und
   zeigt nie "Richtig".
 - **Bekannte Schwächen:** Nennt das Modell einen Satz richtig und formuliert ihn trotzdem um, zeigt die App "Auch möglich".
