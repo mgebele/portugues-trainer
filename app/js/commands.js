@@ -2,6 +2,7 @@
 // der Agent bekommt eine Auswahl davon als Werkzeuge (siehe agent.js).
 // Jede Aktion nimmt und liefert reine JSON-Daten.
 import { isCorrect, isDue, afterAnswer, normalize, termOf } from './learn.js';
+import { LEVELS, profileData } from './profile.js';
 
 export const MAX_NOTES = 60; // Eintraege der Lernakte
 export const MAX_NOTE = 300; // Zeichen je Eintrag
@@ -241,6 +242,37 @@ export const commands = {
     params: { t: 'number' },
     run(state, { t }) {
       if (state.plan?.t === t) state.plan.done = true;
+    },
+  },
+
+  saveProfile: {
+    description: 'Das Ergebnis einer Einstufung speichern. seen: das Profil, das der Nutzer dabei vor sich hatte.',
+    params: { profile: 'object', seen: 'object?' },
+    // false: Inzwischen steht ein anderes Profil da, etwa vom anderen Geraet. Es bleibt.
+    run(state, { profile, seen = null }) {
+      if (state.profile && JSON.stringify(state.profile) !== JSON.stringify(seen)) return false;
+      state.profile = structuredClone(profile);
+      return true;
+    },
+  },
+
+  setLevel: {
+    description: 'Der Nutzer aendert sein Niveau. Lernplan, Staerken und Luecken bleiben, die Begruendung entfaellt.',
+    params: { level: 'string' },
+    run(state, { level }) {
+      if (!LEVELS.includes(level)) throw new Error(`Niveau muss eines davon sein: ${LEVELS.join(', ')}`);
+      if (!state.profile) throw new Error('Es gibt noch keine Einstufung');
+      if (state.profile.level === level) return;
+      const { reason, sure, ...rest } = state.profile;
+      state.profile = { ...rest, level, by: 'selbst' };
+    },
+  },
+
+  getProfile: {
+    description: 'Niveau, Lernzweck und laufende Woche des Lernplans aus der Einstufung. profil ist null, wenn es keine gibt.',
+    params: {},
+    run(state, args, now = Date.now()) {
+      return { profil: profileData(state.profile, now) ?? null };
     },
   },
 

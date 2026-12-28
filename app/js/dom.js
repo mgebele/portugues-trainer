@@ -15,4 +15,21 @@ export const button = (label, onclick, cls = '') => h('button', { type: 'button'
 // Kleine Feier zum Abschluss einer Runde, nur Zierde (style.css).
 export const cheer = () => h('div', { class: 'cheer', 'aria-hidden': 'true' }, '✓',
   Array.from({ length: 10 }, (_, k) => h('i', { style: `--k:${k}` })));
+// Vorgeschlagene Karten. Sie entstehen erst nach dem Antippen, ueber den Auftrag an den Assistenten.
+// order(text): false, wenn der Assistent noch arbeitet. Ohne Assistent (order fehlt) bleibt es bei der Liste.
+export function cardOffer(cards, order) {
+  const list = h('ul', { class: 'words' }, cards.map((c) => h('li', {}, h('strong', { lang: 'pt-BR' }, c.pt), ` - ${c.de}`)));
+  if (!order) return [list];
+  const message = h('p', { class: 'muted', role: 'status' });
+  const create = button('Diese Karten anlegen', () => {
+    const lines = cards.map((c) => `- ${c.pt} - ${c.de}`).join('\n');
+    if (!order(`Lege diese Karten an, jede mit Bild oder Emoji, in einer passenden vorhandenen Gruppe, sonst in "Alltag":\n${lines}`)) {
+      message.textContent = 'Der Assistent arbeitet gerade noch. Bitte gleich noch einmal.';
+      return;
+    }
+    create.disabled = true;
+    message.textContent = 'Auftrag gegeben. Den Stand siehst du beim Assistenten.';
+  });
+  return [list, create, message];
+}
 export const date = (ms) => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });

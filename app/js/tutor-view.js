@@ -3,7 +3,7 @@
 import { applyChanges, diff, invert } from './changes.js';
 import { callCoach } from './coach.js';
 import { commands } from './commands.js';
-import { button, date, h } from './dom.js';
+import { button, cardOffer, date, h } from './dom.js';
 import { day } from './learn.js';
 import { candidates, createPlanner } from './plan.js';
 import { createExplainer, reviewRound, writeDates, writeEntries } from './review.js';
@@ -94,23 +94,7 @@ export function createTutor(app) {
   // ---------- Nach der Runde ----------
 
   function suggestions(cards) {
-    if (!cards.length) return [];
-    const message = h('p', { class: 'muted' });
-    const create = button('Diese Karten anlegen', () => {
-      const list = cards.map((c) => `- ${c.pt} - ${c.de}`).join('\n');
-      if (!app.order(`Lege diese Karten an, jede mit Bild oder Emoji, in einer passenden vorhandenen Gruppe, sonst in "Alltag":\n${list}`)) {
-        message.textContent = 'Der Assistent arbeitet gerade noch. Bitte gleich noch einmal.';
-        return;
-      }
-      create.disabled = true;
-      message.textContent = 'Auftrag gegeben. Den Stand siehst du beim Assistenten.';
-    });
-    return [
-      h('p', { class: 'muted' }, 'Neue Karten, die dazu passen:'),
-      h('ul', { class: 'words' }, cards.map((c) => h('li', {}, h('strong', { lang: 'pt-BR' }, c.pt), ` - ${c.de}`))),
-      create,
-      message,
-    ];
+    return cards.length ? [h('p', { class: 'muted' }, 'Neue Karten, die dazu passen:'), ...cardOffer(cards, app.order)] : [];
   }
 
   // Wie ein Auftrag im Chat: auf dem Stand vor der Anfrage rechnen und nur den Unterschied uebernehmen.

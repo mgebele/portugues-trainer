@@ -35,6 +35,14 @@ export async function callCoach(action, data = {}, signal) {
   return result;
 }
 
+// Fuer Ansichten, die ohne Anmeldung nichts tun koennen.
+export async function needSignIn(signal) {
+  const status = await callCoach('status', {}, signal);
+  if (!status.signedIn || !status.plan) {
+    throw new Error('Du bist noch nicht bei ChatGPT angemeldet. Öffne den Assistenten (breit rechts, schmal unten) und folge dort der Anmeldung.');
+  }
+}
+
 // Eigenes Foto vom PC, null wenn es fehlt.
 export async function coachMedia(id, signal) {
   const response = await send(`./coach/media/${encodeURIComponent(id)}`, { signal });
