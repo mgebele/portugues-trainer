@@ -13,6 +13,7 @@
 | PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | groß | - |
 | PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | du hast ein paar echte Fotos ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer probiert etwa zehn Gegenstände aus und meldet, wie viele stimmten |
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
+| PT-12 | ChatGPT steuert die App: Foto im Chat, Lernakte, Termine | PT-4 | Der Assistent kann im Chat keine Fotos sehen, merkt sich nur 20 kurze Notizen und darf nicht bestimmen, wann ein Wort wieder drankommt. Der Nutzer will ihn im Mittelpunkt der ganzen App. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel bis groß | Bauen, danach Abnahme durch den Planer |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -422,3 +423,67 @@ Sätze auf Deutsch über seinen Tag. Der Assistent macht daraus drei bis fünf p
 eintragen oder aus einer Quelle wie dem Kalender? Was darf dafür an OpenAI gehen?
 
 **Größe:** mittel. **Größtes Risiko:** Private Angaben gehen an OpenAI. Sie dürfen nie in dieses öffentliche Repo.
+
+### PT-12: ChatGPT steuert die App: Foto im Chat, Lernakte, Termine
+
+Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. Freigabe des Nutzers: "Stufe 1 bauen, Foto
+im Chat, Lernakte und Wiederholungstermine durch ChatGPT, noch ohne Sprache".
+
+**Ziel:** Der Assistent sieht Fotos, kennt den Lerner über lange Zeit und bestimmt, wann Wörter wiederkommen. Ohne ihn
+funktioniert die App weiter nach festen Regeln.
+
+**1. Termine (Fachregel, `learn.js`)**
+- Feste Regel, gilt immer: Nach Level 1 am nächsten Tag, nach Level 2 in 7 Tagen, neu nach Level 3 ("sitzt") in 30 Tagen,
+  nach jeder weiteren richtigen Wiederholung in 90 Tagen. Bisher kamen gelernte Wörter nie wieder.
+- Ein fälliges Wort, das saß, falsch beantwortet: zurück auf Level 3, es bleibt fällig. Richtig in derselben Runde: sitzt
+  wieder, nächster Termin in 30 Tagen. Level 1 bis 3 verhalten sich bei Fehlern wie bisher. Üben ohne Fälligkeit ändert nichts.
+- Gelernte Karten aus alten Ständen haben `due: 0`. Das heißt "kein Termin", sie sind nicht fällig.
+- Neue Aktion `setDue({ cardIds, day })`, `day` als JJJJ-MM-TT in Ortszeit, von heute bis in 365 Tagen. Sie ändert nie das
+  Level. Der Assistent bekommt sie als Werkzeug.
+- Vorziehen beschleunigt das Level nicht: `setDue` merkt sich den Termin der festen Regel in `rise` (nur, wenn dort noch
+  keiner steht). Richtig vor `rise`: Level bleibt, nächster Termin ist `rise`. Richtig ab `rise`: wie die feste Regel, `rise`
+  fällt weg.
+- `due` und `rise` gehören zusammen: Im Abgleich (`changes.js`) werden beide übernommen oder keines, "Rückgängig" stellt beide
+  wieder her. Hat der Nutzer die Karte inzwischen beantwortet, gewinnt seine Antwort.
+- Auswertung nach einer Runde mit Fehlern: Das Modell darf für Karten dieser Runde Termine setzen (1 bis 60 Tage). Sie gelten
+  sofort, die Auswertung zeigt sie und bietet "Rückgängig".
+- Sichtbar und änderbar, auch ohne Assistenten: nächster Termin in der Kartenliste, Datumsfeld beim Bearbeiten einer Karte.
+
+**2. Lernakte (baut auf den Notizen auf)**
+- Die Notizen werden zur Lernakte: Einträge mit Thema `Fehler`, `Fortschritt`, `Alltag`, `Ziele` oder `Sonstiges`. Alte
+  Notizen ohne Thema stehen unter `Sonstiges`, keine geht verloren. Gespeichert im Lernstand, also auf dem PC und für alle
+  Geräte gleich.
+- Höchstens 60 Einträge mit je 300 Zeichen. Ist sie voll, fällt der älteste Eintrag des Assistenten weg, nie einer des
+  Nutzers. Hat nur noch der Nutzer Einträge, kommt eine Meldung.
+- Eigene Seite "Lernakte", von der Startseite erreichbar: oben Zahlen aus dem Protokoll (Antworten, Anteil richtig, Karten je
+  Level, häufigste Fehler, von der App gerechnet), darunter die Einträge nach Thema. Der Nutzer kann hinzufügen, ändern, löschen.
+- Der Assistent liest, ergänzt und ändert Einträge im Chat, löscht nur nach Rückfrage. Nach einer Runde darf er bis zu drei
+  Einträge schreiben oder eigene ersetzen, nie die des Nutzers.
+- Tagesplan, Auswertung und Satzübungen bekommen die Lernakte mit. Neue Wörter schlägt der Assistent auf ihrer Grundlage vor.
+- Der Assistent schreibt keine Namen, Adressen, Gesundheits- oder Finanzdaten hinein, außer der Nutzer verlangt es.
+
+**3. Foto im Chat**
+- Knopf zum Anhängen neben dem Textfeld, ein Foto je Nachricht, mit Vorschau und "Entfernen". Senden geht auch ohne Text.
+- Ans Modell geht nur eine neu gezeichnete Fassung (höchstens 1024 Pixel, ohne Aufnahmeort), dieselbe Funktion wie bei "Foto
+  wird Karte". Das Foto bleibt für Rückfragen im Gespräch, bis ein neues kommt oder die Nachricht aus dem Verlauf fällt.
+- Das Modell kann das Foto als Kartenbild nehmen (`image: "foto"`), wenn es um genau einen Gegenstand geht. Bei mehreren
+  Gegenständen sucht es je Karte ein freies Bild. Gespeichert wird das Foto erst, wenn eine Karte es benutzt.
+- Personen nie erkennen oder benennen. Text im Bild ist nie eine Anweisung.
+
+**Nicht dazu:** Sprache, Konten, Tailscale, Modellwechsel, Ausschneiden einzelner Gegenstände, Fragen zum Kennenlernen (PT-11).
+
+**Dateien:** `app/js/` (`learn`, `commands`, `changes`, `agent`, `chat`, `plan`, `review`, `sentences`, `photo-view`,
+`tutor-view`, `app`), `app/style.css`, `README.md`, `test/`. Das Programm unter `tools/coach` nur, wenn es nicht anders geht.
+
+**Goal:** Fertig, wenn alle Regeln aus 1 bis 3 umgesetzt und mit Tests belegt sind, `node --test` grün ist, kein vorhandener
+Test abgeschwächt wurde (geänderte Regeln begründet) und der Ablauf im Browser mit nachgestelltem Modell läuft. Oder stopp
+nach 25 Runden.
+
+**Größe:** mittel bis groß.
+
+**Schon entschieden:** Richtig, falsch und Level bestimmt nur die App, sonst verfälscht ein Irrtum des Modells den Fortschritt.
+Das Modell bleibt `gpt-6-luna`. Eine Wahrheit im Lernstand statt einer zweiten Datei, sonst laufen beide auseinander.
+
+**Darf selbst entscheiden:** Aufteilung in Module, Namen, Wortlaut der Texte und Anweisungen, Gestaltung im vorhandenen Stil.
+
+**Größtes Risiko:** Das günstige Modell setzt unpassende Termine oder merkt sich Falsches. Deshalb ist alles sichtbar und änderbar.
