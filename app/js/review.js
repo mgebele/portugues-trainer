@@ -54,9 +54,11 @@ Antworte nur mit einem Aufruf von review.
 - cards: höchstens ${MAX_SUGGESTIONS} neue Karten, die zu den Fehlern passen und noch fehlen. pt: brasilianisches Portugiesisch, Nomen mit Artikel. de: Deutsch. Sonst leer.
 Ohne Markdown.`;
 
-// Vorschlaege ohne die, die es als Karte schon gibt, und ohne Doppelte. "obrigado / obrigada" zaehlt beide Formen.
+// Woran dasselbe Wort erkannt wird. "obrigado / obrigada" zaehlt beide Formen.
+export const forms = (pt) => pt.split('/').map(normalize);
+
+// Vorschlaege ohne die, die es als Karte schon gibt, und ohne Doppelte.
 export function newCards(suggestions, cards) {
-  const forms = (pt) => pt.split('/').map(normalize);
   const taken = new Set(cards.flatMap((c) => forms(c.pt)));
   return suggestions.filter(({ pt }) => {
     const own = forms(pt);

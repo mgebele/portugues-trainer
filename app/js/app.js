@@ -1,6 +1,6 @@
 // Oberflaeche. Aendert Daten nur ueber commands (siehe commands.js).
 import { applyChanges, diff } from './changes.js';
-import { commands } from './commands.js';
+import { commands, everydayGroup, findEveryday } from './commands.js';
 import { MASTERED, sessionCards, nextQueue } from './learn.js';
 import * as store from './store.js';
 import { state } from './store.js'; // immer der aktuelle Stand, nur zum Lesen
@@ -21,6 +21,7 @@ let redraw = null;
 let leave = null;
 let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
 let tutor = null; // Tagesplan, Notizen, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
+let photoEntry = null; // "Foto wird Karte" (photo-view.js), nur mit dem Assistenten und angemeldet sichtbar.
 
 const show = (...nodes) => {
   leave?.();
@@ -121,7 +122,7 @@ function showHome() {
     shared?.notice ? h('p', { class: 'problem' }, shared.notice) : null,
     shared?.offer ? offerPanel() : null,
     tutor?.today,
-    h('div', { class: 'quick' }, button('Neues Wort', tried(quickAdd), 'primary')),
+    h('div', { class: 'quick' }, button('Neues Wort', tried(() => quickAdd()), 'primary'), photoEntry),
     assistant ? h('section', { class: 'panel' },
       h('h2', {}, 'Ganze Sätze'),
       h('p', { class: 'muted' }, 'Fünf kleine Alltagssituationen. Du schreibst, der Assistent erklärt deine Fehler.'),
@@ -146,11 +147,10 @@ function showHome() {
   tutor?.check();
 }
 
-// Im Alltag gelernte Woerter landen ohne Umweg in der Gruppe "Alltag".
-async function quickAdd() {
-  const alltag = ({ groups }) => groups.find((g) => g.name === 'Alltag');
-  const group = alltag(state) ?? await store.update((draft) => alltag(draft) ?? commands.addGroup.run(draft, { name: 'Alltag' }));
-  showForm(group.id);
+// picked: ein schon gewaehltes Foto fuer die neue Karte.
+async function quickAdd(picked = null) {
+  const group = findEveryday(state) ?? await store.update(everydayGroup);
+  showForm(group.id, null, '', picked);
 }
 
 const size = ({ cards, log }) => `${cards.length} Karten, ${log.length} Antworten`;
@@ -347,7 +347,14 @@ async function shrink(file, max = 1000) {
 
 const isVideo = (nameOrType) => /^video\/|\.(mp4|webm|mov)(\?|$)/i.test(nameOrType);
 
-function showForm(groupId, card = null, saved = '') {
+// Legt eine gewaehlte Datei ab und liefert das Bildfeld der Karte.
+async function storeMedia(type, file) {
+  const blobId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  await store.putMedia(blobId, await shrink(file));
+  return { type, blobId };
+}
+
+function showForm(groupId, card = null, saved = '', picked = null) {
   let base = state;
   let media = card?.media ?? null;
   let file = null;
@@ -458,9 +465,7 @@ function showForm(groupId, card = null, saved = '') {
     const another = e.submitter?.value === 'another';
     try {
       if (file) {
-        const blobId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-        await store.putMedia(blobId, await shrink(file));
-        media = { type: media.type, blobId };
+        media = await storeMedia(media.type, file);
         file = null;
       }
       const fields = { id: card?.id, groupId: group.value, pt: pt.value, de: de.value, media, hint: hint.checked };
@@ -506,6 +511,7 @@ function showForm(groupId, card = null, saved = '') {
         await edit(base, 'removeCard', { id: card.id });
         showGroup(groupId);
       }), 'link danger') : null));
+  if (picked) choose({ type: 'image' }, picked);
   if (!card) pt.focus();
 }
 
@@ -594,7 +600,17 @@ async function startShared({ local }) {
 async function startChat({ local }) {
   const { createChat } = await import('./chat.js');
   const { createTutor } = await import('./tutor-view.js');
+  const { createPhotoEntry } = await import('./photo-view.js');
   let chat;
+  photoEntry = createPhotoEntry({
+    open: (node, stop) => { show(node); leave = stop; },
+    busy: (on) => { redraw = on ? null : () => {}; },
+    home: showHome,
+    mediaNode,
+    storePhoto: (file) => storeMedia('image', file),
+    edit: (card) => showForm(card.groupId, card),
+    manual: tried(quickAdd),
+  });
   tutor = createTutor({
     getState: () => state,
     update: store.update,
@@ -602,6 +618,7 @@ async function startChat({ local }) {
     startPlan: (plan, cardIds) => startSession(plan.title, state.cards.filter((c) => cardIds.includes(c.id)), plan.t),
     startSentences: tried(() => startSentences()),
     order: (text) => chat.order(text),
+    signInChanged: (signedIn) => { photoEntry.hidden = !signedIn; },
   });
   const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
   if (fromLogin) history.replaceState(null, '', './');
