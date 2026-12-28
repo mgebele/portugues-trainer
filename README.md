@@ -236,7 +236,8 @@ Kommt die App vom Programm, liegt der Lernstand auf dem PC und gilt für PC und 
 - **Beide Geräte gleichzeitig:** Jede Änderung setzt auf dem neuesten Stand auf, auch ein Auftrag des Assistenten.
   Ändern beide dieselbe Karte, fragt die App nach. Eine offene Seite zeigt Neues, sobald man zu ihr zurückkehrt.
 - **Ordner `~/.portugues-trainer`:** `stand.json` (Lernstand), `fotos/`, `geraete.json` (verbundene Geräte, vom Zugang nur
-  der Hash) und `sicherung-….json`. Eine Sicherungskopie entsteht beim Umzug und vor jedem "Wiederherstellen".
+  der Hash) und `sicherung-….json`. Eine Sicherungskopie entsteht beim Umzug, vor jedem "Wiederherstellen" und vor der ersten
+  Änderung am Tag (`sicherung-tag-….json`, die letzten 14 bleiben).
 - **Zurück zu einer Sicherungskopie:** die Datei in der App über "Wiederherstellen" laden. Die Fotos bleiben im Ordner.
 - **Datei beschädigt:** Die App startet nicht und sagt, was zu tun ist. Sie beginnt nie von selbst mit leeren Karten.
 

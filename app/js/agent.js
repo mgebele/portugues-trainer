@@ -73,6 +73,9 @@ function find(list, id, name) {
   return item;
 }
 
+// Fuer Rueckfragen zaehlt, was der Nutzer kennt: der Stand vor dem Auftrag, nicht eine Umbenennung aus diesem Auftrag.
+const known = (job, list, item) => job.before[list]?.find((i) => i.id === item.id) ?? item;
+
 // yes: Aufschrift des Knopfs, der zustimmt.
 async function confirmed(job, id, question, yes = 'Löschen') {
   if (!job.refused.has(id) && await job.confirm(question, yes)) return;
@@ -151,7 +154,7 @@ export const tools = {
     ...commands.removeNote,
     step: () => 'Möchte einen Eintrag der Lernakte löschen',
     run: async (job, { id }) => {
-      const note = find(job.draft.notes ?? [], id, 'Eintrag');
+      const note = known(job, 'notes', find(job.draft.notes ?? [], id, 'Eintrag'));
       await confirmed(job, id, `Eintrag "${note.text}" aus der Lernakte löschen?`);
       commands.removeNote.run(job.draft, { id });
       return { ok: true };
@@ -220,7 +223,7 @@ export const tools = {
     ...commands.removeCard,
     step: () => 'Möchte eine Karte löschen',
     run: async (job, { id }) => {
-      const card = find(job.draft.cards, id, 'Karte');
+      const card = known(job, 'cards', find(job.draft.cards, id, 'Karte'));
       await confirmed(job, id, `Karte "${card.pt}" (${card.de}) löschen?`);
       commands.removeCard.run(job.draft, { id });
       return { ok: true };
@@ -230,7 +233,7 @@ export const tools = {
     ...commands.removeGroup,
     step: () => 'Möchte eine Gruppe löschen',
     run: async (job, { groupId }) => {
-      const group = find(job.draft.groups, groupId, 'Gruppe');
+      const group = known(job, 'groups', find(job.draft.groups, groupId, 'Gruppe'));
       const count = job.draft.cards.filter((c) => c.groupId === groupId).length;
       await confirmed(job, groupId, `Gruppe "${group.name}" mit ${count} Karten löschen?`);
       commands.removeGroup.run(job.draft, { groupId });
@@ -329,8 +332,8 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
 
   async function execute(job, call) {
     try {
-      const known = Object.hasOwn(tools, call.name) && (call.namespace ?? NAMESPACE) === NAMESPACE;
-      if (!known) throw new Error(`Unbekanntes Werkzeug: ${call.name}`);
+      const exists = Object.hasOwn(tools, call.name) && (call.namespace ?? NAMESPACE) === NAMESPACE;
+      if (!exists) throw new Error(`Unbekanntes Werkzeug: ${call.name}`);
       const tool = tools[call.name];
       const args = readArgs(tool.params, call.arguments);
       onStep(tool.step(args));
@@ -360,7 +363,7 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
         role: 'user',
         content: attached ? [...(text ? [{ type: 'input_text', text }] : []), { type: 'input_image', image_url: attached.url, detail: 'auto' }] : text,
       };
-      const job = { draft: structuredClone(before), images: new Map(), refused: new Set(), written: 0, session: null, sentences: null, placement: false, photo, findImages, findDrawings, confirm, signal };
+      const job = { before, draft: structuredClone(before), images: new Map(), refused: new Set(), written: 0, session: null, sentences: null, placement: false, photo, findImages, findDrawings, confirm, signal };
       const input = [...earlier, message];
       const request = { instructions: instructions(), tools: toolList() };
       let answer = null;

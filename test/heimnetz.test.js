@@ -378,6 +378,27 @@ test('Wiederherstellen ersetzt erst nach einer Sicherungskopie', async (t) => {
   assert.deepEqual((await saved(dir)).state.groups.map((g) => g.name), ['Handy', 'Neu']);
 });
 
+test('Einmal am Tag legt das Programm selbst eine Kopie an und behaelt die letzten 14', async (t) => {
+  const { pc, clock, dir } = await setup(t);
+  await writeFile(path.join(dir, 'sicherung-von-hand.json'), 'bleibt');
+  const daily = async () => (await readdir(dir)).filter((name) => name.startsWith('sicherung-tag-')).sort();
+  let { version } = (await pc.post('save', { version: null, state: base() })).json();
+  const save = async (state) => { ({ version } = (await pc.post('save', { version, state })).json()); };
+  await save({ ...base(), cards: [] }); // ein Geraet leert den Stand, ohne um eine Sicherung zu bitten
+  const [first] = await daily();
+  await save({ ...base(), groups: [] }); // zweite Aenderung am selben Tag ersetzt die Kopie nicht
+  assert.deepEqual(await daily(), [first]);
+  assert.deepEqual(JSON.parse(await readFile(path.join(dir, first), 'utf8')).state, base());
+  for (let day = 0; day < 15; day += 1) {
+    clock.now += 86400000;
+    await save(base());
+  }
+  const names = await daily();
+  assert.equal(names.length, 14);
+  assert.ok(!names.includes(first));
+  assert.equal(await readFile(path.join(dir, 'sicherung-von-hand.json'), 'utf8'), 'bleibt');
+});
+
 test('Beschaedigte Dateien: klare Meldung, nichts wird ueberschrieben', async (t) => {
   const { pc, phone, pair, dir } = await setup(t);
   await pair();
