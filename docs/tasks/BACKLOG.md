@@ -11,6 +11,8 @@
 | PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | ERLEDIGT (28.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
 | PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | du willst damit starten | PAUSIERT (für später aufgenommen) | - | groß | Recherche nach dem Abschnitt PT-9, Ergebnis in docs/marktanalyse.md |
+| PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Erster Durchstich: Bild am PC auswählen, Karte entsteht |
+| PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -348,3 +350,52 @@ Nutzer vor. Was davon gebaut wird, entscheidet der Nutzer.
 
 **Größtes Risiko:** Umsätze und Zahl der zahlenden Nutzer sind oft nur geschätzt. Dann ist die Reihenfolge verlässlicher
 als die Zahl.
+
+### PT-10: Karte aus einem Foto: Gegenstand erkennen und anlegen
+
+Auftrag des Nutzers vom 2026-12-28. Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Ziel:** Der Nutzer wählt ein Foto, der Assistent erkennt den Gegenstand, und die Karte mit diesem Foto und dem
+portugiesischen Wort entsteht von selbst.
+
+**Ablauf:** Auf der Startseite "Foto wird Karte" wählen, Bild aussuchen, kurz warten. Danach zeigt die App die fertige
+Karte mit Foto, Portugiesisch, Deutsch und Aussprache, dazu "Rückgängig", "Ändern" und bis zu drei andere Deutungen des
+Fotos zum Antippen. Die Karte liegt in der Gruppe "Alltag".
+
+**Goal:** Fertig, wenn
+- ein ausgewähltes Bild ohne weitere Eingabe eine Karte mit dem eigenen Foto anlegt,
+- eine schon vorhandene Karte mit demselben Wort nicht doppelt entsteht, sondern das Foto auf Wunsch bekommt,
+- bei nichts Erkennbarem, Fehler oder Abbruch keine Karte entsteht und "Selbst eintragen" angeboten wird,
+- das Foto nur nach der Auswahl an OpenAI geht, verkleinert und ohne Aufnahmeort, und App und README das sagen,
+- die App ohne Programm oder Anmeldung aussieht wie vorher,
+- `node --test` grün ist. Oder stopp nach 15 Runden.
+
+**Größe:** mittel.
+
+**Schon entschieden:** fest das günstigste Modell. Ein Gegenstand je Foto. Personen werden nie erkannt oder benannt.
+Level, Fälligkeit und richtig oder falsch bleiben bei `learn.js`.
+
+**Darf selbst entscheiden:** Texte, Aufbau der Ansicht, Bildgröße für das Modell.
+
+**Nicht Teil der Aufgabe:** mehrere Gegenstände je Foto, Fotos im Chat, eigener Kamera-Ablauf am Handy.
+
+**Größtes Risiko:** Das günstige Modell erkennt den falschen Gegenstand oder nennt das europäische Wort. Dafür gibt es
+"Rückgängig" und die anderen Deutungen.
+
+### PT-11: Lernen mit dem eigenen Alltag
+
+Idee des Nutzers vom 2026-12-28. Notiert von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Idee:** Der Assistent kennt den Alltag des Nutzers und baut ihn in Wörter, Sätze und Tagesplan ein. Neue Wörter haben
+damit einen echten Bezug.
+
+**Schon da:** Im Chat merkt sich der Assistent etwas auf Zuruf ("merk dir, dass ich im März reise") und nutzt es im
+Tagesplan. Satzübungen und neue Karten nutzen diese Notizen noch nicht. PT-10 bringt Fotos aus dem Alltag dazu.
+
+**Vorschlag für den ersten Schritt (Empfehlung, keine Entscheidung):** ein kurzes Tagebuch. Der Nutzer schreibt zwei
+Sätze auf Deutsch über seinen Tag. Der Assistent macht daraus drei bis fünf passende Karten und eine Satzübung.
+
+**Vor dem Start klärt der Nutzer:** Was soll der Assistent wissen (z. B. Beruf, Familie, Hobbys, Termine)? Selbst
+eintragen oder aus einer Quelle wie dem Kalender? Was darf dafür an OpenAI gehen?
+
+**Größe:** mittel. **Größtes Risiko:** Private Angaben gehen an OpenAI. Sie dürfen nie in dieses öffentliche Repo.
