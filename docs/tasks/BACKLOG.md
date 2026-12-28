@@ -15,7 +15,7 @@
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
 | PT-12 | ChatGPT steuert die App: Foto im Chat, Lernakte, Termine | PT-4 | Der Assistent kann im Chat keine Fotos sehen, merkt sich nur 20 kurze Notizen und darf nicht bestimmen, wann ein Wort wieder drankommt. Der Nutzer will ihn im Mittelpunkt der ganzen App. | du hast Foto im Chat, Lernakte und Termine ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel bis groß | Nutzer probiert die drei Funktionen mit seinem Konto aus |
 | PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | du hast ein Memory am Handy gespielt | OFFEN (gebaut, Test am Handy offen) | freigegeben am 28.12.2026 | mittel | Nutzer spielt ein Memory am Handy und sagt, wie ihm das Aussehen gefällt |
-| PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Bauen, danach Abnahme durch den Planer |
+| PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | du hast die Einstufung mit deinem Konto gemacht | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer macht die Einstufung und sagt, ob Niveau und Lernplan passen |
 | PT-15 | Großer Vorrat an Wörtern, Sätzen und Dialogen | - | Die App startet mit nur 40 Karten. Wer mehr lernen will, muss Wörter selbst anlegen oder erzeugen lassen. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Entscheiden, ob das Batch-Guthaben dafür genutzt wird |
 | PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | PT-13 fertig | OFFEN | freigegeben am 28.12.2026 | mittel | Nach PT-13 bauen, danach Abnahme durch den Planer |
 | PT-17 | Merkbilder: verrückte Bilder als Eselsbrücke | - | Normale Fotos zeigen nur das Ding, helfen aber nicht, sich das portugiesische Wort zu merken. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Mit etwa zehn Wörtern ausprobieren, vorher Weg und Kosten der Bilder klären |
@@ -576,6 +576,15 @@ bei dem man das Wort nennt). Spielen hebt kein Level, sonst wäre es an einem Ab
 ### PT-14: Einstufung mit Lernplan durch ChatGPT
 
 Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. Freigabe des Nutzers: "bau beides bitte".
+
+**Stand 2026-12-28:** Gebaut und auf `main`.
+
+- **Geprüft:** 169 Tests, 17 davon neu. Ganze Einstufung im Browser mit nachgestelltem Modell, am Handyformat und am PC.
+- **Offen:** Schätzt das echte Modell brauchbar ein, sind die Aufgaben sinnvoll, stimmt das Portugiesisch? Offline und echtes
+  Handy sind ungeprüft.
+- **Bekannte Schwäche:** Neu laden oder ein Tipp auf "Português" verwirft einen laufenden Kurztest ohne Rückfrage.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, eine Rückfrage genauer formuliert
 
 **Ziel:** ChatGPT schätzt ein, was der Lerner kann, und macht daraus einen Lernplan für vier Wochen, der die Tagesrunden
 steuert. Der Lerner sieht alles und kann sein Niveau ändern.
