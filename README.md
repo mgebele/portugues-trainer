@@ -42,8 +42,8 @@ Ausnahme ist "Foto wird Karte" (siehe unten).
 
 ## Foto wird Karte
 
-Nur mit dem Programm auf dem PC und angemeldet. Auf der Startseite "Foto wird Karte" wählen und ein Bild aussuchen, am
-Handy auch direkt aus der Kamera.
+Nur mit dem Programm auf dem PC und angemeldet. Auf der Startseite "Foto wird Karte" wählen und ein Bild aussuchen. Ob
+die Auswahl am Handy auch die Kamera anbietet, hängt vom Gerät ab.
 
 - Der Assistent erkennt den einen Gegenstand im Foto. Die Karte mit dem Foto, dem portugiesischen und dem deutschen Wort
   entsteht von selbst in der Gruppe "Alltag".

@@ -25,7 +25,7 @@ async function forModel(file) {
   return canvas.toDataURL('image/jpeg', 0.8);
 }
 
-// Unsichtbares Dateifeld, ohne capture: So stehen am Handy Kamera und Galerie zur Wahl.
+// Unsichtbares Dateifeld, ohne capture: So bleibt am Handy die Galerie waehlbar.
 const picker = (onFile) => h('input', {
   type: 'file', accept: 'image/*', hidden: true,
   onchange: (e) => {
