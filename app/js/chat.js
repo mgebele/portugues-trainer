@@ -65,19 +65,19 @@ export function createChat(app, { open = false, local = true } = {}) {
     },
   });
 
-  // Rueckfrage vor dem Loeschen. Der Text kommt aus der App, nicht vom Modell.
-  function confirm(question) {
+  // Rueckfrage vor dem Loeschen und bevor sich ein Eintrag des Nutzers aendert. Die Frage stellt die App, nicht das Modell.
+  function confirm(question, label) {
     const { signal } = running;
     setStatus('fragt etwas');
     return new Promise((resolve) => {
       const done = (yes) => {
         signal.removeEventListener('abort', stop);
-        row.replaceWith(h('p', { class: 'muted' }, yes ? 'Ja, löschen' : 'Nein, behalten'));
+        row.replaceWith(h('p', { class: 'muted' }, yes ? `Ja: ${label}` : 'Nein, behalten'));
         setStatus('arbeitet…');
         resolve(yes);
       };
       const stop = () => done(false);
-      const row = h('div', { class: 'row' }, button('Löschen', () => done(true), 'danger'), button('Behalten', () => done(false)));
+      const row = h('div', { class: 'row' }, button(label, () => done(true), 'danger'), button('Behalten', () => done(false)));
       signal.addEventListener('abort', stop);
       add(h('div', { class: 'question', role: 'group', 'aria-label': question }, h('p', {}, question), row));
     });

@@ -123,6 +123,18 @@ test('Assistent: ergaenzt und aendert, loescht nur nach Ja, Rueckgaengig stellt 
   assert.deepEqual(yes.own.state, old());
 });
 
+test('Assistent: Eintraege des Nutzers aendern sich nur mit seinem Ja', async () => {
+  const own = () => base([note(1, { by: 'user' })]);
+  const edits = [call('editNote', { id: 'n1', text: 'Anders.', topic: null }, '1'), call('editNote', { id: 'n1', text: 'Noch anders.', topic: null }, '2')];
+  const no = await chat(own(), edits, async () => false);
+  assert.deepEqual(no.questions, ['Deinen Eintrag "Eintrag 1" ändern in "Anders."?']); // nach dem Nein nicht noch einmal
+  assert.deepEqual(no.results.map((r) => Boolean(r.error)), [true, true]);
+  assert.deepEqual(no.own.state, own());
+
+  const yes = await chat(own(), edits.slice(0, 1));
+  assert.deepEqual(yes.own.state.notes.map((n) => [n.text, n.by]), [['Anders.', 'user']]);
+});
+
 test('Abgleich: Was der Nutzer inzwischen umschreibt, wird weder ueberschrieben noch geloescht', async () => {
   const rewrite = (state) => commands.editNote.run(state, { id: 'n1', text: 'Meins.', by: 'user' }, 50);
   for (const calls of [[call('removeNote', { id: 'n1' }, '1')], [call('editNote', { id: 'n1', text: 'Anders.', topic: null }, '1')]]) {

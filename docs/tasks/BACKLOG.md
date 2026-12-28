@@ -13,7 +13,7 @@
 | PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | groß | - |
 | PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | du hast ein paar echte Fotos ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer probiert etwa zehn Gegenstände aus und meldet, wie viele stimmten |
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
-| PT-12 | ChatGPT steuert die App: Foto im Chat, Lernakte, Termine | PT-4 | Der Assistent kann im Chat keine Fotos sehen, merkt sich nur 20 kurze Notizen und darf nicht bestimmen, wann ein Wort wieder drankommt. Der Nutzer will ihn im Mittelpunkt der ganzen App. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel bis groß | Bauen, danach Abnahme durch den Planer |
+| PT-12 | ChatGPT steuert die App: Foto im Chat, Lernakte, Termine | PT-4 | Der Assistent kann im Chat keine Fotos sehen, merkt sich nur 20 kurze Notizen und darf nicht bestimmen, wann ein Wort wieder drankommt. Der Nutzer will ihn im Mittelpunkt der ganzen App. | du hast Foto im Chat, Lernakte und Termine ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel bis groß | Nutzer probiert die drei Funktionen mit seinem Konto aus |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -431,6 +431,18 @@ im Chat, Lernakte und Wiederholungstermine durch ChatGPT, noch ohne Sprache".
 
 **Ziel:** Der Assistent sieht Fotos, kennt den Lerner über lange Zeit und bestimmt, wann Wörter wiederkommen. Ohne ihn
 funktioniert die App weiter nach festen Regeln.
+
+**Stand 2026-12-28:** Gebaut und auf `main`.
+
+- **Geprüft:** 135 Tests. Im Browser mit nachgestelltem Modell: Foto mit Karte, Termine, Lernakte, Rückfragen, Auswertung,
+  "Rückgängig", schmal und breit, hell und dunkel, mit und ohne Assistent.
+- **Bei der Abnahme ergänzt:** Einträge des Nutzers ändert der Assistent im Chat nur nach einer Rückfrage der App.
+- **Offen:** Verhalten des echten Modells, echtes Handy mit Kamera, HEIC.
+- **Bekannte Schwächen:** Ein Auftrag im Chat kann beliebig viele Termine auf einmal verschieben, abgesichert nur durch
+  "Rückgängig". Verlässt der Nutzer das Ende der Runde vor der Auswertung, gelten ihre Termine trotzdem, dann ohne
+  "Rückgängig". Gelernte Karten aus alten Ständen haben keinen Termin.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, eine Rückfrage und eine Anzeige ergänzt
 
 **1. Termine (Fachregel, `learn.js`)**
 - Feste Regel, gilt immer: Nach Level 1 am nächsten Tag, nach Level 2 in 7 Tagen, neu nach Level 3 ("sitzt") in 30 Tagen,

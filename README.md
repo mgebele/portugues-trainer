@@ -92,7 +92,7 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
   er freie Bilder. Gespeichert wird das Foto erst, wenn eine Karte es benutzt. Für Rückfragen bleibt es im Gespräch, bis
   ein neues kommt oder die Nachricht aus dem Verlauf fällt. Personen werden nicht erkannt oder benannt.
 - **Termine:** "Frag mich die Essenswörter vor Freitag noch einmal" setzt Termine. Das Level ändert er nie.
-- **Lernakte:** Er liest, ergänzt und ändert sie. Löschen nur nach Rückfrage.
+- **Lernakte:** Er liest, ergänzt und ändert sie. Die Einträge des Nutzers ändert er nur nach Rückfrage, Löschen immer.
 - **Löschen** nur nach einer Rückfrage je Karte, Gruppe oder Eintrag.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
@@ -227,7 +227,8 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
   bis eine Antwort kommt. Das passiert auf einer Kopie des Lernstands.
 - **Werkzeuge:** eine Auswahl der `commands` (`description`, `params`, `run(state, args)`), dazu Bildersuche und
   Lernrunde. Parameter werden vor dem Ausführen geprüft. Bilder wählt das Modell nur per Kennung aus der Suche.
-  Die Lernakte darf es lesen und ändern (`getNotes`, `addNote`, `editNote`), löschen nur nach Rückfrage (`removeNote`).
+  Die Lernakte darf es lesen und ändern (`getNotes`, `addNote`, `editNote`). Vor dem Löschen (`removeNote`) und vor
+  Änderungen an Einträgen des Nutzers fragt die App.
   Termine setzt es mit `setDue`. Tagesplan speichern ist kein Werkzeug.
 - **Einzelfragen:** Plan, Erklärung, Auswertung, Sätze und Foto sind je eine Anfrage mit genau einem Werkzeug (`ask.js`).
   Die App prüft jedes Feld, bevor sie etwas zeigt oder speichert.

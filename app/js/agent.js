@@ -31,7 +31,7 @@ Arbeitsweise:
 
 Lernakte (dein Gedächtnis über ihn, er sieht und ändert sie auf der Seite "Lernakte"):
 - Lies sie mit getNotes, bevor du Wörter vorschlägst, Karten anlegst oder eine Runde zusammenstellst, und richte dich danach.
-- Bittet er dich, etwas zu merken, oder zählt etwas auch später (Ziele, Alltag, wiederkehrende Fehler, Fortschritt), halte es mit addNote und passendem Thema fest. Überholtes änderst du mit editNote, statt es doppelt anzulegen. Einträge mit von "Nutzer" änderst du nur, wenn er es verlangt.
+- Bittet er dich, etwas zu merken, oder zählt etwas auch später (Ziele, Alltag, wiederkehrende Fehler, Fortschritt), halte es mit addNote und passendem Thema fest. Überholtes änderst du mit editNote, statt es doppelt anzulegen. Einträge mit von "Nutzer" änderst du nur, wenn er es verlangt. Die App fragt ihn dann selbst.
 - Keine Namen, Adressen, Gesundheits- oder Finanzdaten hineinschreiben, außer er verlangt es.
 
 Fotos:
@@ -59,11 +59,12 @@ function find(list, id, name) {
   return item;
 }
 
-async function confirmed(job, id, question) {
-  if (!job.refused.has(id) && await job.confirm(question)) return;
+// yes: Aufschrift des Knopfs, der zustimmt.
+async function confirmed(job, id, question, yes = 'Löschen') {
+  if (!job.refused.has(id) && await job.confirm(question, yes)) return;
   job.refused.add(id);
   job.signal.throwIfAborted();
-  throw new Error('Der Nutzer möchte das nicht löschen. Frage nicht noch einmal.');
+  throw new Error(`Der Nutzer möchte das nicht ${yes.toLowerCase()}. Frage nicht noch einmal.`);
 }
 
 const { media, ...cardParams } = commands.saveCard.params;
@@ -110,9 +111,15 @@ export const tools = {
   },
   editNote: {
     ...commands.editNote,
-    step: ({ text }) => (text ? `Lernakte geändert: ${text}` : 'Ändert die Lernakte'),
-    run: ({ draft }, args) => {
-      commands.editNote.run(draft, args);
+    step: ({ text }) => `Ändert die Lernakte${text ? `: ${text}` : ''}`,
+    run: async (job, args) => {
+      const note = find(job.draft.notes ?? [], args.id, 'Eintrag');
+      // Was der Nutzer selbst geschrieben hat, aendert der Assistent nur mit seinem Ja.
+      if (note.by === 'user') {
+        const next = [args.text ?? note.text, args.topic && `Thema ${args.topic}`].filter(Boolean).join(', ');
+        await confirmed(job, `ändern ${args.id}`, `Deinen Eintrag "${note.text}" ändern in "${next}"?`, 'Ändern');
+      }
+      commands.editNote.run(job.draft, args);
       return { ok: true };
     },
   },
@@ -280,7 +287,7 @@ const textOf = (output) => output.filter((item) => item.type === 'message')
 // ask({ instructions, input, tools }, signal) liefert die Ausgabe des Modells als Liste. Nur diese Funktion kennt den
 // Anbieter. Die Eintraege haben die Form der OpenAI Responses API: message, function_call, reasoning.
 // update(action): fuehrt action auf dem neuesten Stand aus und speichert, siehe store.js.
-// findImages: siehe images.js. confirm(frage) -> true oder false. onStep(text): was gerade passiert.
+// findImages: siehe images.js. confirm(frage, knopf) -> true oder false. onStep(text): was gerade passiert.
 // storePhoto(datei) legt ein angehaengtes Foto ab und liefert das Bildfeld der Karte.
 export function createAgent({ ask, findImages, getState, update, confirm, storePhoto, onStep = () => {} }) {
   let history = [];
