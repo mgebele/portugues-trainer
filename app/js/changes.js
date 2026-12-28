@@ -1,15 +1,22 @@
 // Was hat ein Auftrag des Agenten geaendert? Der Agent arbeitet auf einer Kopie des Lernstands.
 // Erst der fertige Unterschied kommt in den echten Stand, der sich inzwischen weiterbewegt haben kann
-// (der Nutzer lernt nebenher). Deshalb nie ganze Karten ueberschreiben: Level und Faelligkeit bleiben, wie sie sind.
-import { MAX_NOTES } from './commands.js';
+// (der Nutzer lernt nebenher). Deshalb nie ganze Karten ueberschreiben. Das Level aendert hier nichts.
+import { trimNotes } from './commands.js';
 import { normalize } from './learn.js';
 
-const FIELDS = { groups: ['name'], cards: ['groupId', 'pt', 'de', 'media', 'hint'], notes: ['text'] };
+// Je Liste die Felder, die ein Auftrag aendern darf. Was zusammen in einer Klammer steht, gilt ganz oder gar nicht.
+const FIELDS = {
+  groups: [['name']],
+  cards: [['groupId'], ['pt'], ['de'], ['media'], ['hint'], ['due', 'rise']],
+  notes: [['text', 'topic', 'by', 't']],
+};
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a, b, fields) => fields.every((field) => equal(a[field], b[field]));
+const answered = (state, id) => (state.log ?? []).filter((entry) => entry.cardId === id).length;
 
 // Liste von { list, index, before, after }. before fehlt bei Neuem, after bei Geloeschtem.
 export function diff(before, after) {
-  return Object.entries(FIELDS).flatMap(([list, fields]) => {
+  return Object.entries(FIELDS).flatMap(([list, groups]) => {
     // Aeltere Lernstaende haben noch keine Notizen.
     const [had, has] = [before[list] ?? [], after[list] ?? []];
     const old = new Map(had.map((item) => [item.id, item]));
@@ -18,7 +25,9 @@ export function diff(before, after) {
     const rest = has.flatMap((item, index) => {
       const was = old.get(item.id);
       if (!was) return [{ list, index, after: item }];
-      return fields.some((field) => !equal(was[field], item[field])) ? [{ list, index, before: was, after: item }] : [];
+      if (groups.every((fields) => same(was, item, fields))) return [];
+      // answered: wie oft die Karte bis hierhin beantwortet war, siehe unten.
+      return [{ list, index, before: was, after: item, ...(list === 'cards' && { answered: answered(before, item.id) }) }];
     });
     return [...removed, ...rest];
   });
@@ -43,24 +52,42 @@ export function applyChanges(state, changes) {
   }
   // Notizen stehen nach der Zeit, nicht nach dem Platz. Steht derselbe Text schon da, ist nichts zu tun.
   const notes = changes.filter((c) => c.list === 'notes');
+  const written = [];
   for (const { after } of added.filter((c) => c.list === 'notes')) {
     state.notes ??= [];
-    if (!state.notes.some((n) => n.id === after.id || normalize(n.text) === normalize(after.text))) state.notes.push(structuredClone(after));
+    if (state.notes.some((n) => n.id === after.id || normalize(n.text) === normalize(after.text))) continue;
+    state.notes.push(structuredClone(after));
+    written.push(after.id);
   }
-  for (const { list, before, after } of edited) {
+  for (const { list, before, after, answered: known } of edited) {
     const item = (state[list] ?? []).find((i) => i.id === before.id);
-    for (const field of FIELDS[list]) {
-      if (equal(before[field], after[field])) continue;
-      if (item && equal(item[field], before[field]) && (field !== 'groupId' || hasGroup(after.groupId))) item[field] = structuredClone(after[field]);
-      else skipped += 1;
+    for (const fields of FIELDS[list]) {
+      if (same(before, after, fields)) continue;
+      // Hat der Nutzer die Karte inzwischen beantwortet, gilt beim Termin seine Antwort.
+      const fits = item && same(item, before, fields)
+        && (fields[0] !== 'groupId' || hasGroup(after.groupId))
+        && (fields[0] !== 'due' || !(answered(state, before.id) > known));
+      if (!fits) {
+        skipped += 1;
+        continue;
+      }
+      for (const field of fields) {
+        if (after[field] === undefined) delete item[field];
+        else item[field] = structuredClone(after[field]);
+      }
     }
   }
   for (const { list, before } of [...removed].sort((a, b) => (a.list === 'cards' ? 0 : 1) - (b.list === 'cards' ? 0 : 1))) {
-    // In der Gruppe liegt noch etwas, das der Auftrag nicht kannte.
-    if (list === 'groups' && state.cards.some((c) => c.groupId === before.id)) skipped += 1;
-    else state[list] = (state[list] ?? []).filter((item) => item.id !== before.id);
+    const item = (state[list] ?? []).find((i) => i.id === before.id);
+    // In der Gruppe liegt noch etwas, das der Auftrag nicht kannte, oder der Eintrag wurde inzwischen umgeschrieben.
+    const taken = list === 'groups' && state.cards.some((c) => c.groupId === before.id);
+    if (taken || (list === 'notes' && item && !same(item, before, FIELDS.notes[0]))) skipped += 1;
+    else state[list] = (state[list] ?? []).filter((i) => i.id !== before.id);
   }
   // Erst jetzt kuerzen: Rueckgaengig bringt eine verdraengte Notiz zurueck und nimmt die neue wieder heraus.
-  if (notes.length) state.notes = state.notes.sort((a, b) => a.t - b.t).slice(-MAX_NOTES);
+  if (notes.length) {
+    state.notes = trimNotes((state.notes ?? []).sort((a, b) => a.t - b.t));
+    skipped += written.filter((id) => !state.notes.some((n) => n.id === id)).length;
+  }
   return skipped;
 }

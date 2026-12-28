@@ -247,7 +247,8 @@ test('Erklaerung: einmal wiederholen, Abbruch und Netzfehler gelten nicht als be
   assert.equal(asked, 2);
 });
 
-const reviewed = (note, cards = []) => call('review', { summary: 'Gut gemacht.', note, cards });
+const entry = (text, replaces = '', topic = 'Fehler') => ({ replaces, topic, text });
+const reviewed = (note, cards = []) => call('review', { summary: 'Gut gemacht.', entries: note ? [entry(note)] : [], cards, dates: [] });
 const answers = [{ de: 'Wort a', pt: 'palavra a', answer: 'manzana', correct: false }, { de: 'Wort a', pt: 'palavra a', answer: 'palavra a', correct: true }];
 
 test('Auswertung: Notiz wird gespeichert und beim naechsten Plan mitgeschickt', async () => {
@@ -257,14 +258,14 @@ test('Auswertung: Notiz wird gespeichert und beim naechsten Plan mitgeschickt', 
     { pt: 'A palavra a', de: 'gibt es schon' }, { pt: 'obrigada', de: 'gibt es schon' }, { pt: 'a pera', de: 'die Birne' }, { pt: 'pera', de: 'doppelt' },
   ]), chosen());
   const result = await reviewRound(ask, state, answers);
-  assert.deepEqual(result, { summary: 'Gut gemacht.', note: 'Verwechselt Spanisch.', cards: [{ pt: 'a pera', de: 'die Birne' }] });
+  assert.deepEqual(result, { summary: 'Gut gemacht.', entries: [{ replaces: '', topic: 'Fehler', text: 'Verwechselt Spanisch.' }], cards: [{ pt: 'a pera', de: 'die Birne' }], dates: [] });
   assert.deepEqual(data().antworten, [
     { deutsch: 'Wort a', richtig: 'palavra a', eingabe: 'manzana', urteil: 'falsch' }, { deutsch: 'Wort a', richtig: 'palavra a', eingabe: 'palavra a', urteil: 'richtig' },
   ]);
   assert.deepEqual(data().notizen, []);
   assert.ok(data().karten.includes('palavra b'));
 
-  commands.addNote.run(state, { text: result.note }, at(5));
+  commands.addNote.run(state, { text: result.entries[0].text }, at(5));
   await makePlan(ask, state, at(6));
   assert.deepEqual(data().notizen, ['Verwechselt Spanisch.']);
 });
@@ -272,9 +273,13 @@ test('Auswertung: Notiz wird gespeichert und beim naechsten Plan mitgeschickt', 
 test('Auswertung: hoechstens drei Vorschlaege, leere Notiz geht, Unbrauchbares wird einmal neu gefragt', async () => {
   const five = [1, 2, 3, 4, 5].map((n) => ({ pt: `nova ${n}`, de: 'neu' }));
   const fine = await reviewRound(model(reviewed('', five)).ask, base(), answers);
-  assert.deepEqual([fine.note, fine.cards.map((c) => c.pt)], ['', ['nova 1', 'nova 2', 'nova 3']]);
+  assert.deepEqual([fine.entries, fine.cards.map((c) => c.pt)], [[], ['nova 1', 'nova 2', 'nova 3']]);
   assert.deepEqual(newCards([{ pt: '?', de: 'x' }], []), []);
-  for (const reply of [reviewed('x'.repeat(MAX_NOTE + 1)), reviewed(null), call('review', { summary: '', note: '', cards: [] }), reviewed('', [{ pt: '', de: 'x' }])]) {
+  const broken = (extra) => call('review', { summary: 'x', entries: [], cards: [], dates: [], ...extra });
+  for (const reply of [
+    reviewed('x'.repeat(MAX_NOTE + 1)), broken({ entries: null }), broken({ entries: [entry(null)] }), broken({ entries: [entry('x', '', 'Geld')] }),
+    broken({ summary: '' }), broken({ dates: 'morgen' }), reviewed('', [{ pt: '', de: 'x' }]),
+  ]) {
     const { ask, requests } = model(reply);
     await assert.rejects(reviewRound(ask, base(), answers), /keine brauchbare Antwort/, reply.arguments);
     assert.equal(requests.length, 2);

@@ -7,6 +7,7 @@ export const object = (properties) => ({ type: 'object', properties, required: O
 export const array = (items) => ({ type: 'array', items });
 export const string = { type: 'string' };
 export const boolean = { type: 'boolean' };
+export const number = { type: 'number' };
 
 export function need(ok) {
   if (!ok) throw new Error('Antwort passt nicht');
