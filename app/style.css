@@ -130,6 +130,7 @@ textarea.answer { width: 100%; resize: vertical; }
 /* Erklaerung und Auswertung kommen nach: Platz dafuer ist schon da. */
 .explain { min-height: 3.4rem; text-align: center; overflow-wrap: anywhere; }
 .review { margin-top: 1rem; overflow-wrap: anywhere; }
+.notes { margin-top: .8rem; }
 .errors, .report { list-style: none; margin: .6rem 0; padding: 0; text-align: left; }
 .errors li, .report > li { border-top: 1px solid var(--line); padding: .5rem 0; }
 .report > li.wrong { border-left: 3px solid var(--wrong); padding-left: .6rem; }

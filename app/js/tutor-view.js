@@ -18,7 +18,7 @@ export function createTutor(app) {
   const body = h('div', { 'aria-live': 'polite' });
   // Beide Bereiche bleiben bestehen und wandern in jede neu gezeichnete Startseite.
   const today = h('section', { class: 'panel', hidden: true }, heading, body);
-  const notes = h('section', { class: 'panel', hidden: true });
+  const notes = h('section', { class: 'panel notes', hidden: true });
   const explainer = createExplainer(ask);
   const planner = createPlanner({ ask, getState: app.getState, update: app.update, sync: app.sync, onChange: draw });
 

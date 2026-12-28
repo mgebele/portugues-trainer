@@ -189,6 +189,10 @@ test('Fehler: melden, nicht von selbst wiederholen, "Nochmal versuchen" fragt ne
   await phone.planner.open();
   await phone.planner.open();
   assert.deepEqual([asked, phone.planner.problem, phone.planner.busy, phone.state.plan], [1, 'Netz weg', false, undefined]);
+  // Kommt der Plan inzwischen vom anderen Geraet, verschwindet die Meldung.
+  phone.state = { ...phone.state, plan: { t: 1, day: '2027-01-05' } };
+  assert.equal(phone.planner.problem, '');
+  phone.state = base();
   broken = false;
   await phone.planner.again();
   assert.deepEqual([asked, phone.planner.problem, phone.state.plan.title], [2, '', 'Heute Essen']);

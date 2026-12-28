@@ -60,9 +60,9 @@ export function makePlan(ask, state, now, signal) {
 
 // Wann wird gefragt? Einmal je Kalendertag beim Oeffnen, sonst nur auf Wunsch, nie zweimal gleichzeitig.
 // getState, update und sync wie in store.js. onChange: an der Anzeige hat sich etwas geaendert.
-export function createPlanner({ ask, getState, update, sync = async () => {}, onChange = () => {}, now = Date.now }) {
+export function createPlanner({ ask, getState, update, sync = async () => {}, onChange = () => {}, now = () => Date.now() }) {
   let busy = false;
-  let problem = null; // { day, message }: nach einem Fehler erst auf Wunsch wieder fragen
+  let problem = null; // { day, plan, message }: nach einem Fehler erst auf Wunsch wieder fragen
 
   // replaces: der angezeigte Plan, den "Neu planen" ersetzt. Ein anderer Plan von heute gilt, wie er ist.
   async function request(replaces) {
@@ -79,7 +79,7 @@ export function createPlanner({ ask, getState, update, sync = async () => {}, on
       const found = await makePlan(ask, state, now());
       await update((draft) => commands.savePlan.run(draft, { ...found, day: today, replaces }, now()));
     } catch (error) {
-      problem = { day: today, message: error.message };
+      problem = { day: today, plan: getState().plan?.t, message: error.message };
     } finally {
       busy = false;
       onChange();
@@ -89,7 +89,8 @@ export function createPlanner({ ask, getState, update, sync = async () => {}, on
   const today = () => day(now());
   return {
     get busy() { return busy; },
-    get problem() { return problem?.day === today() ? problem.message : ''; },
+    // Kam inzwischen ein Plan vom anderen Geraet, ist die Meldung ueberholt.
+    get problem() { return problem?.day === today() && problem.plan === getState().plan?.t ? problem.message : ''; },
     // Beim Oeffnen und bei der Rueckkehr zur Startseite.
     open() {
       if (problem?.day === today() || getState().plan?.day === today()) return Promise.resolve();
