@@ -10,7 +10,7 @@
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
 | PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | ERLEDIGT (28.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
-| PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | du willst damit starten | PAUSIERT (für später aufgenommen) | - | groß | Recherche nach dem Abschnitt PT-9, Ergebnis in docs/marktanalyse.md |
+| PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | groß | - |
 | PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Erster Durchstich: Bild am PC auswählen, Karte entsteht |
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
 
@@ -300,6 +300,12 @@ OpenAI zu dieser Nutzung sagt, ist nicht geklärt.
 
 Auftrag des Nutzers vom 2026-12-28, für später. Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
 
+**Ergebnis 2026-12-28:** [docs/marktanalyse.md](../marktanalyse.md), 15 Apps, fünf Empfehlungen. Stichprobe: neun von zehn
+Angaben an der Quelle bestätigt, eine nur per Suchtreffer, keine Abweichung. Schwach belegt bleiben Umsätze außer bei
+Duolingo und die Zahlgründe. Welche Empfehlung gebaut wird, entscheidet der Nutzer.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6 (frischer Agent für die Stichprobe), Thinking unbekannt; Qualität: gut, drei Angaben ergänzt
+
 **Ziel:** Wir wissen, welche Sprachlern-Apps am beliebtesten sind, wofür Leute wirklich zahlen und welche Funktionen
 diese Apps haben. Daraus wählt der Nutzer, was für unsere App sinnvoll ist.
 
@@ -391,6 +397,12 @@ damit einen echten Bezug.
 
 **Schon da:** Im Chat merkt sich der Assistent etwas auf Zuruf ("merk dir, dass ich im März reise") und nutzt es im
 Tagesplan. Satzübungen und neue Karten nutzen diese Notizen noch nicht. PT-10 bringt Fotos aus dem Alltag dazu.
+
+**Frage des Nutzers vom 2026-12-28: Darf die App nutzen, was ChatGPT über ihn weiß?** Nein. Die Anmeldung und die Nutzung
+des Abos geben laut OpenAI keinen Zugriff auf Gespräche oder Erinnerungen, und es gibt dafür keine Einstellung
+([Anleitung für Entwickler](https://developers.openai.com/siwc/token-sharing-open-source),
+[Hilfe](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)). Umweg: Der
+Nutzer lässt sich in ChatGPT einen Steckbrief schreiben, streicht Privates und fügt ihn in unsere App ein.
 
 **Vorschlag für den ersten Schritt (Empfehlung, keine Entscheidung):** ein kurzes Tagebuch. Der Nutzer schreibt zwei
 Sätze auf Deutsch über seinen Tag. Der Assistent macht daraus drei bis fünf passende Karten und eine Satzübung.
