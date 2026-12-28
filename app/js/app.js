@@ -173,7 +173,7 @@ function showHome() {
     assistant ? h('section', { class: 'panel' },
       h('h2', {}, 'Überlebens-Spiel'),
       h('p', { class: 'muted' }, 'Sag auf Portugiesisch, was du brauchst. Du wirst beim Wort genommen.'),
-      h('div', { class: 'row' }, [['esstisch', '🍽️ Am Esstisch'], ['baeckerei', '🥖 In der Bäckerei']]
+      h('div', { class: 'row' }, [['esstisch', '🍽️ Am Esstisch'], ['baeckerei', '🥖 In der Bäckerei'], ['bus', '🚌 Im Bus']]
         .map(([id, title]) => button(title, tried(() => startScene(id)), 'primary')))) : null,
     state.groups.map(groupPanel),
     assistant ? h('section', { class: 'panel' },

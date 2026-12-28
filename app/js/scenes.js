@@ -2,7 +2,7 @@
 // actions: was die Figur tun kann. text und icon stehen im Spiel, hint nur in der Anweisung an das Modell.
 // needs: die Beduerfnisse in fester Reihenfolge. task sieht der Lerner, says sagt die Figur davor.
 // check geht an die Satzpruefung: knapp und ohne Geschichte, sonst beanstandet sie, dass die Geschichte im Satz fehlt.
-// view: Figur und Texte der Oberflaeche. counter: an der Theke statt am Tisch.
+// view: Figur und Texte der Oberflaeche. place: Schauplatz aus PLACES in scene-view.js.
 // many: Text ab zwei Stueck, {n} ist die Zahl. weigh: wird in Gramm abgewogen, text gilt ohne genannte Menge.
 // amount: diese Menge muss der Lerner sagen. amounts: Hinweis an das Modell, wie es Mengen meldet. Ohne amounts fragt die Szene keine ab.
 
@@ -10,6 +10,7 @@ const table = {
   id: 'esstisch',
   title: 'Am Esstisch',
   view: {
+    place: 'table',
     face: '👵', who: 'Vovó', loading: 'Vovó deckt den Tisch…', listening: 'Vovó hört zu…', arrived: 'Bei Vovó kam an',
     lastHeart: 'Das war zu viel: Du kippst vom Stuhl. Vovó fächelt dir Luft zu.',
     won: 'Alle satt und zufrieden', lost: 'Vom Stuhl gekippt', rescue: 'Vovó fächelt dir Luft zu, gleich geht es wieder.',
@@ -52,7 +53,7 @@ const bakery = {
   id: 'baeckerei',
   title: 'In der Bäckerei',
   view: {
-    counter: true,
+    place: 'counter',
     face: '👩‍🍳', who: 'Die Verkäuferin', loading: 'Die Verkäuferin holt Brötchen aus dem Ofen…', listening: 'Sie hört zu…', arrived: 'Bei ihr kam an',
     lastHeart: 'Das war zu viel: Du verschwindest unter einem Berg Brötchen. Sie gräbt dich aus.',
     won: 'Das Frühstück ist gerettet', lost: 'Unter Brötchen begraben', rescue: 'Sie gräbt dich wieder aus, mit der Brotzange.',
@@ -96,6 +97,7 @@ const bus = {
   id: 'bus',
   title: 'Im Bus',
   view: {
+    place: 'bus',
     face: '👩‍✈️', who: 'Die Busfahrerin', loading: 'Der Bus kommt gleich…', listening: 'Sie hört zu…', arrived: 'Bei ihr kam an',
     lastHeart: 'Das war zu viel: Der Bus fährt weiter, mit dir. Endstation.',
     won: 'Angekommen', lost: 'An der Endstation gelandet', rescue: 'Hier gibt es nur Kühe. Der nächste Bus zurück kommt gleich.',
