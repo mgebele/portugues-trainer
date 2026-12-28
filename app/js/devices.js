@@ -59,7 +59,7 @@ export function devicesView() {
         h('p', {}, 'Gib dann diesen Code ein:'),
         h('p', { class: 'big' }, code.text.replace(/^.{4}/, '$& ')),
         h('p', { class: 'muted' }, `Gilt bis ${time(code.expires)} Uhr und nur für ein Gerät.`),
-      ] : [h('p', {}, 'Für ein neues Gerät brauchst du dann einen Code.')]),
+      ] : [h('p', {}, 'Ein neues Gerät braucht außerdem einen Code.')]),
       h('div', { class: 'row' }, button(code ? 'Anderer Code' : 'Code anzeigen', () => act('code'), code ? '' : 'primary')),
     ] : [
       h('p', {}, 'Gerade ist die App nur an diesem PC erreichbar. Beende das Programm und starte es so:'),

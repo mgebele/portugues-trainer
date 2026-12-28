@@ -1,18 +1,19 @@
 # Português Trainer
 
 Vokabeltrainer (brasilianisches Portugiesisch - Deutsch) als installierbare Web-App. Ohne Server, ohne Konto,
-ohne Zusatzpakete. Der Lernstand liegt im Browser des Geraets.
+ohne Zusatzpakete. Der Lernstand liegt im Browser des Geräts. Mit dem Programm auf dem PC (siehe unten) kommen ein
+Assistent und ein gemeinsamer Lernstand für PC und Handy dazu.
 
 ## Starten und testen
 
 ```
-python -m http.server 8765 --bind 127.0.0.1 --directory app
+python -m http.server 8766 --bind 127.0.0.1 --directory app
 node --test
 ```
 
-Dann http://localhost:8765/ öffnen.
+Dann http://localhost:8766/ öffnen. Port 8765 gehört dem Programm auf dem PC.
 
-## Auf dem Handy
+## Auf dem Handy, ohne PC
 
 https://mgebele.github.io/portugues-trainer/ in Chrome öffnen, Menü mit den drei Punkten,
 "Zum Startbildschirm hinzufügen" bzw. "App installieren".
@@ -36,17 +37,20 @@ Das gesuchte Wort geht dabei an Wiktionary.
 
 "Neues Wort" auf der Startseite legt die Karte in der Gruppe "Alltag" an. Das Bild kommt von der Kamera oder aus den
 freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia).
-Eigene Fotos werden verkleinert und bleiben auf dem Gerät.
+Eigene Fotos werden verkleinert und bleiben auf dem Gerät, mit dem Programm auf dem PC liegen sie dort.
 
-## Assistent mit ChatGPT (nur am PC)
+## Programm auf dem PC: Assistent mit ChatGPT
+
+Braucht Node.js ab Version 24.
 
 ```
-node tools/coach/server.mjs
+node tools/coach/server.mjs              nur an diesem PC
+node tools/coach/server.mjs --heimnetz   zusätzlich am Handy im eigenen WLAN
 ```
 
 Dann http://localhost:8765/ öffnen und im Chat mit dem eigenen ChatGPT-Konto (Plus oder Pro) anmelden. Der Chat ist
 auf jeder Seite da: breit als Spalte rechts, schmal als Leiste unten. Beenden mit Strg+C, das meldet auch ab.
-Ohne dieses Programm und auf dem Handy gibt es keinen Chat, sonst ist alles gleich.
+Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 
 - **Karten anlegen:** "Ich reise bald nach Rio, leg mir eine Gruppe dazu an." Der Assistent sucht Wörter und freie
   Bilder und legt alles an. "Rückgängig" nimmt den ganzen Auftrag zurück, solange die Seite offen ist.
@@ -55,16 +59,54 @@ Ohne dieses Programm und auf dem Handy gibt es keinen Chat, sonst ist alles glei
 - **Löschen** nur nach einer Rückfrage je Karte oder Gruppe.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
-- **Lernstand vom Handy:** dort "Sichern", die Datei auf den PC holen, hier "Wiederherstellen".
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
   Fälligkeit, Fehler und Antworten. Keine eigenen Bilder. Suchbegriffe für Bilder gehen an Wikimedia.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
 - **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/modell.mjs`). Fehlt es, kommt eine Meldung und
   es wird kein anderes genommen.
 - **Zugangsdaten** bleiben im Arbeitsspeicher. Nach einem Neustart ist eine neue Anmeldung nötig.
-- **Auf der Festplatte** liegt nur `~/.portugues-trainer/coach.json` mit drei nicht geheimen Kennungen: dieser PC,
-  die Verbindung zu ChatGPT und das Konto dazu. Für ein anderes Konto diese Datei löschen und neu anmelden.
+- **Kennungen:** `~/.portugues-trainer/coach.json` enthält drei nicht geheime Kennungen: dieser PC, die Verbindung zu
+  ChatGPT und das Konto dazu. Für ein anderes Konto diese Datei löschen und neu anmelden.
 - Technik: [Sign in with ChatGPT für lokale Projekte](https://developers.openai.com/siwc/token-sharing-open-source).
+
+## Gemeinsamer Lernstand
+
+Kommt die App vom Programm, liegt der Lernstand auf dem PC und gilt für PC und Handy, auch ohne `--heimnetz`.
+
+- **Umzug am PC:** Beim ersten Öffnen unter http://localhost:8765/ übernimmt das Programm den Stand aus diesem Browser.
+  Dort bleibt er als Reserve liegen, wird aber nicht mehr weitergeführt.
+- **Beide Geräte gleichzeitig:** Jede Änderung setzt auf dem neuesten Stand auf, auch ein Auftrag des Assistenten.
+  Ändern beide dieselbe Karte, fragt die App nach. Eine offene Seite zeigt Neues, sobald man zu ihr zurückkehrt.
+- **Ordner `~/.portugues-trainer`:** `stand.json` (Lernstand), `fotos/`, `geraete.json` (verbundene Geräte, vom Zugang nur
+  der Hash) und `sicherung-….json`. Eine Sicherungskopie entsteht beim Umzug und vor jedem "Wiederherstellen".
+- **Zurück zu einer Sicherungskopie:** die Datei in der App über "Wiederherstellen" laden. Die Fotos bleiben im Ordner.
+- **Datei beschädigt:** Die App startet nicht und sagt, was zu tun ist. Sie beginnt nie von selbst mit leeren Karten.
+
+## Am Handy im Heimnetz
+
+1. Am PC `node tools/coach/server.mjs --heimnetz` starten. Es zeigt eine Adresse und einen Code mit 8 Ziffern.
+2. Fragt die Windows-Firewall, nur "Private Netzwerke" erlauben, nicht "Öffentliche Netzwerke". Das eigene WLAN muss in
+   Windows als privates Netzwerk eingestellt sein.
+3. Am PC http://localhost:8765/ einmal öffnen (Umzug des Lernstands) und bei ChatGPT anmelden. Das geht nur dort.
+4. Am Handy im selben WLAN die Adresse mit `http://` öffnen und den Code eingeben.
+
+Der Code gilt 10 Minuten, für ein Gerät und höchstens 5 Eingaben. Einen neuen gibt es am PC in der App unter
+"Handy verbinden". Dort stehen auch die verbundenen Geräte, und man kann sie entfernen.
+
+**Lernstand vom Handy mitbringen:** Auf der bisherigen Seite (github.io) am Handy "Sichern", dann auf der neuen Adresse
+"Wiederherstellen" und die Datei wählen. Das ersetzt den gemeinsamen Stand für beide Geräte, die App fragt vorher.
+Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nutzen, sonst laufen sie auseinander.
+
+**Grenzen:**
+
+- Der PC muss laufen und darf nicht schlafen. Unterwegs geht nur die Seite auf github.io mit ihrem eigenen Stand.
+- Nur im eigenen, vertrauten WLAN nutzen. Ohne `https` gehen Lernstand, Fotos und Zugang unverschlüsselt durchs Netz.
+- Ohne `https` erlaubt der Browser am Handy keine Installation, keinen Offline-Betrieb und kein Mikrofon.
+- Die Adresse gehört zum PC im Netz. Vergibt der Router eine andere, braucht das Handy die neue Adresse und einen neuen
+  Code. Dagegen hilft im Router "immer die gleiche IP-Adresse zuweisen".
+- Hat der PC mehrere Adressen, nimmt das Programm die wahrscheinlichste und nennt weitere. Virtuelle Netze (WSL, Hyper-V,
+  Docker) und VPN nimmt es nicht von selbst. Selbst wählen: `--heimnetz=192.168.178.20`.
+- Eigene Fotos und Videos bis 30 MB: JPEG, PNG, GIF, WebP, HEIC, AVIF, MP4, MOV, WebM. SVG geht nicht.
 
 ## Aufbau
 
@@ -72,7 +114,9 @@ Ohne dieses Programm und auf dem Handy gibt es keinen Chat, sonst ist alles glei
 |---|---|
 | `app/js/learn.js` | feste Lernregeln |
 | `app/js/commands.js` | alle Aktionen mit Beschreibung und Parametern |
-| `app/js/store.js` | Speicherung und Sicherung |
+| `app/js/store.js` | Lernstand, Speicherung im Browser und Sicherung |
+| `app/js/shared.js` | gemeinsamer Lernstand beim Programm auf dem PC, Umzug |
+| `app/js/devices.js` | Handy verbinden: Code eingeben, Geräte verwalten |
 | `app/js/speech.js` | Aussprache |
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
 | `app/js/images.js` | freie Bilder von Wikimedia |
@@ -81,7 +125,10 @@ Ohne dieses Programm und auf dem Handy gibt es keinen Chat, sonst ist alles glei
 | `app/js/changes.js` | Änderungen eines Auftrags übernehmen und zurücknehmen |
 | `app/js/chat.js` | Chat |
 | `app/js/coach.js` | Verbindung zum lokalen Programm |
-| `tools/coach/` | lokales Programm: Anmeldung bei ChatGPT und Anfragen an das Modell |
+| `tools/coach/server.mjs` | Programm auf dem PC: Start, Zugriffsregeln, Endpunkte |
+| `tools/coach/stand.mjs`, `datei.mjs` | gemeinsamer Lernstand und Fotos als Dateien |
+| `tools/coach/geraete.mjs`, `netz.mjs` | Kopplung und Adresse im Heimnetz |
+| `tools/coach/anmeldung.mjs`, `modell.mjs` | Anmeldung bei ChatGPT und Anfragen an das Modell |
 | `tools/make_seed.mjs` | erzeugt die Startkarten samt Bildnachweis |
 
 ## Wie der Assistent arbeitet
@@ -94,3 +141,14 @@ Ohne dieses Programm und auf dem Handy gibt es keinen Chat, sonst ist alles glei
   die Ausgabe des Modells in der Form der OpenAI Responses API. Für einen anderen Anbieter wird nur sie getauscht.
 - **Schlüssel:** Der Zugangsschlüssel des Anbieters gehört auf einen kleinen Server, nie in die App.
 - **Regeln:** Level, Fälligkeit und richtig oder falsch entscheidet nur `learn.js`. `submitAnswer` ist kein Werkzeug.
+
+## Wie der gemeinsame Lernstand arbeitet
+
+- **Eine Tür:** Alle Änderungen laufen über `update(action)` in `store.js`. `action` arbeitet auf einer Kopie, die erst
+  nach dem Speichern gilt.
+- **Nummer:** Jeder gespeicherte Stand hat eine zufällige Nummer. `POST /coach/save` schreibt nur, wenn die Seite die
+  aktuelle kennt, sonst kommt 409. Dann holt `store.js` den frischen Stand und führt dieselbe `action` noch einmal aus.
+- **Offene Formulare:** Übernommen werden nur geänderte Felder (`changes.js`). Hat ein anderes Gerät dasselbe Feld
+  geändert, bleibt das Formular mit einem Hinweis offen.
+- **Zugriff:** Je Adresse läuft ein eigener Server. Über `127.0.0.1` kommt nur dieser PC, über die Heimnetz-Adresse
+  braucht jeder Endpunkt außer `access` und `pair` ein gekoppeltes Gerät. Anmelden, Abmelden und Geräte gehen dort nie.
