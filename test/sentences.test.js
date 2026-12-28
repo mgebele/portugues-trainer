@@ -239,3 +239,12 @@ test('Satztest: zaehlt richtig, hoechstens vier gleichzeitig, speichert nichts',
     }
   }
 });
+
+test('Satztest: Bei erreichtem Limit oder nach Abmeldung ist sofort Schluss', async () => {
+  for (const extra of [{ code: 'subscription_sharing_usage_limit_exceeded', status: 502 }, { status: 401 }]) {
+    let asked = 0;
+    const ask = async () => { asked += 1; throw Object.assign(new Error('Schluss'), extra); };
+    await assert.rejects(runTest(ask), /Schluss/);
+    assert.ok(asked <= 4, `${asked} Anfragen`);
+  }
+});

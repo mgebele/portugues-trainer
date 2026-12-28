@@ -281,6 +281,7 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
 | `app/js/images.js` | freie Bilder von Wikimedia, Zeichnungen von ARASAAC |
 | `app/js/app.js`, `dom.js` | Oberfläche |
+| `app/sw.js` | Offline-Betrieb: erst das Netz, nach 4 Sekunden ohne Antwort die gespeicherte Fassung |
 | `app/js/memory.js` | Memory: Regeln ohne Oberfläche und Zeitgeber |
 | `app/js/memory-view.js` | Memory: Bereich auf der Startseite und Spiel |
 | `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
@@ -310,7 +311,11 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `tools/coach/stand.mjs`, `datei.mjs` | gemeinsamer Lernstand und Fotos als Dateien |
 | `tools/coach/geraete.mjs`, `netz.mjs` | Kopplung und Adresse im Heimnetz |
 | `tools/coach/anmeldung.mjs`, `modell.mjs` | Anmeldung bei ChatGPT und Anfragen an das Modell |
-| `tools/make_seed.mjs` | erzeugt die Startkarten samt Bildnachweis |
+| `tools/coach/fehler.mjs` | Fehlermeldungen ohne Geheimnisse, Zeitgrenze für Anfragen nach außen |
+| `tools/make_seed.mjs`, `check_words.mjs` | erzeugt die Startkarten samt Bildnachweis, vergleicht sie mit Wiktionary |
+| `tools/make_frequency.mjs` | erzeugt die Liste der häufigsten Wörter |
+| `tools/szene_messen.mjs` | misst eine Spielszene mit festen Sätzen am echten Modell |
+| `tools/make_icons.py` | erzeugt die App-Symbole |
 
 ## Wie der Assistent arbeitet
 

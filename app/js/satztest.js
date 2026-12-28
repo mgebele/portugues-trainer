@@ -47,10 +47,11 @@ export async function runTest(ask, { samples = SAMPLES, signal, onProgress } = {
         results[index] = { ...sample, feedback, hit: feedback.correct === sample.correct };
       } catch (error) {
         signal?.throwIfAborted();
+        // Limit erreicht oder abgemeldet: Die uebrigen Anfragen scheitern genauso.
         if (STOP.test(error.code) || error.status === 401) {
           stopped = true;
           throw error;
-        } // die uebrigen Anfragen scheitern genauso
+        }
         results[index] = { ...sample, error: error.message, hit: false };
       }
       onProgress?.(done += 1);

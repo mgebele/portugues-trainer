@@ -215,6 +215,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     try {
       const { url } = await callCoach('login');
       if (!tab) return location.assign(url);
+      tab.opener = null; // die fremde Seite bekommt keinen Zugriff auf diese
       tab.location = url;
       foot.replaceChildren(h('p', {}, 'Die Anmeldung läuft im neuen Tab. Komm danach hierher zurück, deine Übung ist noch da.'), button('Nochmal prüfen', () => refresh(), 'primary'));
     } catch (error) {
