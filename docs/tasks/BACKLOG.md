@@ -6,10 +6,11 @@
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | du hast den Tagesplan ausprobiert | OFFEN (beide Stufen gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer probiert Tagesplan, Erklärung und Chat mit seinem Konto aus |
-| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast dein Handy verbunden | OFFEN (gebaut, Test mit echtem Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer verbindet sein Handy, Anleitung in der README |
+| PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast am Handy eine Runde geübt | OFFEN (gebaut, Handy verbunden, Runde am Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer übt eine Runde am Handy und sieht den Stand danach am PC |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
 | PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | ERLEDIGT (28.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
+| PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | du willst damit starten | PAUSIERT (für später aufgenommen) | - | groß | Recherche nach dem Abschnitt PT-9, Ergebnis in docs/marktanalyse.md |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -292,3 +293,58 @@ Handy dazu, erreicht es das Programm auf dem PC auch von unterwegs.
 
 **Aufwand:** klein bis mittel. **Größtes Risiko:** Der PC muss dauerhaft laufen. Ob das Handy Tailscale schon hat und was
 OpenAI zu dieser Nutzung sagt, ist nicht geklärt.
+
+### PT-9: Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen
+
+Auftrag des Nutzers vom 2026-12-28, für später. Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Ziel:** Wir wissen, welche Sprachlern-Apps am beliebtesten sind, wofür Leute wirklich zahlen und welche Funktionen
+diese Apps haben. Daraus wählt der Nutzer, was für unsere App sinnvoll ist.
+
+**Ergebnis:** eine neue Datei `docs/marktanalyse.md` auf Deutsch, in dieser Reihenfolge:
+
+1. **Kurzfassung**, höchstens eine Seite: die wichtigsten Erkenntnisse und die Empfehlungen.
+2. **Zwei Ranglisten:** Beliebtheit nach der Download-Stufe im Play Store, bei Gleichstand nach Anzahl der Bewertungen.
+   Umsatz getrennt davon, Apps ohne Umsatzzahl stehen am Ende. Viele Nutzer heißt nicht, dass viele zahlen.
+3. **Tabelle je App:** Downloads, Bewertung und deren Anzahl, Umsatz oder zahlende Nutzer, Preise in Deutschland (Monat
+   und Jahr), was gratis ist und was erst bezahlt geht, brasilianisches Portugiesisch ja oder nein.
+4. **Wofür Leute zahlen:** Gründe aus Bezahlschranken, Geschäftsberichten und Nutzerbewertungen, auch häufige Gründe zu
+   kündigen oder sich zu beschweren.
+5. **Funktionen im Vergleich:** Matrix aus Apps und Funktionen, eine Spalte davon ist unsere App. Was
+   sie kann, steht in der `README.md`. Sie ist in keinem Store.
+6. **Was für uns sinnvoll ist:** höchstens fünf Empfehlungen, sortiert nach Nutzen pro Aufwand. Je Empfehlung: was es
+   ist, welcher Befund dafür spricht, Nutzen für den Nutzer, Aufwand (klein, mittel, groß), größtes Risiko. Dazu, was wir
+   bewusst nicht übernehmen, mit Grund.
+7. **Quellen** mit Link und Abrufdatum.
+
+**Welche Apps:** 12 bis 15, mit Schwerpunkt auf den großen und je einigen aus diesen Gruppen: Kurse (z. B. Duolingo,
+Babbel, Busuu), Karteikarten (z. B. Anki, Quizlet, Memrise), KI-Gespräche (z. B. Speak, Talkpal, Praktika, Langua),
+Lehrer vermitteln (z. B. Preply, italki). Bloom und OpenLingo gehören dazu, sie sind unserer App am ähnlichsten.
+
+**Goal:** Fertig, wenn `docs/marktanalyse.md` alle sieben Teile enthält, 12 bis 15 Apps beschrieben sind, jede Zahl eine
+Quelle mit Datum hat und `python C:/Users/User/repos/task_overview/overview.py --check` ohne Fehler läuft. Grenze:
+60 geöffnete Webseiten. Ist sie erreicht, zählt die Aufgabe nicht als fertig: Stand und Liste der Lücken als Übergabe an
+den Planer.
+
+**Abnahme:** Der Planer schlägt zehn zufällig gewählte Zahlen in der Quelle nach. Höchstens eine darf abweichen.
+"Nicht gefunden" zählt nicht zur Stichprobe. Beide Ranglisten müssen zu den Zahlen in der Tabelle passen.
+
+**Größe:** groß, wegen der vielen Webseiten. **Vor dem Start:** Ja des Nutzers.
+
+**Schon entschieden:**
+- Blickwinkel ist unsere App: ein Lerner, Deutsch zu brasilianischem Portugiesisch, Besuche bei der Familie. Ob die App
+  einmal verkauft wird, ist nicht Teil der Aufgabe.
+- Nur frei zugängliche Quellen. Keine Konten anlegen, nichts kaufen, keine Probeabos, keine bezahlten Berichte.
+- Zahlen, die eine Firma selbst nennt, Schätzungen von Marktforschern und eigene Annahmen sind als solche gekennzeichnet.
+  Fehlt eine Zahl, steht dort "nicht gefunden" und die beste Näherung, z. B. die Download-Stufe im Play Store.
+- Ranglisten in Blogs, die selbst eine App verkaufen oder Provision bekommen, sind kein Beleg für Beliebtheit.
+- Das Repo ist öffentlich: keine privaten Angaben über den Nutzer, keine langen Zitate.
+
+**Darf selbst entscheiden:** welche weiteren Apps, welche Funktionen in die Matrix kommen, Suchbegriffe, Aufbau der
+Tabellen. Unterschiede zwischen App Store und Play Store kurz nennen, im Zweifel zählt der Play Store.
+
+**Nicht Teil der Aufgabe:** etwas an der App ändern oder neue Aufgaben anlegen. Die Empfehlungen legt der Planer dem
+Nutzer vor. Was davon gebaut wird, entscheidet der Nutzer.
+
+**Größtes Risiko:** Umsätze und Zahl der zahlenden Nutzer sind oft nur geschätzt. Dann ist die Reihenfolge verlässlicher
+als die Zahl.
