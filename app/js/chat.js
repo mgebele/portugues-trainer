@@ -14,19 +14,31 @@ export function createChat(app, { open = false, local = true } = {}) {
   let model = '';
 
   const status = h('span', { class: 'muted', role: 'status' });
-  const toggle = h('button', { type: 'button', class: 'chat-toggle', 'aria-controls': 'chat-body', onclick: () => setOpen(!isOpen()) },
-    h('strong', {}, 'Assistent'), status);
+  const hint = h('small', {}); // derselbe Stand am Knopf in der Kopfzeile
+  const opener = h('button', { type: 'button', class: 'chat-open', 'aria-controls': 'chat', onclick: () => { setOpen(true); closer.focus(); } }, 'Assistent', hint);
+  const closer = button('Schließen', () => { setOpen(false); opener.focus(); }, 'link chat-close');
   const log = h('div', { class: 'chat-log', role: 'log', 'aria-label': 'Verlauf', tabIndex: 0 });
   const foot = h('div', { class: 'chat-foot' });
-  const box = h('aside', { id: 'chat', 'aria-label': 'Assistent' }, toggle, h('div', { id: 'chat-body' }, log, foot));
+  const box = h('aside', { id: 'chat', 'aria-label': 'Assistent', onkeydown: (e) => { if (e.key === 'Escape' && !wide.matches) closer.click(); } },
+    h('div', { class: 'chat-head' }, h('strong', {}, 'Assistent'), status, closer), log, foot);
 
   // Aufgeklappt oder Fussbereich anders hoch: Das Neueste bleibt sichtbar.
   new ResizeObserver(() => { log.scrollTop = log.scrollHeight; }).observe(log);
 
-  const isOpen = () => box.classList.contains('open');
+  // Breit steht der Chat immer als Spalte rechts. Schmal deckt er offen die ganze Seite ab, dann ist der Rest gesperrt.
+  const wide = matchMedia('(min-width: 44rem)');
+  const page = document.querySelectorAll('body > header, body > main');
   function setOpen(value) {
     box.classList.toggle('open', value);
-    toggle.setAttribute('aria-expanded', String(value));
+    opener.setAttribute('aria-expanded', String(value));
+    page.forEach((part) => { part.inert = value && !wide.matches; });
+  }
+  const closeIfNarrow = () => { if (!wide.matches) setOpen(false); };
+  wide.addEventListener('change', () => setOpen(box.classList.contains('open')));
+
+  function setStatus(text) {
+    status.textContent = text;
+    hint.textContent = text;
   }
 
   function add(...nodes) {
@@ -53,12 +65,12 @@ export function createChat(app, { open = false, local = true } = {}) {
   // Rueckfrage vor dem Loeschen. Der Text kommt aus der App, nicht vom Modell.
   function confirm(question) {
     const { signal } = running;
-    status.textContent = 'fragt etwas';
+    setStatus('fragt etwas');
     return new Promise((resolve) => {
       const done = (yes) => {
         signal.removeEventListener('abort', stop);
         row.replaceWith(h('p', { class: 'muted' }, yes ? 'Ja, löschen' : 'Nein, behalten'));
-        status.textContent = 'arbeitet…';
+        setStatus('arbeitet…');
         resolve(yes);
       };
       const stop = () => done(false);
@@ -72,7 +84,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     if (running || !text.trim()) return;
     running = new AbortController();
     say(text.trim(), 'mine');
-    status.textContent = 'arbeitet…';
+    setStatus('arbeitet…');
     showComposer();
     let result, problem;
     try {
@@ -82,7 +94,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       problem = running.signal.aborted ? new Error('Abgebrochen. Es wurde nichts geändert.') : error;
     }
     running = null;
-    status.textContent = problem ? 'nicht geklappt' : 'fertig';
+    setStatus(problem ? 'nicht geklappt' : 'fertig');
     if (problem) {
       say(problem.message, 'problem');
       if (problem.status === 401 || problem.status === 403) return refresh();
@@ -126,12 +138,6 @@ export function createChat(app, { open = false, local = true } = {}) {
     if (rounds.length === 1 && !app.isBusy()) rounds[0][1]();
     else if (rounds.length) add(h('div', { class: 'row' }, rounds.map(([label, start]) => button(label, start, 'primary'))));
   }
-
-  // Breit ist der Chat immer offen, dann ist die Leiste nur eine Ueberschrift.
-  const wide = matchMedia('(min-width: 60rem)');
-  const closeIfNarrow = () => { if (!wide.matches) setOpen(false); };
-  const fit = () => { toggle.disabled = wide.matches; };
-  wide.addEventListener('change', fit);
 
   // ---------- Fussbereich: Eingabe oder Anmeldung ----------
 
@@ -211,9 +217,9 @@ export function createChat(app, { open = false, local = true } = {}) {
     foot.prepend(...warning);
   }
 
-  fit();
   setOpen(open);
   document.body.classList.add('has-chat');
+  document.querySelector('#theme').before(opener);
   document.body.append(box);
   refresh();
 

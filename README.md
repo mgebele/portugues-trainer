@@ -49,7 +49,7 @@ node tools/coach/server.mjs --heimnetz   zusätzlich am Handy im eigenen WLAN
 ```
 
 Dann http://localhost:8765/ öffnen und im Chat mit dem eigenen ChatGPT-Konto (Plus oder Pro) anmelden. Der Chat ist
-auf jeder Seite da: breit als Spalte rechts, schmal als Leiste unten. Beenden mit Strg+C, das meldet auch ab.
+auf jeder Seite da: ab 704 Pixel Breite als Spalte rechts, schmaler über den Knopf "Assistent" oben auf der ganzen Seite. Beenden mit Strg+C, das meldet auch ab.
 Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 
 - **Karten anlegen:** "Ich reise bald nach Rio, leg mir eine Gruppe dazu an." Der Assistent sucht Wörter und freie
