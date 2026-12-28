@@ -28,8 +28,8 @@ export const findEveryday = ({ groups }) => groups.find((g) => g.name === 'Allta
 export const everydayGroup = (state) => findEveryday(state) ?? commands.addGroup.run(state, { name: 'Alltag' });
 
 function noteText(value) {
-  const text = required(value, 'Notiz');
-  if (text.length > MAX_NOTE) throw new Error(`Eine Notiz hat höchstens ${MAX_NOTE} Zeichen`);
+  const text = required(value, 'Eintrag');
+  if (text.length > MAX_NOTE) throw new Error(`Ein Eintrag hat höchstens ${MAX_NOTE} Zeichen`);
   return text;
 }
 
