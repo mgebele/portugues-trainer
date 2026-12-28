@@ -1,7 +1,9 @@
 // Oberflaeche. Aendert Daten nur ueber commands (siehe commands.js).
+import { applyChanges, diff } from './changes.js';
 import { commands } from './commands.js';
 import { MASTERED, sessionCards, nextQueue } from './learn.js';
 import * as store from './store.js';
+import { state } from './store.js'; // immer der aktuelle Stand, nur zum Lesen
 import { speak, speechProblem } from './speech.js';
 import { suggestGerman, suggestPortuguese } from './dictionary.js';
 import { coachAvailable } from './coach.js';
@@ -9,7 +11,9 @@ import { button, h } from './dom.js';
 import { isWikimedia, searchImages, wiki } from './images.js';
 
 const root = document.querySelector('main');
-let state;
+
+// Gemeinsamer Stand beim Programm auf dem PC: { local, offer, notice }. null: eigener Stand in diesem Browser.
+let shared = null;
 
 // Zeichnet die offene Ansicht neu, wenn der Agent etwas geaendert hat. Leer, solange der Nutzer lernt oder ein Formular ausfuellt.
 let redraw = null;
@@ -23,11 +27,25 @@ const show = (...nodes) => {
 const isWeb = (url) => /^https?:\/\//i.test(url ?? '');
 const cardsOf = (groupId) => state.cards.filter((c) => c.groupId === groupId);
 
-async function run(name, args) {
-  const result = commands[name].run(state, args);
-  await store.saveState(state);
-  return result;
+const run = (name, args) => store.update((draft) => commands[name].run(draft, args));
+
+// Fuer Formulare und Rueckfragen: base ist der Stand, den der Nutzer dabei vor sich hatte. Uebernommen wird nur, was er
+// daran geaendert hat. Liefert, wie viel nicht mehr passte, weil dieselbe Stelle inzwischen anderswo geaendert wurde.
+async function edit(base, name, args) {
+  const after = structuredClone(base);
+  commands[name].run(after, args);
+  const changes = diff(base, after);
+  return changes.length ? store.update((draft) => applyChanges(draft, changes)) : 0;
 }
+
+// Fuer Knoepfe ohne eigenen Platz fuer Meldungen.
+const tried = (action) => async (e) => {
+  try {
+    await action(e);
+  } catch (error) {
+    alert(`Das ging nicht: ${error.message}`);
+  }
+};
 
 // ---------- Bilder, GIFs, Videos ----------
 
@@ -45,7 +63,7 @@ function mediaNode(media, alt = '') {
       if (!blob) return;
       blobUrls.set(media.blobId, URL.createObjectURL(blob));
       el.src = blobUrls.get(media.blobId);
-    });
+    }).catch(console.warn);
   } else {
     // Wikimedia erlaubt CORS; so kann der Service Worker die Bilder sauber zwischenspeichern.
     if (isWikimedia(media.url)) el.crossOrigin = 'anonymous';
@@ -94,7 +112,9 @@ function showHome() {
   const newGroup = h('input', { placeholder: 'Neue Gruppe', 'aria-label': 'Name der neuen Gruppe', required: true });
 
   show(
-    h('div', { class: 'quick' }, button('Neues Wort', quickAdd, 'primary')),
+    shared?.notice ? h('p', { class: 'problem' }, shared.notice) : null,
+    shared?.offer ? offerPanel() : null,
+    h('div', { class: 'quick' }, button('Neues Wort', tried(quickAdd), 'primary')),
     state.groups.map(groupPanel),
     mistakes.length ? h('section', { class: 'panel' },
       h('h2', {}, 'Meine Fehler'),
@@ -102,24 +122,57 @@ function showHome() {
       h('div', { class: 'row' }, button('Fehler üben', () => startSession('Meine Fehler', mistakes)))) : null,
     h('form', {
       class: 'row',
-      onsubmit: async (e) => { e.preventDefault(); const g = await run('addGroup', { name: newGroup.value }); showGroup(g.id); },
+      onsubmit: tried(async (e) => { e.preventDefault(); const g = await run('addGroup', { name: newGroup.value }); showGroup(g.id); }),
     }, newGroup, h('button', {}, 'Anlegen')),
     h('footer', {},
-      h('p', { class: 'muted' }, 'Dein Lernstand liegt nur auf diesem Gerät.'),
-      h('div', { class: 'row' }, button('Sichern', backup, 'link'), button('Wiederherstellen', () => fileInput.click(), 'link')),
+      h('p', { class: 'muted' }, !shared ? 'Dein Lernstand liegt nur auf diesem Gerät.'
+        : shared.local ? 'Dein Lernstand liegt auf diesem PC. Verbundene Geräte nutzen denselben.' : 'Dein Lernstand liegt auf deinem PC.'),
+      h('div', { class: 'row' }, button('Sichern', tried(backup), 'link'), button('Wiederherstellen', () => fileInput.click(), 'link'),
+        shared?.local ? button('Handy verbinden', tried(showDevices), 'link') : null),
       fileInput));
   redraw = showHome;
 }
 
 // Im Alltag gelernte Woerter landen ohne Umweg in der Gruppe "Alltag".
 async function quickAdd() {
-  const group = state.groups.find((g) => g.name === 'Alltag') ?? await run('addGroup', { name: 'Alltag' });
+  const alltag = ({ groups }) => groups.find((g) => g.name === 'Alltag');
+  const group = alltag(state) ?? await store.update((draft) => alltag(draft) ?? commands.addGroup.run(draft, { name: 'Alltag' }));
   showForm(group.id);
+}
+
+const size = ({ cards, log }) => `${cards.length} Karten, ${log.length} Antworten`;
+const refusedText = (n) => (n ? `${n === 1 ? 'Ein eigenes Foto oder Video konnte' : `${n} eigene Fotos oder Videos konnten`} nicht übernommen werden (Format oder Größe). Die Karten sind da.` : '');
+
+// In diesem Browser liegt noch ein eigener Stand, der nie in den gemeinsamen gekommen ist.
+function offerPanel() {
+  const { offer } = shared;
+  return h('section', { class: 'panel' },
+    h('h2', {}, 'Alter Lernstand in diesem Browser'),
+    h('p', {}, `Hier liegen noch ${size(offer)}. Der gemeinsame Stand hat ${size(state)}.`),
+    h('div', { class: 'row' },
+      button('Alten Stand übernehmen', tried(async () => {
+        if (!confirm(`Den gemeinsamen Lernstand (${size(state)}) durch den alten aus diesem Browser (${size(offer)}) ersetzen? Das gilt für PC und Handy. Vorher entsteht auf dem PC eine Sicherungskopie.`)) return;
+        const { moveIn } = await import('./shared.js');
+        const { refused } = await moveIn({ shared: shared.backend, own: store.own, state: offer, save: store.replace });
+        shared = { ...shared, offer: null, notice: refusedText(refused) };
+        showHome();
+      })),
+      button('Nicht mehr fragen', tried(async () => {
+        await store.own.markMoved();
+        shared = { ...shared, offer: null };
+        showHome();
+      }))));
+}
+
+async function showDevices() {
+  const { devicesView } = await import('./devices.js');
+  show(h('div', { class: 'bar' }, button('Zurück', showHome, 'link')), devicesView());
+  redraw = () => {}; // aktualisiert sich selbst
 }
 
 async function backup() {
   const link = h('a', {
-    href: URL.createObjectURL(await store.exportBackup(state)),
+    href: URL.createObjectURL(await store.exportBackup()),
     download: `portugues-sicherung-${new Date().toISOString().slice(0, 10)}.json`,
   });
   link.click();
@@ -129,9 +182,11 @@ async function restore(file) {
   if (!file) return;
   try {
     const data = await store.readBackup(file);
-    if (!confirm(`Sicherung mit ${data.state.cards.length} Karten laden? Der jetzige Stand wird ersetzt.`)) return;
-    await store.restoreBackup(data);
-    state = data.state;
+    if (!confirm(shared
+      ? `Sicherung laden (${size(data.state)})? Sie ersetzt den gemeinsamen Lernstand für PC und Handy (${size(state)}). Vorher entsteht auf dem PC eine Sicherungskopie.`
+      : `Sicherung mit ${data.state.cards.length} Karten laden? Der jetzige Stand wird ersetzt.`)) return;
+    const refused = await store.restoreBackup(data);
+    if (shared) shared.notice = refusedText(refused);
     showHome();
   } catch (error) {
     alert(`Wiederherstellen ging nicht: ${error.message}`);
@@ -172,23 +227,32 @@ function showCard(session) {
   async function check(e) {
     e.preventDefault();
     if (result) return showCard({ ...session, queue: nextQueue(session.queue, result.correct) });
-    if (!state.cards.includes(card)) return showCard(session);
+    if (!state.cards.some((c) => c.id === card.id)) return showCard(session);
     if (!input.value.trim()) return input.focus();
     submit.disabled = true;
-    result = await run('submitAnswer', { cardId: card.id, answer: input.value });
-    submit.disabled = false;
+    try {
+      result = await run('submitAnswer', { cardId: card.id, answer: input.value });
+    } catch (error) {
+      if (!state.cards.some((c) => c.id === card.id)) return showCard(session); // inzwischen am anderen Geraet geloescht
+      solution.className = 'solution wrong';
+      solution.replaceChildren(h('p', {}, `Nicht gespeichert: ${error.message}`));
+      return;
+    } finally {
+      submit.disabled = false;
+    }
+    const { pt, de } = result.card;
     submit.textContent = 'Weiter';
     input.readOnly = true;
     solution.className = `solution ${result.correct ? 'right' : 'wrong'}`;
     solution.replaceChildren(...[
       h('p', { class: 'verdict' }, result.correct ? 'Richtig' : 'Noch nicht richtig'),
-      h('div', { class: 'word' }, h('strong', { lang: 'pt-BR' }, card.pt), button('🔊 Anhören', () => speak(card.pt))),
-      h('p', {}, card.de),
+      h('div', { class: 'word' }, h('strong', { lang: 'pt-BR' }, pt), button('🔊 Anhören', () => speak(pt))),
+      h('p', {}, de),
       speechProblem() ? h('p', { class: 'muted' }, speechProblem()) : null,
       creditNode(card.media?.credit),
     ].filter(Boolean));
     root.scrollTo(0, root.scrollHeight); // "Weiter" soll neben dem Chat sichtbar sein; ohne Chat scrollt root nicht
-    speak(card.pt);
+    speak(pt);
   }
 
   show(
@@ -206,6 +270,7 @@ function showGroup(groupId) {
   const group = state.groups.find((g) => g.id === groupId);
   if (!group) return showHome();
   const cards = cardsOf(groupId);
+  const base = state;
   show(
     h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
     h('h2', {}, group.name),
@@ -215,11 +280,12 @@ function showGroup(groupId) {
         mediaNode(card.media),
         h('span', {}, h('strong', {}, card.pt), h('small', {}, card.de)),
         h('small', {}, card.level < MASTERED ? `Level ${card.level}` : 'Sitzt'))))),
-    button('Gruppe löschen', async () => {
+    button('Gruppe löschen', tried(async () => {
       if (!confirm(`Gruppe "${group.name}" mit ${cards.length} Karten löschen? Das kann man nicht rückgängig machen.`)) return;
-      await run('removeGroup', { groupId });
-      showHome();
-    }, 'link danger'));
+      if (!await edit(base, 'removeGroup', { groupId })) return showHome();
+      showGroup(groupId);
+      alert(`In "${group.name}" sind inzwischen neue Karten. Diese und die Gruppe sind noch da.`);
+    }), 'link danger'));
   redraw = () => showGroup(groupId);
 }
 
@@ -236,6 +302,7 @@ async function shrink(file, max = 1000) {
 const isVideo = (nameOrType) => /^video\/|\.(mp4|webm|mov)(\?|$)/i.test(nameOrType);
 
 function showForm(groupId, card = null, saved = '') {
+  let base = state;
   let media = card?.media ?? null;
   let file = null;
   let previewUrl = null;
@@ -350,7 +417,17 @@ function showForm(groupId, card = null, saved = '') {
         media = { type: media.type, blobId };
         file = null;
       }
-      await run('saveCard', { id: card?.id, groupId: group.value, pt: pt.value, de: de.value, media, hint: hint.checked });
+      const fields = { id: card?.id, groupId: group.value, pt: pt.value, de: de.value, media, hint: hint.checked };
+      if (!card) await run('saveCard', fields);
+      else if (await edit(base, 'saveCard', fields)) {
+        // Eingaben stehen lassen. Erst ein zweites Speichern ueberschreibt, was jetzt dort steht.
+        base = state;
+        const other = state.cards.find((c) => c.id === card.id);
+        message.textContent = other
+          ? `Diese Karte wurde inzwischen auch woanders geändert. Dort steht jetzt: ${other.pt} - ${other.de}. Noch einmal "Speichern" übernimmt deine Eingaben.`
+          : 'Diese Karte wurde inzwischen gelöscht.';
+        return;
+      }
     } catch (error) {
       message.textContent = `Speichern ging nicht: ${error.message}`;
       return;
@@ -378,11 +455,11 @@ function showForm(groupId, card = null, saved = '') {
       h('div', { class: 'row' },
         h('button', { class: 'primary', value: 'save' }, 'Speichern'),
         card ? null : h('button', { value: 'another' }, 'Speichern und nächste')),
-      card ? button('Karte löschen', async () => {
+      card ? button('Karte löschen', tried(async () => {
         if (!confirm(`Karte "${card.pt}" löschen?`)) return;
-        await run('removeCard', { id: card.id });
+        await edit(base, 'removeCard', { id: card.id });
         showGroup(groupId);
-      }, 'link danger') : null));
+      }), 'link danger') : null));
   if (!card) pt.focus();
 }
 
@@ -405,32 +482,77 @@ applyTheme();
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 
+// Zeichnet neu, was sich geaendert haben kann.
+function refresh() {
+  // Halb Getipptes nicht wegwerfen.
+  if (!redraw || [...root.querySelectorAll('input:not([type=file])')].some((i) => i.value)) return;
+  const top = root.scrollTop;
+  redraw();
+  root.scrollTop = top;
+}
+
+const failed = (error) => show(h('p', { class: 'problem' }, `Die App kann nicht starten: ${error.message}`), button('Nochmal versuchen', () => location.reload()));
+
+async function start() {
+  const access = await coachAvailable();
+  if (access?.gone && (await store.own.peek()).moved) {
+    // Diese Seite kam aus dem Speicher des Browsers. Mit der alten Reserve weiterzulernen, gaebe zwei Staende.
+    throw new Error('Dein Lernstand liegt beim Programm auf diesem PC, und das läuft gerade nicht. Bitte starte es.');
+  }
+  if (access?.local === undefined) {
+    store.use(store.own, await store.own.load());
+    return showHome();
+  }
+  if (!access.paired) {
+    const { pairView } = await import('./devices.js');
+    return show(pairView(() => start().catch(failed)));
+  }
+  await startShared(access);
+  await startChat(access).catch(console.warn);
+}
+
+async function startShared({ local }) {
+  const { createShared, moveIn, openShared } = await import('./shared.js');
+  const backend = createShared();
+  const begin = ({ state: opened, offer = null, refused = 0 }) => {
+    store.use(backend, opened);
+    shared = { local, backend, offer, notice: refusedText(refused) };
+    showHome();
+  };
+  const found = await openShared({ shared: backend, own: store.own, fresh: store.freshState, local });
+  if (!found.missing) begin(found);
+  else {
+    const reserve = found.reserve ?? store.freshState();
+    await new Promise((resolve) => show(h('section', { class: 'panel' },
+      h('h2', {}, 'Der gemeinsame Lernstand fehlt'),
+      h('p', {}, 'Die Datei stand.json im Ordner .portugues-trainer auf diesem PC ist weg. Hast du sie verschoben, lege sie zurück und lade die Seite neu.'),
+      h('p', {}, `Sonst kannst du mit ${found.reserve ? 'dem alten Stand aus diesem Browser' : 'den Startkarten'} neu beginnen (${size(reserve)}).`),
+      h('div', { class: 'row' }, button('Neu laden', () => location.reload(), 'primary'),
+        button('Neu beginnen', tried(async () => { begin(await moveIn({ shared: backend, own: store.own, state: reserve })); resolve(); }))))));
+  }
+
+  // Zurueck auf der Seite: zeigen, was inzwischen am anderen Geraet passiert ist.
+  const comeBack = async () => {
+    if (!document.hidden && await store.sync().catch(console.warn)) refresh();
+  };
+  document.addEventListener('visibilitychange', comeBack);
+  window.addEventListener('focus', comeBack);
+}
+
 // Der Assistent erscheint nur, wenn die App vom lokalen Programm (tools/coach) kommt.
-async function startChat() {
-  if (!await coachAvailable()) return;
+async function startChat({ local }) {
   const { createChat } = await import('./chat.js');
   const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
   if (fromLogin) history.replaceState(null, '', './');
   createChat({
     getState: () => state,
-    save: store.saveState,
+    update: store.update,
+    sync: store.sync,
     openGroup: showGroup,
     startSession: (title, cardIds) => startSession(title, state.cards.filter((c) => cardIds.includes(c.id))),
     isBusy: () => !redraw,
-    refresh() {
-      // Halb Getipptes nicht wegwerfen.
-      if (!redraw || [...root.querySelectorAll('input:not([type=file])')].some((i) => i.value)) return;
-      const top = root.scrollTop;
-      redraw();
-      root.scrollTop = top;
-    },
-  }, { open: fromLogin });
+    refresh,
+  }, { open: fromLogin, local });
 }
 
-store.loadState()
-  .then((loaded) => {
-    state = loaded;
-    showHome();
-    startChat().catch(console.warn);
-  })
-  .catch((error) => show(h('p', {}, `Die App kann nicht starten: ${error.message}`)));
+start().catch(failed);

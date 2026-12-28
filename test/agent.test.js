@@ -33,7 +33,15 @@ function setup(rounds, { confirm = async () => true, state = base(), save = asyn
     },
     findImages: async (terms) => terms.map((term) => ({ term, images: term === 'nichts' ? [] : [{ title: `${term}.jpg`, about: '', media: picture(term) }] })),
     getState: () => state,
-    save: async (s) => { await save(s); seen.saved += 1; },
+    // wie store.js: auf einer Kopie, die erst nach dem Speichern gilt
+    update: async (action) => {
+      const next = structuredClone(state);
+      const result = action(next);
+      await save(next);
+      seen.saved += 1;
+      Object.assign(state, next);
+      return result;
+    },
     confirm: async (question) => { seen.questions.push(question); return confirm(question); },
     onStep: (text) => seen.steps.push(text),
   });

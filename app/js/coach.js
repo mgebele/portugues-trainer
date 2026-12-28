@@ -1,27 +1,59 @@
 // Verbindung zum lokalen Programm (tools/coach). Das gibt es nur, wenn die App von dort kommt.
+const GONE = 'Das Programm auf dem PC antwortet nicht. Läuft es noch?';
+
+// Abbruch durch den Nutzer weitergeben, Zeitablauf verstaendlich melden.
+function throwIfStopped(signal) {
+  if (signal?.reason?.name === 'TimeoutError') throw new Error(GONE);
+  signal?.throwIfAborted();
+}
+
+async function send(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch {
+    throwIfStopped(options.signal);
+    throw new Error(GONE);
+  }
+}
+
+async function failed(response) {
+  const { error, code } = await response.json().catch(() => ({}));
+  // Das Geraet wurde am PC entfernt: Die neu geladene Seite fragt nach einem Code.
+  if (code === 'pairing') globalThis.location?.reload();
+  return Object.assign(new Error(error ?? 'Das Programm auf dem PC antwortet nicht.'), { status: response.status, code });
+}
 
 // Immer POST: So kommt nie eine Antwort aus dem Speicher des Service Workers.
 export async function callCoach(action, data = {}, signal) {
-  let response;
-  try {
-    response = await fetch(`./coach/${action}`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal,
-    });
-  } catch {
-    signal?.throwIfAborted();
-    throw new Error('Das Programm auf dem PC antwortet nicht. Läuft es noch?');
-  }
-  const result = await response.json().catch(() => ({}));
-  signal?.throwIfAborted();
-  if (!response.ok) throw Object.assign(new Error(result.error ?? 'Das Programm auf dem PC antwortet nicht.'), { status: response.status });
+  const response = await send(`./coach/${action}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), signal,
+  });
+  const result = response.ok ? await response.json().catch(() => null) : await failed(response);
+  throwIfStopped(signal);
+  if (!result) throw new Error(GONE); // Verbindung mitten in der Antwort weg
+  if (result instanceof Error) throw result;
   return result;
 }
 
+// Eigenes Foto vom PC, null wenn es fehlt.
+export async function coachMedia(id, signal) {
+  const response = await send(`./coach/media/${encodeURIComponent(id)}`, { signal });
+  if (response.ok) return response.blob().catch(() => { throw new Error(GONE); });
+  if (response.status === 404 || response.status === 400) return null;
+  throw await failed(response);
+}
+
+// Nur diese Adressen koennen das Programm sein: der PC selbst oder ein privates Netz. Die Seite im Internet fragt nie.
+const isNear = (hostname) => /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(hostname ?? '');
+
+// false: kein Programm. { gone }: nicht erreichbar, die Seite kam aus dem Speicher des Browsers.
+// Sonst { local, paired }: am PC selbst? mit dem PC verbunden?
 export async function coachAvailable(hostname = globalThis.location?.hostname) {
-  if (hostname !== 'localhost' && hostname !== '127.0.0.1') return false;
+  if (!isNear(hostname)) return false;
   try {
-    return typeof (await callCoach('status')).signedIn === 'boolean';
-  } catch {
-    return false;
+    const access = await callCoach('access');
+    return typeof access.local === 'boolean' && access;
+  } catch (error) {
+    return error.message === GONE && { gone: true };
   }
 }

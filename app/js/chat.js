@@ -7,8 +7,9 @@ import { findImages } from './images.js';
 const TIPS = 'Sieh dir meine Fehler und meine letzten Antworten an. Erkläre die wichtigsten Fehler mit einer Merkhilfe, gib mir 2 bis 4 Tipps und nenne 5 bis 10 Karten, die ich morgen üben sollte.';
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-// app: { getState, save, refresh, openGroup(id), startSession(title, cardIds), isBusy() }
-export function createChat(app, { open = false } = {}) {
+// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), isBusy() }
+// local: laeuft am PC selbst. Nur dort kann man sich an- und abmelden.
+export function createChat(app, { open = false, local = true } = {}) {
   let running = null; // AbortController des laufenden Auftrags
   let model = '';
 
@@ -41,7 +42,7 @@ export function createChat(app, { open = false } = {}) {
       model = result.model;
       return result.output;
     },
-    findImages, confirm, getState: app.getState, save: app.save,
+    findImages, confirm, getState: app.getState, update: app.update,
     onStep: (text) => {
       const list = log.querySelector('.steps:last-child') ?? add(h('ul', { class: 'steps', 'aria-live': 'off' }));
       list.append(h('li', {}, text));
@@ -75,6 +76,7 @@ export function createChat(app, { open = false } = {}) {
     showComposer();
     let result, problem;
     try {
+      await app.sync(); // auch das kennen, was eben am anderen Geraet gelernt wurde
       result = await agent.send(text.trim(), running.signal);
     } catch (error) {
       problem = running.signal.aborted ? new Error('Abgebrochen. Es wurde nichts geändert.') : error;
@@ -161,12 +163,12 @@ export function createChat(app, { open = false } = {}) {
   const account = () => h('div', { class: 'account' },
     h('span', {}, `Nutzt dein ChatGPT-Abo${model ? ` (${model})` : ''}. Kann Fehler enthalten.`),
     h('a', { href: 'https://chatgpt.com/settings/usage', target: '_blank', rel: 'noopener' }, 'Nutzung verwalten'),
-    button('Abmelden', async () => {
+    local && button('Abmelden', async () => {
       running?.abort();
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten und Antworten gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder bleiben hier.');
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten und Antworten gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht.');
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);
@@ -185,6 +187,11 @@ export function createChat(app, { open = false } = {}) {
     }
     const message = problem || state.message;
     const warning = message ? [h('p', { class: 'problem' }, message)] : [];
+    if (!local && !(state.signedIn && state.plan)) {
+      return foot.replaceChildren(...warning,
+        h('p', {}, 'Melde dich zuerst am PC an: Öffne dort die App und wähle beim Assistenten "Mit ChatGPT anmelden". Danach geht es hier weiter.'),
+        button('Nochmal prüfen', () => refresh(), 'primary'), privacy());
+    }
     if (!state.signedIn) {
       return foot.replaceChildren(...warning,
         h('p', {}, 'Mit deinem ChatGPT-Konto legt der Assistent Karten an, erklärt Fehler und stellt Lernrunden zusammen.'),

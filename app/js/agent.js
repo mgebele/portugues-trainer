@@ -200,8 +200,9 @@ const textOf = (output) => output.filter((item) => item.type === 'message')
 
 // ask({ instructions, input, tools }, signal) liefert die Ausgabe des Modells als Liste. Nur diese Funktion kennt den
 // Anbieter. Die Eintraege haben die Form der OpenAI Responses API: message, function_call, reasoning.
+// update(action): fuehrt action auf dem neuesten Stand aus und speichert, siehe store.js.
 // findImages: siehe images.js. confirm(frage) -> true oder false. onStep(text): was gerade passiert.
-export function createAgent({ ask, findImages, getState, save, confirm, onStep = () => {} }) {
+export function createAgent({ ask, findImages, getState, update, confirm, onStep = () => {} }) {
   let history = [];
 
   async function execute(job, call) {
@@ -219,15 +220,11 @@ export function createAgent({ ask, findImages, getState, save, confirm, onStep =
   }
 
   async function commit(changes) {
-    const state = getState();
-    const skipped = applyChanges(state, changes);
     try {
-      await save(state);
+      return await update((state) => applyChanges(state, changes));
     } catch (error) {
-      applyChanges(state, invert(changes));
       throw new Error(`Speichern ging nicht: ${error.message}`);
     }
-    return skipped;
   }
 
   return {
