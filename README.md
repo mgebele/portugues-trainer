@@ -56,18 +56,39 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
   Bilder und legt alles an. "Rückgängig" nimmt den ganzen Auftrag zurück, solange die Seite offen ist.
 - **Fragen und üben:** Er erklärt Fehler aus den echten Antworten und startet Lernrunden. "Tipps zu meinen Fehlern"
   ist ein fertiger Auftrag dafür.
-- **Löschen** nur nach einer Rückfrage je Karte oder Gruppe.
+- **Löschen** nur nach einer Rückfrage je Karte oder Gruppe. Notizen kann er nicht löschen.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
-  Fälligkeit, Fehler, Antworten und Sätze. Keine eigenen Bilder. Suchbegriffe für Bilder gehen an Wikimedia.
+  Fälligkeit, Fehler, Antworten, Sätze und Notizen. Keine eigenen Bilder. Suchbegriffe für Bilder gehen an Wikimedia.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
+- **Auch von selbst:** Sobald man angemeldet ist, gehen beim ersten Öffnen am Tag (Tagesplan), nach falschen Antworten
+  (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze und Notizen an OpenAI, ohne dass
+  man etwas antippt.
 - **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/modell.mjs`). Fehlt es, kommt eine Meldung und
   es wird kein anderes genommen.
 - **Zugangsdaten** bleiben im Arbeitsspeicher. Nach einem Neustart ist eine neue Anmeldung nötig.
 - **Kennungen:** `~/.portugues-trainer/coach.json` enthält drei nicht geheime Kennungen: dieser PC, die Verbindung zu
   ChatGPT und das Konto dazu. Für ein anderes Konto diese Datei löschen und neu anmelden.
 - Technik: [Sign in with ChatGPT für lokale Projekte](https://developers.openai.com/siwc/token-sharing-open-source).
+
+## Tagesplan, Erklärung und Notizen
+
+Nur mit dem Programm auf dem PC und angemeldet. Sonst bleibt alles wie ohne Assistent.
+
+- **Heute:** Beim ersten Öffnen am Tag schlägt der Assistent oben auf der Startseite eine Runde vor, mit kurzem Grund.
+  "Los" startet sie, "Neu planen" fragt noch einmal. Ganz geschafft steht dort "Für heute geschafft". PC und Handy zeigen
+  denselben Plan (`plan` im Lernstand). Haben beide gleichzeitig geplant, gilt der zuerst gespeicherte.
+- **Zur Wahl** stehen nur fällige Karten und Karten mit Fehlern, höchstens 120. Eine Runde hat 5 bis 20 davon. Die App
+  prüft die Antwort, fragt bei Unbrauchbarem einmal neu und meldet dann "Nochmal versuchen". Ist nichts fällig und gab es
+  keine Fehler, wird nicht gefragt.
+- **Beim Üben:** Nach einer falschen Antwort kommt unter "Weiter" eine kurze Erklärung nach, auch in Runden ohne Plan.
+  Weitergehen bricht sie ab. Gleiche Karte und gleiche Eingabe werden nicht neu gefragt, solange die Seite offen ist.
+- **Nach der Runde:** Gab es Fehler, folgt eine Auswertung mit höchstens einer neuen Notiz und bis zu drei Vorschlägen für
+  Karten. "Diese Karten anlegen" gibt den Auftrag an den Chat, mit Bildern und "Rückgängig".
+- **Notizen** stehen unten auf der Startseite und sind einzeln löschbar. Höchstens 20 zu je 300 Zeichen (`notes`), die
+  ältesten fallen weg. Der nächste Tagesplan richtet sich danach. Im Chat geht auch "merk dir, dass ich im März reise".
+- Level, Fälligkeit und richtig oder falsch entscheidet weiter nur `learn.js`. Die Erklärung ist nur Text.
 
 ## Ganze Sätze üben
 
@@ -143,6 +164,10 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
 | `app/js/changes.js` | Änderungen eines Auftrags übernehmen und zurücknehmen |
 | `app/js/chat.js` | Chat |
+| `app/js/ask.js` | strukturierte Antworten vom Modell: prüfen, einmal wiederholen |
+| `app/js/plan.js` | Tagesplan: Kandidaten, Anfrage, einmal am Tag |
+| `app/js/review.js` | Erklärung eines Fehlers, Auswertung nach der Runde |
+| `app/js/tutor-view.js` | Oberfläche dazu und Notizen |
 | `app/js/sentences.js` | ganze Sätze: Anfragen an das Modell, Prüfung der Antworten, Runde |
 | `app/js/sentences-view.js` | Oberfläche der Satzübung und des Satztests |
 | `app/js/satztest.js` | 20 Testsätze und Auswertung |
@@ -159,6 +184,9 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
   bis eine Antwort kommt. Das passiert auf einer Kopie des Lernstands.
 - **Werkzeuge:** eine Auswahl der `commands` (`description`, `params`, `run(state, args)`), dazu Bildersuche und
   Lernrunde. Parameter werden vor dem Ausführen geprüft. Bilder wählt das Modell nur per Kennung aus der Suche.
+  Notizen darf es lesen und schreiben (`getNotes`, `addNote`), nicht löschen. Tagesplan speichern ist kein Werkzeug.
+- **Einzelfragen:** Plan, Erklärung, Auswertung und Sätze sind je eine Anfrage mit genau einem Werkzeug (`ask.js`).
+  Die App prüft jedes Feld, bevor sie etwas zeigt oder speichert.
 - **Anbieter:** steckt hinter einer Funktion, `ask({ instructions, input, tools }, signal)` in `chat.js`. Sie liefert
   die Ausgabe des Modells in der Form der OpenAI Responses API. Für einen anderen Anbieter wird nur sie getauscht.
 - **Schlüssel:** Der Zugangsschlüssel des Anbieters gehört auf einen kleinen Server, nie in die App.
