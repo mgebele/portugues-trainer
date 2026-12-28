@@ -392,6 +392,12 @@ damit einen echten Bezug.
 **Schon da:** Im Chat merkt sich der Assistent etwas auf Zuruf ("merk dir, dass ich im März reise") und nutzt es im
 Tagesplan. Satzübungen und neue Karten nutzen diese Notizen noch nicht. PT-10 bringt Fotos aus dem Alltag dazu.
 
+**Frage des Nutzers vom 2026-12-28: Darf die App nutzen, was ChatGPT über ihn weiß?** Nein. Die Anmeldung und die Nutzung
+des Abos geben laut OpenAI keinen Zugriff auf Gespräche oder Erinnerungen, und es gibt dafür keine Einstellung
+([Anleitung für Entwickler](https://developers.openai.com/siwc/token-sharing-open-source),
+[Hilfe](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)). Umweg: Der
+Nutzer lässt sich in ChatGPT einen Steckbrief schreiben, streicht Privates und fügt ihn in unsere App ein.
+
 **Vorschlag für den ersten Schritt (Empfehlung, keine Entscheidung):** ein kurzes Tagebuch. Der Nutzer schreibt zwei
 Sätze auf Deutsch über seinen Tag. Der Assistent macht daraus drei bis fünf passende Karten und eine Satzübung.
 
