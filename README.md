@@ -18,7 +18,8 @@ Dann http://localhost:8766/ öffnen. Port 8765 gehört dem Programm auf dem PC.
 https://mgebele.github.io/portugues-trainer/ in Chrome öffnen, Menü mit den drei Punkten,
 "Zum Startbildschirm hinzufügen" bzw. "App installieren".
 
-Jeder Stand auf `main` wird nach bestandenen Tests automatisch veröffentlicht (`.github/workflows/pages.yml`).
+Jeder Stand auf `main` wird nach bestandenen Tests automatisch veröffentlicht (`.github/workflows/pages.yml`). Pull Requests
+laufen durch dieselben Tests, ohne Veröffentlichung.
 
 ## Lernregeln
 
@@ -31,7 +32,8 @@ Jeder Stand auf `main` wird nach bestandenen Tests automatisch veröffentlicht (
 - **Termin ändern:** Beim Bearbeiten einer Karte steht "Nächster Termin" (heute bis in 365 Tagen), auch ohne Assistent.
   Das Level bleibt. Vorziehen beschleunigt nichts: Richtig vor dem Termin der festen Regel, behält die Karte ihr Level und
   kommt an diesem Termin wieder.
-- Akzente, Artikel, Großschreibung und Satzzeichen sind egal.
+- Akzente, Artikel, Großschreibung und Satzzeichen sind egal. Trifft die Antwort mit ihren Akzenten genau ein anderes
+  Wort der eigenen Karten ("avó" statt "avô"), gilt sie als richtig, und die App weist darauf hin.
 
 ## Memory
 
@@ -154,7 +156,8 @@ Ohne dieses Programm fehlt alles, was ChatGPT braucht: Chat, Tagesplan, Erkläru
   ein neues kommt oder die Nachricht aus dem Verlauf fällt. Personen werden nicht erkannt oder benannt.
 - **Termine:** "Frag mich die Essenswörter vor Freitag noch einmal" setzt Termine. Das Level ändert er nie.
 - **Lernakte:** Er liest, ergänzt und ändert sie. Die Einträge des Nutzers ändert er nur nach Rückfrage, Löschen immer.
-- **Löschen** nur nach einer Rückfrage je Karte, Gruppe oder Eintrag.
+- **Löschen** nur nach einer Rückfrage je Karte, Gruppe oder Eintrag. Ändert ein Auftrag mehr als 10 vorhandene Karten,
+  fragt die App vorher einmal. Bei Nein bleiben sie, Neues entsteht trotzdem.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
@@ -280,6 +283,7 @@ Kommt die App vom Programm, liegt der Lernstand auf dem PC und gilt für PC und 
 
 Der Code gilt 10 Minuten, für ein Gerät und höchstens 5 Eingaben. Einen neuen gibt es am PC in der App unter
 "Handy verbinden". Dort stehen auch die verbundenen Geräte, und man kann sie entfernen.
+Nach 90 Tagen ohne Nutzung braucht ein Gerät einen neuen Code.
 
 **Lernstand vom Handy mitbringen:** Auf der bisherigen Seite (github.io) am Handy "Sichern", dann auf der neuen Adresse
 "Wiederherstellen" und die Datei wählen. Das ersetzt den gemeinsamen Stand für beide Geräte, die App fragt vorher.
@@ -308,7 +312,7 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/speech.js` | Aussprache |
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
 | `app/js/images.js` | freie Bilder von Wikimedia, Zeichnungen von ARASAAC |
-| `app/js/app.js`, `dom.js` | Oberfläche |
+| `app/js/app.js`, `dom.js`, `theme.js` | Oberfläche. Die Seite erlaubt nur Skripte aus `app/` (`index.html`) |
 | `app/sw.js` | Offline-Betrieb: erst das Netz, nach 4 Sekunden ohne Antwort die gespeicherte Fassung |
 | `app/js/memory.js` | Memory: Regeln ohne Oberfläche und Zeitgeber |
 | `app/js/memory-view.js` | Memory: Bereich auf der Startseite und Spiel |

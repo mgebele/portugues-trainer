@@ -51,6 +51,15 @@ export function isCorrect(expected, answer) {
   return first !== '' && right.includes(first) && rest.every((side) => right.includes(side) || (right.length > 1 && /^[ao]?$/.test(side)));
 }
 
+// Akzente zaehlen nicht, aber "avó" statt "avô" ist ein anderes Wort: Liefert die Karte, die der Lerner damit genau
+// getroffen hat, sonst undefined. Ohne Akzente getippt heisst nur bequem, nicht verwechselt.
+export function mixedUp(cards, card, answer) {
+  const typed = forms(String(answer)).map((form) => (form.word === form.plain ? '' : form.word)).filter(Boolean);
+  const has = (pt, word) => forms(pt).some((form) => form.word === word);
+  const wrong = typed.filter((word) => !has(card.pt, word));
+  return cards.find((other) => other.id !== card.id && wrong.some((word) => has(other.pt, word)));
+}
+
 // Gelernte Karten mit due 0 (aus aelteren Staenden) haben keinen Termin.
 export function isDue(card, now) {
   return card.due <= now && (card.level < MASTERED || card.due > 0);

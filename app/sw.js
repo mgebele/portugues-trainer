@@ -5,7 +5,7 @@ const PATIENCE = 4000; // ms ohne Antwort, dann gilt das Netz als schlecht
 const PAUSE = 30_000; // so lange kommt danach alles gleich aus dem Speicher
 let slowUntil = 0;
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png',
-  'js/app.js', 'js/commands.js', 'js/learn.js', 'js/store.js', 'js/speech.js', 'js/seed.js', 'js/dictionary.js', 'js/coach.js',
+  'js/theme.js', 'js/app.js', 'js/commands.js', 'js/learn.js', 'js/store.js', 'js/speech.js', 'js/seed.js', 'js/dictionary.js', 'js/coach.js',
   'js/dom.js', 'js/images.js', 'js/changes.js', 'js/record-view.js', 'js/memory.js', 'js/memory-view.js',
   'js/profile.js', 'js/placement-view.js',
   'js/progress-view.js', 'js/coverage.js', 'js/haeufig.js'];

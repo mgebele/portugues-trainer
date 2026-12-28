@@ -25,8 +25,8 @@
 | PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | du hast ein Gespräch in der App geführt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | mittel | Nutzer redet mit Ana und prüft die Auswertung |
 | PT-22 | Startseite aufräumen | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Der Nutzer entscheidet |
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
-| PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | VORSCHLAG | wartet auf Freigabe | klein | Der Nutzer entscheidet |
-| PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | VORSCHLAG | wartet auf Freigabe | klein | Der Nutzer entscheidet |
+| PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
+| PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -1035,6 +1035,10 @@ darunter zum Beispiel "Achtung: avó heißt Oma". Eine Antwort ganz ohne Akzente
 
 **Nutzen:** Verwechslungen fallen auf, Tippen ohne Akzente bleibt erlaubt. **Aufwand:** klein. **Größtes Risiko:** gering.
 
+**Stand 2026-12-29:** Gebaut. Der Hinweis nennt nur Wörter, zu denen es eine eigene Karte gibt.
+
+ABNAHME-24
+
 ### PT-25: Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme
 
 Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
@@ -1049,3 +1053,14 @@ Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29
 
 **Nutzen:** Ein Missverständnis oder ein Fehler im Code trifft den Lernstand seltener. "Rückgängig" gibt es schon.
 **Aufwand:** klein. **Größtes Risiko:** Zu viele Rückfragen nerven, deshalb nur ab einer festen Zahl von Karten.
+
+**Stand 2026-12-29:** Alle vier Schritte gebaut.
+
+- **Rückfrage:** ab 11 vorhandenen Karten je Auftrag, mit Zahl und Beispielen. Die App zählt selbst, nicht das Modell. Bei
+  Nein bleiben die vorhandenen Karten, Neues entsteht trotzdem.
+- **Grenze:** Termine aus der Auswertung nach einer Runde oder nach einem Gespräch mit Ana fragen nicht. Es sind nur
+  Karten aus dieser Runde, und "Rückgängig" steht daneben.
+- **Geräte:** Die 90 Tage zählen ab der letzten Nutzung, auf einen Tag genau.
+- **Tests bei Pull Requests:** sichtbar, aber nicht erzwungen. `main` hat keinen Branch-Schutz.
+
+ABNAHME-25

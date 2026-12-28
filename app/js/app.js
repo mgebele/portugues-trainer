@@ -1,7 +1,7 @@
 // Oberflaeche. Aendert Daten nur ueber commands (siehe commands.js).
 import { applyChanges, diff } from './changes.js';
 import { commands, everydayGroup, findEveryday } from './commands.js';
-import { MASTERED, day, isDue, sessionCards, nextQueue, startOfDayIn } from './learn.js';
+import { MASTERED, day, isDue, sessionCards, nextQueue, startOfDayIn, mixedUp } from './learn.js';
 import * as store from './store.js';
 import { state } from './store.js'; // immer der aktuelle Stand, nur zum Lesen
 import { speak, speechProblem } from './speech.js';
@@ -358,6 +358,7 @@ function showCard(session) {
       submit.disabled = false;
     }
     const { pt, de } = result.card;
+    const other = result.correct ? mixedUp(state.cards, result.card, input.value) : null;
     session.answers.push({ id: card.id, pt, de, answer: input.value, correct: result.correct });
     submit.textContent = 'Weiter';
     input.readOnly = true;
@@ -366,6 +367,7 @@ function showCard(session) {
       h('p', { class: 'verdict' }, result.correct ? 'Richtig' : 'Noch nicht richtig'),
       h('div', { class: 'word' }, h('strong', { lang: 'pt-BR' }, pt), button('🔊 Anhören', () => speak(pt))),
       h('p', {}, de),
+      other ? h('p', { class: 'mixed' }, 'Achtung: ', h('strong', { lang: 'pt-BR' }, other.pt), ` bedeutet "${other.de}".`) : null,
       speechProblem() ? h('p', { class: 'muted' }, speechProblem()) : null,
       creditNode(card.media?.credit),
     ].filter(Boolean));

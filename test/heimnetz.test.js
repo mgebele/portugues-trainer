@@ -505,3 +505,35 @@ test('Gruppe loeschen nimmt keine Karte mit, die inzwischen woanders liegt', () 
   assert.equal(applyChanges(now, diff(before, after)), 1);
   assert.deepEqual([now.groups.map((g) => g.id), now.cards.map((c) => c.id)], [['h'], ['a']]);
 });
+
+test('Ein Geraet bleibt verbunden, solange man es benutzt, und braucht nach 90 Tagen Pause einen neuen Code', async (t) => {
+  const { pc, phone, pair, clock, dir } = await setup(t);
+  const DAY = 24 * 60 * 60_000;
+  await pc.post('save', { version: null, state: base() });
+  await pair();
+  for (let i = 0; i < 3; i += 1) {
+    clock.now += 89 * DAY;
+    assert.equal((await phone.post('state')).status, 200);
+  }
+  const stored = async () => JSON.parse(await readFile(path.join(dir, 'geraete.json'), 'utf8'));
+  assert.equal((await stored())[0].seen, clock.now);
+
+  clock.now += 90 * DAY;
+  assert.equal((await phone.post('state')).status, 401);
+  assert.deepEqual((await phone.post('access')).json(), { local: false, paired: false });
+  assert.deepEqual((await pc.post('devices')).json().devices, []);
+  await pair();
+  assert.equal((await phone.post('state')).status, 200);
+  assert.equal((await stored()).length, 1); // das abgelaufene ist weg
+});
+
+test('Laesst sich die Nutzung nicht merken, bleibt das Geraet verbunden', async (t) => {
+  const { phone, pair, clock, dir } = await setup(t);
+  await pair();
+  t.mock.method(console, 'error', () => {});
+  await rm(dir, { recursive: true });
+  await writeFile(dir, ''); // eine Datei statt des Ordners: Schreiben scheitert
+  t.after(() => rm(dir, { force: true }));
+  clock.now += 2 * 24 * 60 * 60_000;
+  assert.deepEqual((await phone.post('access')).json(), { local: false, paired: true });
+});
