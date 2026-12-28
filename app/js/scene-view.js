@@ -194,6 +194,7 @@ export function sceneView({ home, busy }) {
       ].filter(Boolean));
       if (turn.hit) {
         progress.value = game.solved;
+        help.hidden = words.hidden = true; // Platz fuer das Urteil
         solution.replaceChildren(h('p', { class: 'muted' }, 'Dein Satz wird geprüft…'));
       } else {
         hearts.replaceChildren(heartRow(game.hearts, true));
@@ -209,7 +210,7 @@ export function sceneView({ home, busy }) {
     }
 
     const form = h('form', { class: 'card', onsubmit: say },
-      h('p', { class: 'task' }, need.task), help, words, input, notes, solution, submit);
+      h('p', { class: 'task' }, need.task), help, words, input, submit, notes, solution); // Urteil unter dem Knopf, damit er bleibt, wo er ist
     draw(
       h('div', { class: 'bar' },
         button('Beenden', home, 'link'),
