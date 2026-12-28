@@ -187,7 +187,8 @@ export function sceneView({ home, busy }) {
       outcome.className = `outcome ${turn.hit ? 'right' : 'wrong'}`;
       outcome.replaceChildren(...[
         h('p', { class: 'verdict' }, text),
-        turn.hit ? null : h('p', {}, `Bei Vovó kam an: "${reaction.heard}"`),
+        turn.hit ? null : h('p', {}, reaction.action === 'versteht_nicht'
+          ? 'Sie weiß nicht, was du möchtest. Ist jedes Wort Portugiesisch?' : `Bei Vovó kam an: "${reaction.heard}"`),
         turn.hit ? null : h('p', { class: 'muted' }, game.hearts
           ? `Ein Herz weg, noch ${game.hearts}. Sag es anders.`
           : 'Das war zu viel: Du kippst vom Stuhl. Vovó fächelt dir Luft zu.'),
