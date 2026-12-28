@@ -3,7 +3,7 @@
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
 | PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
-| PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
+| PT-2 | Überlebens-Spiel: erste Szene am Esstisch | - | Karten üben einzelne Wörter. Im Gespräch muss der Lerner selbst Sätze bilden, und das macht mit einer Geschichte mehr Spaß. | - | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer probiert den Entwurf und gibt den Bau frei |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | du hast den Tagesplan ausprobiert | OFFEN (beide Stufen gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer probiert Tagesplan, Erklärung und Chat mit seinem Konto aus |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast am Handy eine Runde geübt | OFFEN (gebaut, Handy verbunden, Runde am Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer übt eine Runde am Handy und sieht den Stand danach am PC |
@@ -74,7 +74,7 @@ GPT-6 Luna mit wenig Nachdenken, ohne Ausweichen. Urteil des Nutzers zu den Tipp
 
 Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: mittel, teures Modell gewählt und bei der Abnahme übersehen
 
-### PT-2: Spielidee: Überlebens-Simulation mit Figur
+### PT-2: Überlebens-Spiel: erste Szene am Esstisch
 
 Idee des Nutzers vom 2026-12-27. Notiert von: Claude Code, Modell Claude Sonnet 5.6 (claude-sonnet-5-6).
 
@@ -85,7 +85,32 @@ willst. Gelingt das nicht, passiert der Figur etwas, zum Beispiel verdurstet sie
 bewerten, ob der Satz verständlich war, und erklären, was falsch war. Vorschlag: Bei Fehlern bringt die Figur erst das
 Falsche, erst nach mehreren Versuchen geht es schief. Erster Schnitt: eine Szene am Esstisch mit fünf Bedürfnissen.
 
-**Größe:** groß. **Vor dem Start:** Ja des Nutzers, Aufgabe genauer planen und Fragenprobe.
+**Plan für die erste Szene** (Vorschlag, noch nicht freigegeben). Von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6),
+2026-12-28. Ein klickbarer Entwurf mit Stichwörtern statt Modell liegt dem Nutzer vor.
+
+- **Szene:** Essen bei der Familie. Die Oma bedient, der Lerner hat nacheinander fünf Bedürfnisse: Wasser, Gabel, Salz, satt sein und
+  keinen Nachschlag wollen, nach dem Bad fragen. Die Reihenfolge ist fest, die Texte stehen in der App.
+- **Zug:** Der Lerner schreibt einen Satz auf Portugiesisch. Das Modell wählt aus einer festen Liste von etwa 15 Dingen und Handlungen, was die
+  Oma nach genau diesem Satz tun würde, dazu "versteht nichts". Sie bringt, was gesagt wurde, nicht was gemeint war.
+- **Wer entscheidet:** Die App vergleicht die Wahl mit dem Bedürfnis. Passt sie, geht es weiter. Passt sie nicht, erscheint das Falsche
+  auf dem Tisch und ein Herz geht verloren. Das Modell sagt nie "gewonnen" oder "verloren".
+- **Herzen:** drei je Szene, ohne Zeitdruck. Bei null kippt die Figur mit Humor um, die Szene beginnt neu.
+- **Fehler im Satz:** Versteht die Oma ihn trotzdem, kostet das kein Herz. Danach stehen der verbesserte Satz, die Fehler und der
+  Denkfehler da, wie in der Satzübung.
+- **Hilfe:** Hilfswörter auf Knopfdruck, ohne Strafe.
+- **Lernstand:** Sätze kommen wie bei "Ganze Sätze" in `sentences`, damit der Assistent die Fehler kennt. Level und Termine ändern sich nie.
+- **Voraussetzung:** nur mit dem Assistenten. Ohne ihn ist das Spiel nicht zu sehen.
+- **Technik:** eigenes Werkzeug mit der Wahl aus der Liste und den Feldern der Satzprüfung in einer Anfrage. Der Text der Satzprüfung
+  bleibt unverändert, weil er mit dem Satztest gemessen wird. Regeln ohne DOM und mit Tests.
+- **Nicht dabei:** weitere Szenen, Sprechen, Zeitlimit, Punkte, frei erfundene Szenen, erzeugte Bilder.
+
+**Goal (Entwurf):** Regeln getestet, `node --test` grün, ganze Szene im Browser gewonnen und verloren, hell und dunkel, 375 und 1200
+Pixel. Vorab 20 feste Sätze mit dem echten Modell: Die Wahl der Oma stimmt bei mindestens 18. Oder stopp nach 15 Runden.
+
+**Größtes Risiko:** Das günstige Modell errät, was gemeint war, statt zu nehmen, was gesagt wurde. Dann gibt es keine Fehlgriffe
+und keinen Lerneffekt. Deshalb zuerst die 20 Sätze messen, dann die Oberfläche bauen.
+
+**Größe:** mittel. **Vor dem Start:** Ja des Nutzers, danach Fragenprobe.
 
 ### PT-3: Spielidee: gegen andere spielen
 
