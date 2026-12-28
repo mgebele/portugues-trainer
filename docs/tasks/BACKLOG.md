@@ -988,6 +988,7 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 - Fehler bemerken: Mit der fertigen Anweisung verbesserte Ana in zwei Läufen je 4 von 6 falschen Sätzen, davon als Text angezeigt 4 und 3. In
   drei früheren Läufen waren es je 5. Von je 3 richtigen Sätzen verbesserte sie keinen. Dieselben Sätze dienten auch zur Wahl der Einstellung, das
   Ergebnis ist also eher günstig. Die beiden in den letzten Läufen übersehenen Fehler ("Eu tem", "minha irmão") hat die Spracherkennung als richtig gehört.
+- Im letzten Durchlauf war eine Verbesserung selbst falsch: zu "Ontem eu vai ao mercado" schlug Ana "vou" statt "fui" vor.
 - Ohne `BLOCKING` schwieg Ana nach jeder Verbesserung. Die Grenze für das Gedächtnis senkte in einem Vergleich den teuren Tonanteil auf etwa ein Sechstel.
 - Kosten: gut 0,4 USD für alle Messungen, dazu wenige Gratis-Minuten bei Simli. Kurze Gespräche in der App kosteten etwa 0,01 USD.
 
