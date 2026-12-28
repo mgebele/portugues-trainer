@@ -15,7 +15,8 @@ import { createShared, moveIn, openShared } from '../app/js/shared.js';
 
 const HOME = '127.0.0.2'; // steht fuer die Adresse im Heimnetz, ohne echtes Netz
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
-const PROTECTED = ['status', 'respond', 'state', 'save', 'media', 'login', 'logout', 'devices', 'code', 'remove'];
+const PROTECTED = ['status', 'respond', 'state', 'save', 'media', 'login', 'logout', 'devices', 'code', 'remove',
+  'ana-status', 'ana-start', 'ana-finish'];
 
 const base = () => ({
   version: 1,

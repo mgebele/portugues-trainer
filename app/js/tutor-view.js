@@ -7,6 +7,7 @@ import { button, cardOffer, date, h } from './dom.js';
 import { day } from './learn.js';
 import { candidates, createPlanner } from './plan.js';
 import { createExplainer, reviewRound, writeDates, writeEntries } from './review.js';
+import { reviewTalk } from './talk.js';
 
 
 // app: { getState, update, sync, startPlan(plan, cardIds), startSentences(), order(text): false, wenn der Chat noch arbeitet,
@@ -92,8 +93,8 @@ export function createTutor(app) {
 
   // ---------- Nach der Runde ----------
 
-  function suggestions(cards) {
-    return cards.length ? [h('p', { class: 'muted' }, 'Neue Karten, die dazu passen:'), ...cardOffer(cards, app.order)] : [];
+  function suggestions(cards, group) {
+    return cards.length ? [h('p', { class: 'muted' }, 'Neue Karten, die dazu passen:'), ...cardOffer(cards, app.order, group)] : [];
   }
 
   // Wie ein Auftrag im Chat: auf dem Stand vor der Anfrage rechnen und nur den Unterschied uebernehmen.
@@ -127,18 +128,21 @@ export function createTutor(app) {
     return [message, list, undo];
   }
 
-  // Auswertung fuer "Geschafft". Lernakte und Termine werden auch gespeichert, wenn der Nutzer schon weiter ist.
-  function review(answers) {
-    if (!signedIn) return null;
-    const node = h('div', { class: 'review', 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Der Assistent schaut sich die Runde an…'));
+  // Lernakte und Termine werden auch gespeichert, wenn der Nutzer schon weiter ist.
+  // request(stand): die Auswertung. write(draft, ergebnis): was sonst noch festgehalten wird. failed(bereich, fehler): statt der Auswertung. done(): am Ende, so oder so.
+  function evaluate(text, request, { write, failed: refused, done = () => {} }) {
+    const node = h('div', { class: 'review', 'aria-live': 'polite' }, h('p', { class: 'muted' }, text));
     const before = structuredClone(app.getState());
-    reviewRound(ask, before, answers).then(async ({ summary, entries, cards, dates }) => {
+    request(before).then(async (found) => {
+      const { summary, entries, cards, dates, group } = found;
       const failed = (error) => {
         console.warn(error);
         return { result: null, changes: [] };
       };
       const learned = await commit(before, (draft) => writeEntries(draft, entries)).catch(failed);
       const planned = await commit(before, (draft) => writeDates(draft, dates)).catch(failed);
+      if (write) await app.update((draft) => write(draft, found)).catch(console.warn);
+      done();
       app.changed();
       if (!node.isConnected) return;
       // Nur zeigen, was wirklich gilt.
@@ -148,14 +152,36 @@ export function createTutor(app) {
         ...(learned.result?.written ?? []).map((text) => h('p', { class: 'muted' }, `Gemerkt: ${text}`)),
         learned.result?.problem ? h('p', { class: 'problem' }, learned.result.problem) : null,
         ...terms(set, planned.changes),
-        ...suggestions(cards),
+        ...suggestions(cards, group),
       ].filter(Boolean));
     }).catch((error) => {
       console.warn(error);
-      node.remove();
+      done();
+      refused(node, error);
     });
     return node;
   }
 
-  return { today, check, explain, review };
+  // Auswertung fuer "Geschafft". Klappt sie nicht, fehlt sie einfach.
+  function review(answers) {
+    if (!signedIn) return null;
+    return evaluate('Der Assistent schaut sich die Runde an…', (state) => reviewRound(ask, state, answers), { failed: (node) => node.remove() });
+  }
+
+  // Auswertung eines Gespraechs mit Ana, talk wie in state.talks. Nur einmal je Gespraech, sonst stuende alles doppelt in der Lernakte.
+  const reviewing = new Set();
+  function reviewConversation(talk) {
+    const saved = (app.getState().talks ?? []).find((t) => t.id === talk.id)?.summary;
+    if (saved) return h('p', {}, saved);
+    if (reviewing.has(talk.id)) return h('p', { class: 'muted' }, 'Die Auswertung läuft schon. Öffne die Seite gleich noch einmal.');
+    reviewing.add(talk.id);
+    return evaluate('Der Assistent wertet das Gespräch aus…', (state) => reviewTalk(ask, state, talk), {
+      write: (draft, { summary, cards, group }) => commands.summarizeTalk.run(draft, { id: talk.id, summary, cards, group }),
+      done: () => reviewing.delete(talk.id),
+      failed: (node, error) => node.replaceChildren(h('p', { class: 'problem' }, `Die Auswertung ging nicht: ${error.message}`),
+        button('Nochmal auswerten', () => node.replaceWith(reviewConversation(talk)))),
+    });
+  }
+
+  return { today, check, explain, review, reviewConversation };
 }

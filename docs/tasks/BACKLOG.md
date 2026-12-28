@@ -22,7 +22,7 @@
 | PT-18 | Bessere Bilder für Verben: Zeichnungen von ARASAAC | - | Zu Wörtern wie "levar" gab es kein passendes Foto, die Karte zeigte nur ein Emoji. Das hilft beim Merken nicht. | du hast den Assistenten Karten mit Verben anlegen lassen | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer lässt Verben anlegen und meldet, ob die Bilder passen |
 | PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
-| PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Bauen, dann mit absichtlich falschen Sätzen prüfen |
+| PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | du hast ein Gespräch in der App geführt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | mittel | Nutzer redet mit Ana und prüft die Auswertung |
 | PT-22 | Startseite aufräumen | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Der Nutzer entscheidet |
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
 | PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | VORSCHLAG | wartet auf Freigabe | klein | Der Nutzer entscheidet |
@@ -975,12 +975,24 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 - Stimme von Gemini Live, Gesicht von Simli. Modell, Stimme, Gesicht und Preise stehen an einer Stelle in `tools/coach/ana.mjs`, damit bessere
   Modelle später leicht hineinkommen (Wunsch des Nutzers).
 - Gespeichert wird der Text, kein Ton. Level und richtig oder falsch ändert ein Gespräch nie.
-- Niveau, Lernzweck, die gewählten Wörter und die Lernakte gehen dafür an Google.
+- Niveau, Lernzweck, die gewählten Wörter und die Lernnotizen (ohne "Sonstiges") gehen dafür an Google.
 - Die App bleibt ohne Zusatzpakete. Das Gesicht braucht welche, sie liegen getrennt in `tools/gesicht/`. Fehlen sie, läuft nur die Stimme.
 
 **Darf selbst entscheiden:** Texte, Aussehen im vorhandenen Stil, Aufteilung der Module, Zahl der gespeicherten Gespräche.
 
 **Größtes Risiko:** Ana überhört Fehler, und die Mitschrift glättet sie. Deshalb wird das gemessen und nicht versprochen.
+
+**Result (2026-12-29):** Gebaut. `node --test`: 237 Tests grün, zusammen mit der Durchsicht des Repos.
+- Echte Gespräche in der App mit Stimme von Google und Gesicht von Simli: Verbesserungen, Mitschrift, Auswertung und Kartenvorschläge erscheinen. Der
+  Lerner war eine Computerstimme, ChatGPT nachgestellt. Offen: die Auswertung mit dem echten ChatGPT-Konto und ein volles Gespräch über 5 Minuten.
+- Fehler bemerken: Mit der fertigen Anweisung verbesserte Ana in zwei Läufen je 4 von 6 falschen Sätzen, davon als Text angezeigt 4 und 3. In
+  drei früheren Läufen waren es je 5. Von je 3 richtigen Sätzen verbesserte sie keinen. Dieselben Sätze dienten auch zur Wahl der Einstellung, das
+  Ergebnis ist also eher günstig. Die beiden in den letzten Läufen übersehenen Fehler ("Eu tem", "minha irmão") hat die Spracherkennung als richtig gehört.
+- Im letzten Durchlauf war eine Verbesserung selbst falsch: zu "Ontem eu vai ao mercado" schlug Ana "vou" statt "fui" vor.
+- Ohne `BLOCKING` schwieg Ana nach jeder Verbesserung. Die Grenze für das Gedächtnis senkte in einem Vergleich den teuren Tonanteil auf etwa ein Sechstel.
+- Kosten: gut 0,4 USD für alle Messungen, dazu wenige Gratis-Minuten bei Simli. Kurze Gespräche in der App kosteten etwa 0,01 USD.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: mittel, neun Befunde der Abnahme nachgebessert
 
 ### PT-22: Startseite aufräumen
 

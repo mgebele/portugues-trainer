@@ -1,0 +1,12 @@
+{
+  "name": "portugues-trainer-gesicht",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "livekit-client": "2.26.3",
+    "simli-client": "3.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

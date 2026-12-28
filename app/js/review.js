@@ -65,35 +65,42 @@ Antworte nur mit einem Aufruf von review.
 - dates: wann Karten dieser Runde wiederkommen sollen, id aus den Antworten, days von 1 (morgen) bis ${MAX_DAYS}. Nur für Karten, bei denen das hilft, meist falsch beantwortete nach 1 bis 3 Tagen. Sonst leer.${profileHint(profile)}
 Ohne Markdown.`;
 
-const line = (value) => text(value, 100).replace(/\s+/g, ' ');
+export const line = (value) => text(value, 100).replace(/\s+/g, ' ');
+
+// Was jede Auswertung ueber den Lerner bekommt.
+export const reviewData = ({ cards, notes = [], profile }, now) => ({
+  notizen: notes.map((n) => ({ id: n.id, thema: topicOf(n), von: n.by === 'user' ? 'Nutzer' : 'Assistent', text: n.text })),
+  karten: cards.slice(-MAX_WORDS).map((c) => c.pt),
+  profil: profileData(profile, now),
+});
+
+// Prueft die Antwort des Modells. ids: Karten, die einen Termin bekommen duerfen.
+export function readReview(args, { cards, notes = [] }, ids, max = MAX_SUGGESTIONS) {
+  const replaceable = new Set(notes.filter((n) => n.by !== 'user').map((n) => n.id));
+  const entries = usable(args.entries, ({ replaces, topic, text: value }) => {
+    need(typeof replaces === 'string' && TOPICS.includes(topic));
+    return { replaces, topic, text: text(value, MAX_NOTE) };
+  })
+    // Was einen Eintrag des Nutzers, einen unbekannten oder denselben noch einmal ersetzen will, faellt weg.
+    .filter((e) => !e.replaces || replaceable.delete(e.replaces))
+    .slice(0, MAX_ENTRIES);
+  const open = new Set(ids);
+  const dates = list(args.dates)
+    .filter((d) => Number.isInteger(d?.days) && d.days >= 1 && d.days <= MAX_DAYS && open.delete(d.id))
+    .map(({ id, days }) => ({ id, days }));
+  const suggestions = usable(args.cards, ({ pt, de }) => ({ pt: line(pt), de: line(de) }));
+  return { summary: text(args.summary, 500), entries, cards: newCards(suggestions, cards).slice(0, max), dates };
+}
 
 // answers: [{ id, de, pt, answer, correct }] der Runde. Liefert { summary, entries, cards, dates }:
 // entries [{ replaces, topic, text }] (replaces leer oder ein Eintrag des Assistenten), dates [{ id, days }].
-export function reviewRound(ask, { cards, notes = [], profile }, answers, signal, now = Date.now()) {
+export function reviewRound(ask, state, answers, signal, now = Date.now()) {
   const round = answers.slice(-MAX_ANSWERS);
-  const own = new Set(notes.filter((n) => n.by !== 'user').map((n) => n.id));
   const data = {
     antworten: round.map((a) => ({ id: a.id, deutsch: a.de, richtig: a.pt, eingabe: a.answer.slice(0, 100), urteil: a.correct ? 'richtig' : 'falsch' })),
-    notizen: notes.map((n) => ({ id: n.id, thema: topicOf(n), von: n.by === 'user' ? 'Nutzer' : 'Assistent', text: n.text })),
-    karten: cards.slice(-MAX_WORDS).map((c) => c.pt),
-    profil: profileData(profile, now),
+    ...reviewData(state, now),
   };
-  return askTool(ask, judge(profile), data, REVIEW, (args) => {
-    const replaceable = new Set(own);
-    const entries = usable(args.entries, ({ replaces, topic, text: value }) => {
-      need(typeof replaces === 'string' && TOPICS.includes(topic));
-      return { replaces, topic, text: text(value, MAX_NOTE) };
-    })
-      // Was einen Eintrag des Nutzers, einen unbekannten oder denselben noch einmal ersetzen will, faellt weg.
-      .filter((e) => !e.replaces || replaceable.delete(e.replaces))
-      .slice(0, MAX_ENTRIES);
-    const open = new Set(round.map((a) => a.id));
-    const dates = list(args.dates)
-      .filter((d) => Number.isInteger(d?.days) && d.days >= 1 && d.days <= MAX_DAYS && open.delete(d.id))
-      .map(({ id, days }) => ({ id, days }));
-    const suggestions = usable(args.cards, ({ pt, de }) => ({ pt: line(pt), de: line(de) }));
-    return { summary: text(args.summary, 500), entries, cards: newCards(suggestions, cards).slice(0, MAX_SUGGESTIONS), dates };
-  }, signal);
+  return askTool(ask, judge(state.profile), data, REVIEW, (args) => readReview(args, state, round.map((a) => a.id)), signal);
 }
 
 // Schreibt die Eintraege der Auswertung. Liefert die geschriebenen und, wenn die Lernakte voll ist, die Meldung.
