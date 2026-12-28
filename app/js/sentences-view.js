@@ -1,5 +1,5 @@
 // Oberflaeche zu sentences.js und satztest.js. Wird erst geladen, wenn jemand Saetze ueben will.
-import { callCoach, needSignIn } from './coach.js';
+import { ask, needSignIn } from './coach.js';
 import { commands } from './commands.js';
 import { button, cheer, h } from './dom.js';
 import { expectation, headline, outcome, reportText, runTest } from './satztest.js';
@@ -7,7 +7,6 @@ import { checkSentence, createRound, makeSituations, MAX_ANSWER, plain, sameSent
 import { speak, speechProblem } from './speech.js';
 import * as store from './store.js';
 
-export const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 export const pt = (tag, content) => h(tag, { lang: 'pt-BR' }, content);
 
 const errorList = (errors) => h('ul', { class: 'errors' }, errors.map((e) => h('li', {},
@@ -141,7 +140,7 @@ export function sentencesView({ topic, home, busy }) {
       h('div', { class: 'bar' },
         button('Beenden', () => (judged ? finish() : home()), 'link'),
         h('span', { class: 'muted' }, `Ganze Sätze · ${round.done} von ${round.total}`)),
-      h('progress', { max: round.total, value: round.done }),
+      h('progress', { max: round.total, value: round.done, 'aria-label': 'Fortschritt der Runde' }),
       form);
     input.focus();
   }

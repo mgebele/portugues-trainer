@@ -108,7 +108,7 @@ test('Server liefert die App, aber nichts ausserhalb von app/', async (t) => {
   const { send } = await setup(t);
   const page = await send('GET', '/');
   assert.equal(page.status, 200);
-  assert.match(page.text, /<main>/);
+  assert.match(page.text, /<main /);
   assert.match((await send('GET', '/js/app.js')).headers['content-type'], /javascript/);
   for (const url of ['/../package.json', '/..%2fpackage.json', '/..%5cREADME.md', '/%2e%2e/tools/coach/server.mjs', '/..%2ftest%2fcoach.test.js', '/%00', '/%', '/js/']) {
     assert.equal((await send('GET', url)).status, 404, url);

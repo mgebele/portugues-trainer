@@ -10,7 +10,7 @@ import { LEVELS } from './profile.js';
 export const BLOCKS = [['verstehen', 'nennen', 'satz', 'text'], ['verstehen', 'nennen', 'satz'], ['nennen', 'satz', 'text']];
 export const TASKS = BLOCKS.flat().length;
 export const MAX_ANSWER = 300; // Zeichen je Antwort
-export const MIN_WORDS = 5; // neue Woerter je Woche
+const MIN_WORDS = 5; // neue Woerter je Woche
 export const MAX_WORDS = 8;
 const WEEKS = 4;
 const MAX_POINTS = 3; // Staerken und Luecken

@@ -6,7 +6,7 @@ import { day, isDue } from './learn.js';
 import { maxRound, profileData, profileHint, purpose } from './profile.js';
 
 export const MAX_CANDIDATES = 120;
-export const MIN_PLAN = 5; // Karten je Runde, bei weniger Kandidaten alle
+const MIN_PLAN = 5; // Karten je Runde, bei weniger Kandidaten alle
 export const MAX_PLAN = 20;
 const RECENT_GAMES = 3; // Memory-Spiele, deren Fehlgriffe mitgehen
 const MAX_MISSED = 20;

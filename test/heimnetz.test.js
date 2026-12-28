@@ -8,6 +8,7 @@ import { createCoach, start } from '../tools/coach/server.mjs';
 import { chooseAddress, privateAddresses } from '../tools/coach/netz.mjs';
 import { mediaType } from '../tools/coach/stand.mjs';
 import { createAgent } from '../app/js/agent.js';
+import { applyChanges, diff } from '../app/js/changes.js';
 import { coachAvailable } from '../app/js/coach.js';
 import { commands } from '../app/js/commands.js';
 import { createShared, moveIn, openShared } from '../app/js/shared.js';
@@ -462,4 +463,44 @@ test('Nur PC und Heimnetz fragen nach dem Programm, die Seite im Internet nie', 
   for (const host of ['localhost', '127.0.0.1', '192.168.178.20', '10.0.0.5', '172.16.0.1']) assert.deepEqual(await coachAvailable(host), { local: false, paired: false });
   asked.mock.mockImplementation(async () => { throw new TypeError('Failed to fetch'); });
   assert.deepEqual(await coachAvailable('localhost'), { gone: true });
+  asked.mock.mockImplementation(async () => new Response('', { status: 501 }));
+  assert.equal(await coachAvailable('192.168.178.20'), false);
+  // Meldet das Programm selbst einen Fehler, darf die App nicht still mit eigenen Startkarten beginnen.
+  asked.mock.mockImplementation(async () => Response.json({ error: 'geraete.json ist beschädigt.' }, { status: 500 }));
+  await assert.rejects(coachAvailable('192.168.178.20'), /geraete\.json ist beschädigt/);
+});
+
+test('Geht nur die Antwort verloren, wird nichts doppelt angelegt', async (t) => {
+  const { pc, dir } = await setup(t);
+  await pc.post('save', { version: null, state: base() });
+  let lose = true;
+  const page = await openPage({ call: async (action, data) => {
+    const answer = await pc.call(action, data);
+    if (action === 'save' && lose) {
+      lose = false;
+      throw new Error('Das Programm auf dem PC antwortet nicht.');
+    }
+    return answer;
+  } });
+  await page.run('addGroup', { name: 'Rio' });
+  await page.run('addGroup', { name: 'Salvador' });
+  assert.deepEqual((await saved(dir)).state.groups.map((g) => g.name), ['Essen', 'Rio', 'Salvador']);
+
+  // Kam die Aenderung nicht an, bleibt es beim Fehler.
+  const cut = await openPage({ call: async (action, data) => {
+    if (action === 'save') throw new Error('Das Programm auf dem PC antwortet nicht.');
+    return pc.call(action, data);
+  } });
+  await assert.rejects(cut.run('addGroup', { name: 'Natal' }), /antwortet nicht/);
+  assert.equal((await saved(dir)).state.groups.length, 3);
+});
+
+test('Gruppe loeschen nimmt keine Karte mit, die inzwischen woanders liegt', () => {
+  const before = { ...base(), groups: [{ id: 'g', name: 'Essen' }, { id: 'h', name: 'Reise' }] };
+  const after = structuredClone(before);
+  commands.removeGroup.run(after, { groupId: 'g' });
+  const now = structuredClone(before);
+  now.cards[0].groupId = 'h';
+  assert.equal(applyChanges(now, diff(before, after)), 1);
+  assert.deepEqual([now.groups.map((g) => g.id), now.cards.map((c) => c.id)], [['h'], ['a']]);
 });

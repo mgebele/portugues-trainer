@@ -4,7 +4,7 @@ import { array, askTool, boolean, list, need, object, string, text } from './ask
 import { nextQueue } from './learn.js';
 import { profileData, profileHint, purpose } from './profile.js';
 
-export const COUNT = 5; // Situationen je Runde
+const COUNT = 5; // Situationen je Runde
 export const MAX_ANSWER = 300; // Zeichen je Satz
 const MAX_CARDS = 80; // Karten, die als Anregung mitgehen
 

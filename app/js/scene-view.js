@@ -1,9 +1,9 @@
 // Oberflaeche zum Ueberlebens-Spiel. Die Regeln stehen in scene.js, Figur und Texte einer Szene in scenes.js. Wird erst bei Bedarf geladen.
-import { needSignIn } from './coach.js';
+import { ask, needSignIn } from './coach.js';
 import { commands } from './commands.js';
 import { button, cheer, h } from './dom.js';
 import { askReaction, createScene, HEARTS, serving } from './scene.js';
-import { ask, pt, verdictNodes } from './sentences-view.js';
+import { pt, verdictNodes } from './sentences-view.js';
 import { checkSentence, MAX_ANSWER, plain } from './sentences.js';
 import { hush, speak, speechProblem } from './speech.js';
 import * as store from './store.js';

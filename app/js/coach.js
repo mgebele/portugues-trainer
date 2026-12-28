@@ -39,6 +39,9 @@ export async function callCoach(action, data = {}, signal) {
   return result;
 }
 
+// Eine Anfrage an das Modell, siehe ask.js.
+export const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
+
 // Fuer Ansichten, die ohne Anmeldung nichts tun koennen.
 export async function needSignIn(signal) {
   const status = await callCoach('status', {}, signal);
@@ -60,13 +63,16 @@ export async function coachMedia(id, signal) {
 const isNear = (hostname) => /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(hostname ?? '');
 
 // false: kein Programm. { gone }: nicht erreichbar, die Seite kam aus dem Speicher des Browsers.
-// Sonst { local, paired }: am PC selbst? mit dem PC verbunden?
+// Sonst { local, paired }: am PC selbst? mit dem PC verbunden? Meldet das Programm einen Fehler, wirft es ihn weiter:
+// Mit eigenen Startkarten weiterzumachen, gaebe unbemerkt zwei Staende.
 export async function coachAvailable(hostname = globalThis.location?.hostname) {
   if (!isNear(hostname)) return false;
   try {
     const access = await callCoach('access');
     return typeof access.local === 'boolean' && access;
   } catch (error) {
-    return error.message === GONE && { gone: true };
+    if (error.message === GONE) return { gone: true };
+    if ([404, 405, 501].includes(error.status)) return false; // ein anderer Webserver, z. B. beim Entwickeln
+    throw error;
   }
 }

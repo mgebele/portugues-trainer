@@ -33,7 +33,15 @@ export function createShared({ call = callCoach, media = coachMedia } = {}) {
       return found.state;
     },
     async save(state, { backup = false } = {}) {
-      ({ version } = await ask('save', { version, state, backup }));
+      try {
+        ({ version } = await ask('save', { version, state, backup }));
+      } catch (error) {
+        if (error.status) throw error;
+        // Keine Antwort: Vielleicht ist trotzdem gespeichert. Sonst entstuende beim Wiederholen alles doppelt.
+        const found = await ask('state').catch(() => null);
+        if (!found?.state || JSON.stringify(found.state) !== JSON.stringify(state)) throw error;
+        version = found.version;
+      }
     },
     getMedia: (id) => media(id, AbortSignal.timeout(LONG)),
     async putMedia(id, blob) {

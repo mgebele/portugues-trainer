@@ -230,7 +230,9 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia und ARASAAC. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern. Machst du die Einstufung, gehen deine Angaben, die Antworten im Kurztest und deine portugiesischen Wörter an OpenAI. Dein Profil daraus (wofür du lernst, Niveau, Lernplan) geht danach bei Tagesplan, Auswertung, Sätzen und im Chat mit.');
+  const privacy = () => h('div', { class: 'muted' },
+    h('p', {}, 'Deine Nachrichten und dein Lernstand gehen an OpenAI, auch von selbst beim ersten Öffnen am Tag und nach Fehlern. Von deinen Bildern nur ein Foto, das du dafür auswählst.'),
+    h('details', {}, h('summary', {}, 'Was genau?'), h('p', {}, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia und ARASAAC. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern. Machst du die Einstufung, gehen deine Angaben, die Antworten im Kurztest und deine portugiesischen Wörter an OpenAI. Dein Profil daraus (wofür du lernst, Niveau, Lernplan) geht danach bei Tagesplan, Auswertung, Sätzen und im Chat mit.')));
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);

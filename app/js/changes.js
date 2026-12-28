@@ -81,7 +81,9 @@ export function applyChanges(state, changes) {
     const item = (state[list] ?? []).find((i) => i.id === before.id);
     // In der Gruppe liegt noch etwas, das der Auftrag nicht kannte, oder der Eintrag wurde inzwischen umgeschrieben.
     const taken = list === 'groups' && state.cards.some((c) => c.groupId === before.id);
-    if (taken || (list === 'notes' && item && !same(item, before, FIELDS.notes[0]))) skipped += 1;
+    // Die Karte liegt inzwischen in einer anderen Gruppe: Sie geht nicht mit ihrer alten unter.
+    const moved = list === 'cards' && item && item.groupId !== before.groupId && removed.some((c) => c.list === 'groups' && c.before.id === before.groupId);
+    if (taken || moved || (list === 'notes' && item && !same(item, before, FIELDS.notes[0]))) skipped += 1;
     else state[list] = (state[list] ?? []).filter((i) => i.id !== before.id);
   }
   // Erst jetzt kuerzen: Rueckgaengig bringt eine verdraengte Notiz zurueck und nimmt die neue wieder heraus.

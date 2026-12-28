@@ -1,14 +1,13 @@
 // Oberflaeche zu plan.js und review.js: Runde fuer heute, Erklaerung beim Ueben, Auswertung nach der Runde.
 // Wird erst geladen, wenn das lokale Programm laeuft.
 import { applyChanges, diff, invert } from './changes.js';
-import { callCoach } from './coach.js';
+import { ask, callCoach } from './coach.js';
 import { commands } from './commands.js';
 import { button, cardOffer, date, h } from './dom.js';
 import { day } from './learn.js';
 import { candidates, createPlanner } from './plan.js';
 import { createExplainer, reviewRound, writeDates, writeEntries } from './review.js';
 
-const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 
 // app: { getState, update, sync, startPlan(plan, cardIds), startSentences(), order(text): false, wenn der Chat noch arbeitet,
 //   signInChanged(angemeldet), changed(): Karten oder Lernakte haben sich geaendert }

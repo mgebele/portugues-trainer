@@ -1,7 +1,7 @@
 // Messung mit dem echten Modell: 20 vorbereitete Saetze, geprueft wie in der Uebung. Speichert nichts. Ohne DOM.
 import { checkSentence } from './sentences.js';
 
-export const GOAL = 18; // so viele muessen richtig beurteilt sein
+const GOAL = 18; // so viele muessen richtig beurteilt sein
 const PARALLEL = 4;
 const STOP = /limit_exceeded$/; // Kontingent des Abos erschoepft
 
