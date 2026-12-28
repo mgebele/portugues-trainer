@@ -71,6 +71,23 @@ export const commands = {
     },
   },
 
+  logSentence: {
+    description: 'Einen geprueften Satz festhalten. Aendert weder Level noch Faelligkeit.',
+    params: { situation: 'string', answer: 'string', improved: 'string', understandable: 'boolean', correct: 'boolean', errors: '{found, right, why, thinking}[]', tip: 'string' },
+    run(state, { situation, answer, improved, understandable, correct, errors, tip }, now = Date.now()) {
+      // Aeltere Lernstaende haben das Feld noch nicht.
+      (state.sentences ??= []).push({ t: now, situation, answer, improved, understandable, correct, errors, tip });
+    },
+  },
+
+  getSentences: {
+    description: 'Die letzten geuebten Saetze, neueste zuerst: Zeitpunkt, Aufgabe, Eingabe, verbesserter Satz, Urteil, Fehler.',
+    params: { limit: 'number?' },
+    run(state, { limit = 20 } = {}) {
+      return (state.sentences ?? []).slice(-Math.max(1, limit)).reverse();
+    },
+  },
+
   getMistakes: {
     description: 'Karten mit den meisten Fehlern, samt den falschen Eingaben.',
     params: { limit: 'number?' },
