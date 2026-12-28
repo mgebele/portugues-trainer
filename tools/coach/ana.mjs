@@ -94,7 +94,7 @@ export function createAna({ fetch, dir, now, keys = readKeys, bundle = bundleFac
   });
   const release = (id) => inTurn(async () => {
     const count = await load();
-    await save({ ...count, talks: count.talks.filter((talk) => talk.id !== id) });
+    await save({ ...count, talks: count.talks.filter((talk) => talk.id !== id || !talk.open) });
   });
 
   // Gebuendelt wird nur einmal. Nach einem Fehlschlag beim naechsten Mal neu, vielleicht sind die Pakete inzwischen da.
@@ -146,7 +146,8 @@ export function createAna({ fetch, dir, now, keys = readKeys, bundle = bundleFac
     },
 
     // Der echte Verbrauch ersetzt den vorgemerkten, einmal je Gespraech. Fehlt die Meldung, bleibt es beim vorgemerkten.
-    finish: ({ id, usage }) => inTurn(async () => {
+    // unused: Das Gespraech hat nie begonnen, dann zaehlt es nicht.
+    finish: ({ id, usage, unused }) => (unused === true ? release(id).then(() => ({})) : inTurn(async () => {
       if (!isUsage(usage)) throw new CoachError('Der Verbrauch hat ein unbekanntes Format.', { status: 400, code: 'input' });
       const usd = costOf(usage, VOICE.prices);
       const count = await load();
@@ -156,6 +157,6 @@ export function createAna({ fetch, dir, now, keys = readKeys, bundle = bundleFac
         await save(count);
       }
       return { usd, left: rest(count) };
-    }),
+    })),
   };
 }

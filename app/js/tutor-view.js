@@ -130,8 +130,8 @@ export function createTutor(app) {
   }
 
   // Lernakte und Termine werden auch gespeichert, wenn der Nutzer schon weiter ist.
-  // request(stand): die Auswertung. write(draft, ergebnis): was sonst noch festgehalten wird. failed(fehler): statt der Auswertung.
-  function evaluate(text, request, { write, failed: refused }) {
+  // request(stand): die Auswertung. write(draft, ergebnis): was sonst noch festgehalten wird. failed(bereich, fehler): statt der Auswertung. done(): am Ende, so oder so.
+  function evaluate(text, request, { write, failed: refused, done = () => {} }) {
     const node = h('div', { class: 'review', 'aria-live': 'polite' }, h('p', { class: 'muted' }, text));
     const before = structuredClone(app.getState());
     request(before).then(async (found) => {
@@ -143,6 +143,7 @@ export function createTutor(app) {
       const learned = await commit(before, (draft) => writeEntries(draft, entries)).catch(failed);
       const planned = await commit(before, (draft) => writeDates(draft, dates)).catch(failed);
       if (write) await app.update((draft) => write(draft, found)).catch(console.warn);
+      done();
       app.changed();
       if (!node.isConnected) return;
       // Nur zeigen, was wirklich gilt.
@@ -156,6 +157,7 @@ export function createTutor(app) {
       ].filter(Boolean));
     }).catch((error) => {
       console.warn(error);
+      done();
       refused(node, error);
     });
     return node;
@@ -167,12 +169,20 @@ export function createTutor(app) {
     return evaluate('Der Assistent schaut sich die Runde an…', (state) => reviewRound(ask, state, answers), { failed: (node) => node.remove() });
   }
 
-  // Auswertung eines Gespraechs mit Ana, talk wie in state.talks.
-  const reviewConversation = (talk) => evaluate('Der Assistent wertet das Gespräch aus…', (state) => reviewTalk(ask, state, talk), {
-    write: (draft, { summary, cards, group }) => commands.summarizeTalk.run(draft, { id: talk.id, summary, cards, group }),
-    failed: (node, error) => node.replaceChildren(h('p', { class: 'problem' }, `Die Auswertung ging nicht: ${error.message}`),
-      button('Nochmal auswerten', () => node.replaceWith(reviewConversation(talk)))),
-  });
+  // Auswertung eines Gespraechs mit Ana, talk wie in state.talks. Nur einmal je Gespraech, sonst stuende alles doppelt in der Lernakte.
+  const reviewing = new Set();
+  function reviewConversation(talk) {
+    const saved = (app.getState().talks ?? []).find((t) => t.id === talk.id)?.summary;
+    if (saved) return h('p', {}, saved);
+    if (reviewing.has(talk.id)) return h('p', { class: 'muted' }, 'Die Auswertung läuft schon. Öffne die Seite gleich noch einmal.');
+    reviewing.add(talk.id);
+    return evaluate('Der Assistent wertet das Gespräch aus…', (state) => reviewTalk(ask, state, talk), {
+      write: (draft, { summary, cards, group }) => commands.summarizeTalk.run(draft, { id: talk.id, summary, cards, group }),
+      done: () => reviewing.delete(talk.id),
+      failed: (node, error) => node.replaceChildren(h('p', { class: 'problem' }, `Die Auswertung ging nicht: ${error.message}`),
+        button('Nochmal auswerten', () => node.replaceWith(reviewConversation(talk)))),
+    });
+  }
 
   return { today, check, explain, review, reviewConversation };
 }

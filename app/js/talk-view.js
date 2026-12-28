@@ -70,13 +70,14 @@ export function talkView({ getState, run, review, order, home, busy }) {
         : h('div', { class: 'row' }, button('Gespräch starten', () => begin(words), 'primary')),
       voice && !face ? h('p', { class: 'muted' }, 'Ohne den Schlüssel von Simli ist Ana nur zu hören.') : null,
       h('p', { class: 'muted' }, `Diesen Monat noch ${left} ${left === 1 ? 'Gespräch' : 'Gespräche'}. Verbraucht: etwa ${money(usd)} von ${money(limit.usd)} USD.`),
-      h('p', { class: 'muted' }, 'Am besten mit Kopfhörern. Deine Stimme, diese Wörter, dein Niveau und die Lernnotizen deiner Lernakte (ohne "Sonstiges") gehen an Google. Anas Stimme geht an Simli, für das Gesicht. Die Mitschrift wertet danach der Assistent bei OpenAI aus. Gespeichert wird nur der Text, auf deinem PC.')),
+      h('p', { class: 'muted' }, 'Am besten mit Kopfhörern. An Google gehen deine Stimme, diese Wörter mit deinen falschen Eingaben, dein Profil (Niveau, wofür und warum du lernst, Lernwoche) und bis zu sechs Notizen der Lernakte, ohne "Sonstiges". Anas Stimme geht an Simli, für das Gesicht. Zur Auswertung gehen danach die Mitschrift, deine Karten, die Lernakte und dein Profil an OpenAI. Gespeichert wird nur der Text, auf deinem PC.')),
     earlier());
   }
 
   function begin(words) {
     busy(true);
     const started = Date.now();
+    const id = crypto.randomUUID();
     const transcript = createTranscript();
     const video = h('video', { autoplay: true, playsInline: true, hidden: true });
     const audio = h('audio', { autoplay: true });
@@ -92,7 +93,11 @@ export function talkView({ getState, run, review, order, home, busy }) {
     talking = openTalk({
       video, audio,
       setup: talkSetup(getState(), words, started),
-      start: () => callCoach('ana-start'),
+      async start() {
+        const access = await callCoach('ana-start');
+        if (!talking) unused(access); // inzwischen beendet
+        return access;
+      },
       on: {
         status: (text) => { status.textContent = text; },
         face: (visible) => { video.hidden = !visible; initial.hidden = visible; },
@@ -102,24 +107,34 @@ export function talkView({ getState, run, review, order, home, busy }) {
           shown = transcript.lines.map((line, i) => (shown[i]?.text === line.text ? shown[i] : { text: line.text, el: lineNode(line) }));
           log.replaceChildren(...shown.map((s) => s.el).slice(-6));
         },
-        turnOver: () => transcript.turnOver(),
+        turnOver() {
+          transcript.turnOver();
+          // Schon unterwegs speichern: Stuerzt der Browser ab, ist die Mitschrift da.
+          if (spoken(transcript)) run('saveTalk', record(id, transcript, words, started)).catch(console.warn);
+        },
         corrected(args) {
           const correction = transcript.correct(args);
           if (correction) corrections.replaceChildren(correctionNode(correction)); // nur die letzte, alle stehen am Ende
         },
-        over: (result) => finish(result, transcript, words, started),
+        over: (result) => finish(result, id, transcript, words, started),
       },
     });
   }
 
-  async function finish({ access, ready, usage, problem }, transcript, words, started) {
+  const unused = ({ id }) => callCoach('ana-finish', { id, unused: true }).catch(console.warn);
+  const spoken = ({ lines, corrections }) => corrections.length > 0 || lines.some((line) => line.who === 'ich');
+  const record = (id, transcript, words, started) => (
+    { id, seconds: Math.round((Date.now() - started) / 1000), ...transcript.result(), cardIds: words.map((w) => w.id) });
+
+  async function finish({ access, ready, usage, problem }, id, transcript, words, started) {
     talking = null;
     removeEventListener('beforeunload', warn);
     // Ohne Meldung bleibt der vorgemerkte Betrag stehen. Das ist zu viel, aber nie zu wenig.
-    if (access && (!ready || usage.audioOut)) callCoach('ana-finish', { id: access.id, usage }).catch(console.warn);
-    const { lines, corrections } = transcript.result();
-    if (!lines.some((line) => line.who === 'ich')) return load(problem || 'Ana hat nichts von dir gehört. Prüfe dein Mikrofon.');
-    const talk = { seconds: Math.round((Date.now() - started) / 1000), lines, corrections, cardIds: words.map((w) => w.id) };
+    if (access && !ready) unused(access);
+    else if (access && usage.audioOut) callCoach('ana-finish', { id: access.id, usage }).catch(console.warn);
+    if (!spoken(transcript)) return load(problem || 'Ana hat nichts von dir gehört. Prüfe dein Mikrofon.');
+    const talk = record(id, transcript, words, started);
+    const { lines, corrections } = talk;
     let saved = null;
     try {
       saved = await run('saveTalk', talk);

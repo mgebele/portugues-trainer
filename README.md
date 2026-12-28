@@ -238,11 +238,12 @@ Am Handy fehlt ohne `https` das Mikrofon.
   vor, auf Wunsch als eigene Gruppe. Level ändert ein Gespräch nie.
 - **Frühere Gespräche** (die letzten 100) lassen sich ansehen und löschen. Im Chat geht auch "leg mir Karten aus dem letzten Gespräch mit Ana an".
 - **Grenzen:** 5 Minuten je Gespräch, im Kalendermonat höchstens 10 Gespräche und 3 USD (`LIMIT` in `tools/coach/ana.mjs`). Gezählt wird in `~/.portugues-trainer/ana.json`.
-  Der Betrag ist aus dem gemeldeten Verbrauch gerechnet, die echte Rechnung steht bei Google. Kommt keine Meldung, zählt der vorgemerkte Betrag.
+  Der Betrag ist aus dem gemeldeten Verbrauch gerechnet, die echte Rechnung steht bei Google. Kommt keine Meldung, zählt der vorgemerkte
+  Betrag von 0,35 USD. Deshalb zeigt die App am Monatsanfang nur 8 Gespräche an.
 - **Verlass dich nicht auf jede Verbesserung:** Im Test mit einer Computerstimme verbesserte Ana 4 von 6 eingebauten Fehlern, richtige Sätze ließ sie in Ruhe. Manche Fehler hört
   die Spracherkennung nicht. Eine Note für die Aussprache gibt es deshalb nicht.
-- **An Google gehen** deine Stimme, die gewählten Wörter samt falscher Eingaben, bis zu sechs Einträge der Lernakte (ohne "Sonstiges") und das Profil. **An Simli** geht Anas Stimme.
-  **An OpenAI** geht danach die Mitschrift zur Auswertung.
+- **An Google gehen** deine Stimme, die gewählten Wörter samt falscher Eingaben, bis zu sechs Einträge der Lernakte (ohne "Sonstiges") und das Profil (Niveau, wofür und warum du lernst, laufende Lernwoche). **An Simli** geht Anas Stimme.
+  **An OpenAI** gehen danach zur Auswertung die Mitschrift, die Karten, die ganze Lernakte und das Profil.
 
 Einrichten, einmalig:
 

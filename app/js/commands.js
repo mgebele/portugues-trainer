@@ -151,12 +151,13 @@ export const commands = {
   },
 
   saveTalk: {
-    description: 'Ein Gespraech mit Ana festhalten. Aendert weder Level noch Faelligkeit.',
-    params: { seconds: 'number', lines: '{who, text}[]', corrections: '{said, right, why}[]', cardIds: 'string[]' },
-    run(state, { seconds, lines, corrections, cardIds }, now = Date.now()) {
-      const talk = { id: newId(), t: now, seconds, lines, corrections, cardIds, summary: '' };
+    description: 'Ein Gespraech mit Ana festhalten, mit derselben id auch mehrmals. Aendert weder Level noch Faelligkeit.',
+    params: { id: 'string', seconds: 'number', lines: '{who, text}[]', corrections: '{said, right, why}[]', cardIds: 'string[]' },
+    run(state, { id, seconds, lines, corrections, cardIds }, now = Date.now()) {
+      const others = (state.talks ?? []).filter((t) => t.id !== id);
+      const talk = { id, t: now, seconds, lines, corrections, cardIds, summary: '' };
       // Aeltere Lernstaende haben das Feld noch nicht.
-      state.talks = [...(state.talks ?? []), talk].slice(-MAX_TALKS);
+      state.talks = [...others, talk].slice(-MAX_TALKS);
       return talk;
     },
   },

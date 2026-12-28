@@ -8,7 +8,8 @@ const CHUNK = 3000; // Werte je Stueck, von Simli empfohlen
 export async function createFace({ token, video, audio, keep, lost }) {
   const client = new SimliClient(token, video, audio, null, LogLevel.ERROR);
   let up = false;
-  keep(() => { up = false; return client.stop(); });
+  let stopped = false;
+  keep(() => { stopped = true; up = false; return client.stop(); });
   const gone = (reason) => {
     if (!up) return;
     up = false;
@@ -20,6 +21,10 @@ export async function createFace({ token, video, audio, keep, lost }) {
     await client.start();
   } catch (error) {
     throw new Error(String(error?.message ?? error));
+  }
+  if (stopped) { // Simli versucht es zwischendurch neu und merkt das Beenden nicht
+    await client.stop();
+    throw new Error('beendet');
   }
   up = true;
   const attempt = (send) => { try { send(); } catch { gone(); } }; // wirft, sobald die Verbindung zu ist

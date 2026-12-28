@@ -6,6 +6,7 @@ import { addUsage, CLOSING, costOf, NO_USAGE, OPENING } from './talk.js';
 const SERVICE = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
 const RATE = 24000; // so liefert Gemini
 const GOODBYE = 25_000; // so lange vor dem Ende verabschiedet sich Ana
+const FACE_WAIT = 15_000; // danach geht es nur mit der Stimme weiter, ihr Zugang gilt nur zwei Minuten
 const ENOUGH = 0.8; // Anteil des Geldes fuer ein Gespraech, ab dem sie das auch tut
 
 // Ohne Gesicht: Stuecke lueckenlos hintereinander abspielen.
@@ -83,11 +84,22 @@ export function openTalk({ start, setup, video, audio, on }) {
   }
   async function showFace() {
     on.status('Ana kommt gleich…');
+    let stopFace = () => {};
+    let given = false; // das Gesicht ist ausgefallen oder kam zu spaet
+    let timer;
+    const giveUp = (reason) => {
+      if (given) return;
+      given = true;
+      clean(stopFace);
+      voiceOnly(reason);
+    };
     try {
       const { createFace } = await import(new URL('../coach/gesicht.js', import.meta.url));
-      const face = await createFace({
-        token: access.face, video, audio, keep, lost: () => voiceOnly('Die Verbindung zum Gesicht ist abgebrochen.'),
-      });
+      const late = new Promise((resolve, reject) => { timer = setTimeout(reject, FACE_WAIT, new Error('Das Gesicht braucht zu lange')); });
+      const face = await Promise.race([late, createFace({
+        token: access.face, video, audio, keep: (stop) => { stopFace = stop; keep(stop); },
+        lost: () => giveUp('Die Verbindung zum Gesicht ist abgebrochen.'),
+      })]);
       if (over) return;
       const down = createDownsampler();
       output = face.rate === RATE ? face : { ...face, play: (samples) => face.play(down(samples)) };
@@ -95,7 +107,9 @@ export function openTalk({ start, setup, video, audio, on }) {
       on.status('');
     } catch (error) {
       console.warn(error);
-      voiceOnly('Das Gesicht startet gerade nicht.');
+      giveUp('Das Gesicht startet gerade nicht.');
+    } finally {
+      clearTimeout(timer);
     }
   }
 

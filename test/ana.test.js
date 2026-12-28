@@ -103,6 +103,17 @@ test('Verbrauch: Preise je Art, nur einmal je Gespräch, Unsinn wird abgelehnt',
   assert.equal((await ana.status()).usd, 0.12);
 });
 
+test('Nie begonnen: zählt nicht, ein abgeschlossenes Gespräch lässt sich so nicht löschen', async (t) => {
+  const { ana } = await setup(t);
+  const { id } = await ana.start();
+  await ana.finish({ id, unused: true });
+  assert.equal((await ana.status()).usd, 0);
+  const real = await ana.start();
+  await ana.finish({ id: real.id, usage: { ...NONE, audioOut: 10_000 } });
+  await ana.finish({ id: real.id, unused: true });
+  assert.equal((await ana.status()).usd, 0.12);
+});
+
 test('Ein beschädigter Zähler wird gemeldet, nicht von vorn begonnen', async (t) => {
   const { ana, dir, fake } = await setup(t);
   await ana.start();

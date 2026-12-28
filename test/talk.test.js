@@ -68,10 +68,11 @@ test('Gespräche: speichern, auswerten, lesen, löschen, ohne Karten zu ändern'
   const state = base({ cards: [card('a', { level: 2 })] });
   const cards = structuredClone(state.cards);
   const talk = { seconds: 60, lines: [{ who: 'ana', text: 'Oi' }, { who: 'ich', text: 'Oi Ana' }], corrections: [{ said: 'x', right: 'y', why: 'z' }], cardIds: ['a'] };
-  for (let i = 0; i <= MAX_TALKS; i += 1) commands.saveTalk.run(state, talk, NOW + i);
+  for (let i = 0; i <= MAX_TALKS; i += 1) commands.saveTalk.run(state, { ...talk, id: `t${i}` }, NOW + i);
+  commands.saveTalk.run(state, { ...talk, id: `t${MAX_TALKS}`, seconds: 90 }, NOW + MAX_TALKS); // unterwegs gespeichert, dann noch einmal
   assert.equal(state.talks.length, MAX_TALKS);
   const [last] = commands.getTalks.run(state, { limit: 1 });
-  assert.equal(last.t, NOW + MAX_TALKS);
+  assert.deepEqual([last.t, last.seconds], [NOW + MAX_TALKS, 90]);
   commands.summarizeTalk.run(state, { id: last.id, summary: 'Gut.', cards: [], group: '' });
   const [seen] = tools.getTalks.run({ draft: state }, { limit: 1 });
   assert.deepEqual(seen.mitschrift, ['Ana: Oi', 'Nutzer: Oi Ana']);
