@@ -139,7 +139,7 @@ export function sentencesView({ topic, home, busy }) {
       solution.className = `solution ${result.correct ? 'right' : 'wrong'}`;
       solution.replaceChildren(...verdictNodes(answer, result), ...(note ? [note] : []));
       input.focus({ preventScroll: true }); // Eingabetaste heisst jetzt "Weiter"
-      solution.scrollIntoView({ block: 'nearest' });
+      solution.scrollIntoView({ block: 'start' });
     }
 
     const form = h('form', { class: 'card', onsubmit: check },

@@ -63,7 +63,7 @@ export async function runTest(ask, { samples = SAMPLES, signal, onProgress } = {
 
 export const headline = ({ hits, total }) => `${hits} von ${total} richtig beurteilt (Ziel: mindestens ${GOAL})`;
 export const outcome = (r) => (r.hit ? 'Richtig beurteilt' : r.error ? 'Technischer Fehler' : 'Falsch beurteilt');
-export const expectation = (r) => (r.correct ? 'richtig, kein Fehler' : `falsch, erwartet: ${r.expected}`);
+export const expectation = (r) => (r.correct ? 'richtig, kein Fehler' : `falsch (${r.expected})`);
 
 export function reportText(report) {
   const lines = [headline(report), `Technische Fehler: ${report.failed}`];
