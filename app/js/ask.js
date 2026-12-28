@@ -21,6 +21,16 @@ export const list = (value) => {
   return value;
 };
 
+// Fuer freiwillige Listen: Was nicht passt, faellt weg, statt die ganze gute Antwort zu verwerfen.
+export const usable = (values, read) => list(values).flatMap((value) => {
+  try { return [read(value)]; } catch { return []; }
+});
+// Text, der laenger sein darf als sein Platz in der App: wird gekuerzt.
+export const short = (value, max) => {
+  const whole = text(value, 2000).replace(/\s+/g, ' ');
+  return whole.length <= max ? whole : `${whole.slice(0, max - 1).trimEnd()}…`;
+};
+
 // Das Modell kann alles schicken: erst pruefen. Fehlt der Aufruf oder passt er nicht, wird einmal neu gefragt.
 // Netzfehler und Abbruch gehen direkt weiter. image: freiwillig ein Bild als data-URL, das mit der Frage mitgeht.
 export async function askTool(ask, instructions, data, tool, read, signal, image) {

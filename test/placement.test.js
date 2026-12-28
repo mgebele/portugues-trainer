@@ -216,7 +216,6 @@ test('Ergebnis: Felder geprueft, Listen begrenzt, Woerter ohne vorhandene und do
     outcome('A2', { sure: 'vielleicht' }),
     outcome('A2', { reason: '' }),
     outcome('A2', { strengths: 'Essen' }),
-    outcome('A2', { gaps: [''] }),
     outcome('A2', { weeks: weeks().slice(1) }),
     outcome('A2', { weeks: weeks((w) => ({ ...w, grammar: '' })) }),
     outcome('A2', { weeks: weeks((w, n) => (n === 2 ? { ...w, words: words(2, 4) } : w)) }),
@@ -237,6 +236,25 @@ test('Ergebnis: Felder geprueft, Listen begrenzt, Woerter ohne vorhandene und do
   assert.deepEqual(result.gaps, []);
   assert.equal(result.weeks.length, 4);
   assert.deepEqual(result.weeks[0].words.map((w) => w.pt), words(1, 10).slice(2).map((w) => w.pt));
+});
+
+test('Ergebnis: Ein schlechtes Wort, ein leerer oder zu langer Stichpunkt kostet nicht den ganzen Plan', async () => {
+  const long = 'x'.repeat(200);
+  const { ask, requests } = model(first(), block(1, 'A1'), block(2, 'A1'), outcome('A2', {
+    strengths: ['', long], weeks: weeks((w, n) => ({ ...w, title: long, words: [{ pt: '', de: 'x' }, ...words(n, 6)] })),
+  }));
+  const { result } = await run(ask);
+  assert.equal(requests.length, 4);
+  assert.deepEqual(result.strengths, [`${'x'.repeat(149)}…`]);
+  assert.equal(result.weeks[0].title.length, 80);
+  assert.equal(result.weeks[0].words.length, 6);
+});
+
+test('Ergebnis: Das Modell kennt alle Karten, auch bei vielen', async () => {
+  const cards = Array.from({ length: 1500 }, (_, i) => card(`c${i}`, { pt: `o termo ${i}` }));
+  const { ask, data } = model(first(), block(1, 'A1'), block(2, 'A1'), outcome('A1'));
+  await run(ask, questions(), cards);
+  assert.equal(data(3).karten.length, 1500);
 });
 
 test('Fehler und Abbruch: nichts geht verloren, "Nochmal versuchen" fragt dasselbe noch einmal', async () => {
@@ -353,7 +371,7 @@ test('Tagesrunde hoechstens 8 bei 5 Minuten, 12 bei 10, sonst 20', async () => {
     const fits = model(ids(most));
     assert.equal((await makePlan(fits.ask, state, at(1, 5))).cardIds.length, most);
     assert.match(fits.requests[0].instructions, new RegExp(`5 bis ${most} ids`));
-    await assert.rejects(makePlan(model(ids(most + 1)).ask, state, at(1, 5)));
+    assert.equal((await makePlan(model(ids(most + 1)).ask, state, at(1, 5))).cardIds.length, most); // zu viel faellt weg
   }
 });
 

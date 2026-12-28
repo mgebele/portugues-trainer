@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addPhotoCard, recognize, removePhotoCard, renameCard, sameWord, setPhoto } from '../app/js/photo.js';
+import { addPhotoCard, recognize, removePhotoCard, renameCard, cardWith, setPhoto } from '../app/js/photo.js';
 import { createExplainer, reviewRound } from '../app/js/review.js';
 import * as store from '../app/js/store.js';
 import { checkRequest } from '../tools/coach/modell.mjs';
@@ -57,7 +57,6 @@ test('Unbrauchbare Antworten: einmal neu fragen, dann verstaendlich melden', asy
     seen('o garfo', ''),
     seen('x'.repeat(101)),
     seen('o garfo', 'die Gabel', 'keine'),
-    seen('o garfo', 'die Gabel', [{ pt: 'a faca' }]),
     call('plan', {}),
     { type: 'message', role: 'assistant', content: [] },
   ]) {
@@ -68,6 +67,12 @@ test('Unbrauchbare Antworten: einmal neu fragen, dann verstaendlich melden', asy
     await assert.rejects(recognize(twice.ask, IMAGE), /keine brauchbare Antwort/);
     assert.equal(twice.requests.length, 2);
   }
+});
+
+test('Eine unbrauchbare andere Deutung faellt weg, die Karte entsteht trotzdem', async () => {
+  const { ask, requests } = model(seen('o garfo', 'die Gabel', [{ pt: 'a faca' }, { pt: '', de: 'x' }, { pt: 'a colher', de: 'der Löffel' }]));
+  assert.deepEqual((await recognize(ask, IMAGE)).others, [{ pt: 'a colher', de: 'der Löffel' }]);
+  assert.equal(requests.length, 1);
 });
 
 test('Nichts erkannt ist eine gueltige Antwort, ein Abbruch geht direkt weiter', async () => {
@@ -91,11 +96,11 @@ test('Deutungen ohne Doppelte, nicht gleich dem Hauptwort, hoechstens drei', asy
 
 test('Vorhandene Karte: andere Gruppe, Akzente, Artikel und Doppelform', () => {
   const cards = [card('a', 'a maçã'), card('b', 'obrigado / obrigada', { groupId: 'h' }), card('c', 'o ônibus', { groupId: 'h' })];
-  assert.equal(sameWord(cards, 'maca').id, 'a');
-  assert.equal(sameWord(cards, 'obrigada').id, 'b');
-  assert.equal(sameWord(cards, 'Onibus').id, 'c');
-  assert.equal(sameWord(cards, 'o busão / o ônibus').id, 'c');
-  assert.equal(sameWord(cards, 'o garfo'), undefined);
+  assert.equal(cardWith(cards, 'maca').id, 'a');
+  assert.equal(cardWith(cards, 'obrigada').id, 'b');
+  assert.equal(cardWith(cards, 'Onibus').id, 'c');
+  assert.equal(cardWith(cards, 'o busão / o ônibus').id, 'c');
+  assert.equal(cardWith(cards, 'o garfo'), undefined);
 
   const state = base(cards);
   const before = structuredClone(state);

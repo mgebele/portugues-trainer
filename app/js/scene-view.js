@@ -1,9 +1,9 @@
 // Oberflaeche zum Ueberlebens-Spiel. Die Regeln stehen in scene.js, Figur und Texte einer Szene in scenes.js. Wird erst bei Bedarf geladen.
-import { needSignIn } from './coach.js';
+import { ask, needSignIn } from './coach.js';
 import { commands } from './commands.js';
 import { button, cheer, h } from './dom.js';
 import { askReaction, createScene, HEARTS, serving } from './scene.js';
-import { ask, pt, verdictNodes } from './sentences-view.js';
+import { pt, verdictNodes } from './sentences-view.js';
 import { checkSentence, MAX_ANSWER, plain } from './sentences.js';
 import { hush, speak, speechProblem } from './speech.js';
 import * as store from './store.js';
@@ -208,6 +208,7 @@ export function sceneView({ scene, home, busy }) {
       solution.replaceChildren(...[...(turn.check ? verdictNodes(turn.answer, turn.check) : [unchecked]), unsaved].filter(Boolean));
     }
 
+    let judged = null; // Urteil zu einem Satz, auf den die Figur wegen eines Fehlers nicht reagiert hat
     async function say(e) {
       e.preventDefault();
       if (running) return;
@@ -222,13 +223,15 @@ export function sceneView({ scene, home, busy }) {
       outcome.className = 'outcome';
       outcome.replaceChildren(h('p', { class: 'muted' }, view.listening));
       // Beides gleichzeitig. Die Reaktion der Figur wartet nicht auf die Satzpruefung.
-      const checking = checkSentence(ask, { task: need.check, answer }, signal).catch(() => null);
+      const check = () => checkSentence(ask, { task: need.check, answer }, signal).catch(() => null);
+      const checking = judged?.answer === answer ? judged.checking.then((found) => found ?? check()) : check();
       let reaction;
       try {
         reaction = await askReaction(ask, scene, { says: need.says, answer }, signal);
       } catch (error) {
         if (signal.aborted) return;
-        // Der Zug zaehlt nicht: kein Herz weg, der Satz bleibt stehen, sein Urteil wird verworfen.
+        // Der Zug zaehlt nicht: kein Herz weg, der Satz bleibt stehen, sein Urteil gilt fuer den naechsten Versuch.
+        judged = { answer, checking };
         unlock();
         outcome.replaceChildren(h('p', { class: 'problem' }, error.message));
         return input.focus();

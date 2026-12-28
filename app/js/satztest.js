@@ -1,8 +1,9 @@
 // Messung mit dem echten Modell: 20 vorbereitete Saetze, geprueft wie in der Uebung. Speichert nichts. Ohne DOM.
 import { checkSentence } from './sentences.js';
 
-export const GOAL = 18; // so viele muessen richtig beurteilt sein
+const GOAL = 18; // so viele muessen richtig beurteilt sein
 const PARALLEL = 4;
+const STOP = /limit_exceeded$/; // Kontingent des Abos erschoepft
 
 const right = (task, answer) => ({ task, answer, correct: true });
 const wrong = (task, answer, expected) => ({ task, answer, correct: false, expected });
@@ -14,7 +15,7 @@ export const SAMPLES = [
   right('Bitte jemanden am Tisch um das Salz.', 'Me passa o sal, por favor'),
   right('Bitte dein Gegenüber, langsamer zu sprechen.', 'voce pode falar mais devagar'),
   right('Sag, dass du müde bist und schlafen gehst.', 'Tô cansado, vou dormir.'),
-  right('Frag, ob ihr morgen an den Strand geht.', 'A gente vai à praia amanhã?'),
+  right('Frag die Familie, ob wir morgen zusammen an den Strand gehen.', 'A gente vai à praia amanhã?'),
   right('Lehne einen Kaffee ab, weil du keinen trinkst.', 'Não bebo café, obrigado.'),
   right('Frag, was das Brot kostet.', 'Quanto custa esse pão?'),
   right('Erzähl, dass du gestern mit deiner Schwiegermutter gekocht hast.', 'Ontem eu cozinhei com a minha sogra.'),
@@ -35,8 +36,9 @@ export async function runTest(ask, { samples = SAMPLES, signal, onProgress } = {
   const results = [];
   let next = 0;
   let done = 0;
+  let stopped = false;
   async function worker() {
-    while (next < samples.length) {
+    while (next < samples.length && !stopped) {
       signal?.throwIfAborted();
       const index = next++;
       const sample = samples[index];
@@ -45,6 +47,11 @@ export async function runTest(ask, { samples = SAMPLES, signal, onProgress } = {
         results[index] = { ...sample, feedback, hit: feedback.correct === sample.correct };
       } catch (error) {
         signal?.throwIfAborted();
+        // Limit erreicht oder abgemeldet: Die uebrigen Anfragen scheitern genauso.
+        if (STOP.test(error.code) || error.status === 401) {
+          stopped = true;
+          throw error;
+        }
         results[index] = { ...sample, error: error.message, hit: false };
       }
       onProgress?.(done += 1);

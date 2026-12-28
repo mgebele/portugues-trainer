@@ -142,7 +142,7 @@ node tools/coach/server.mjs --heimnetz   zusätzlich am Handy im eigenen WLAN
 
 Dann http://localhost:8765/ öffnen und im Chat mit dem eigenen ChatGPT-Konto (Plus oder Pro) anmelden. Der Chat ist
 auf jeder Seite da: ab 704 Pixel Breite als Spalte rechts, schmaler über den Knopf "Assistent" oben auf der ganzen Seite. Beenden mit Strg+C, das meldet auch ab.
-Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
+Ohne dieses Programm fehlt alles, was ChatGPT braucht: Chat, Tagesplan, Erklärungen, ganze Sätze, Überlebens-Spiel, "Foto wird Karte" und Kurztest. Karten, Lernen, Memory und Fortschritt gehen auch so.
 
 - **Karten anlegen:** "Ich reise bald nach Rio, leg mir eine Gruppe dazu an." Der Assistent sucht Wörter und freie
   Bilder und legt alles an. "Rückgängig" nimmt den ganzen Auftrag zurück, solange die Seite offen ist.
@@ -236,7 +236,8 @@ Kommt die App vom Programm, liegt der Lernstand auf dem PC und gilt für PC und 
 - **Beide Geräte gleichzeitig:** Jede Änderung setzt auf dem neuesten Stand auf, auch ein Auftrag des Assistenten.
   Ändern beide dieselbe Karte, fragt die App nach. Eine offene Seite zeigt Neues, sobald man zu ihr zurückkehrt.
 - **Ordner `~/.portugues-trainer`:** `stand.json` (Lernstand), `fotos/`, `geraete.json` (verbundene Geräte, vom Zugang nur
-  der Hash) und `sicherung-….json`. Eine Sicherungskopie entsteht beim Umzug und vor jedem "Wiederherstellen".
+  der Hash) und `sicherung-….json`. Eine Sicherungskopie entsteht beim Umzug, vor jedem "Wiederherstellen" und vor der ersten
+  Änderung am Tag (`sicherung-tag-….json`, die letzten 14 bleiben).
 - **Zurück zu einer Sicherungskopie:** die Datei in der App über "Wiederherstellen" laden. Die Fotos bleiben im Ordner.
 - **Datei beschädigt:** Die App startet nicht und sagt, was zu tun ist. Sie beginnt nie von selbst mit leeren Karten.
 
@@ -280,6 +281,7 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
 | `app/js/images.js` | freie Bilder von Wikimedia, Zeichnungen von ARASAAC |
 | `app/js/app.js`, `dom.js` | Oberfläche |
+| `app/sw.js` | Offline-Betrieb: erst das Netz, nach 4 Sekunden ohne Antwort die gespeicherte Fassung |
 | `app/js/memory.js` | Memory: Regeln ohne Oberfläche und Zeitgeber |
 | `app/js/memory-view.js` | Memory: Bereich auf der Startseite und Spiel |
 | `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
@@ -309,7 +311,11 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `tools/coach/stand.mjs`, `datei.mjs` | gemeinsamer Lernstand und Fotos als Dateien |
 | `tools/coach/geraete.mjs`, `netz.mjs` | Kopplung und Adresse im Heimnetz |
 | `tools/coach/anmeldung.mjs`, `modell.mjs` | Anmeldung bei ChatGPT und Anfragen an das Modell |
-| `tools/make_seed.mjs` | erzeugt die Startkarten samt Bildnachweis |
+| `tools/coach/fehler.mjs` | Fehlermeldungen ohne Geheimnisse, Zeitgrenze für Anfragen nach außen |
+| `tools/make_seed.mjs`, `check_words.mjs` | erzeugt die Startkarten samt Bildnachweis, vergleicht sie mit Wiktionary |
+| `tools/make_frequency.mjs` | erzeugt die Liste der häufigsten Wörter |
+| `tools/szene_messen.mjs` | misst eine Spielszene mit festen Sätzen am echten Modell |
+| `tools/make_icons.py` | erzeugt die App-Symbole |
 
 ## Wie der Assistent arbeitet
 

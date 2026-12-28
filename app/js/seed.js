@@ -501,7 +501,7 @@ export default {
    "id": "familie-12",
    "groupId": "familie",
    "pt": "boa noite",
-   "de": "Gute Nacht",
+   "de": "Guten Abend / Gute Nacht",
    "media": {
     "type": "image",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/%D0%A1%D0%B2%D0%B5%D1%82_%D0%BE%D1%82_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D0%B8_-_panoramio.jpg/500px-%D0%A1%D0%B2%D0%B5%D1%82_%D0%BE%D1%82_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D0%B8_-_panoramio.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -528,7 +528,7 @@ export default {
    "id": "familie-14",
    "groupId": "familie",
    "pt": "por favor",
-   "de": "Bitte",
+   "de": "Bitte (wenn du um etwas bittest)",
    "media": {
     "type": "emoji",
     "text": "🤲"

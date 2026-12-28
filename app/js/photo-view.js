@@ -1,14 +1,13 @@
 // Oberflaeche zu photo.js: Knopf "Foto wird Karte" und die Ansicht danach. Wird erst geladen, wenn das lokale Programm laeuft.
-import { callCoach } from './coach.js';
+import { ask } from './coach.js';
 import { button, h } from './dom.js';
-import { addPhotoCard, recognize, removePhotoCard, renameCard, sameWord, setPhoto } from './photo.js';
+import { addPhotoCard, recognize, removePhotoCard, renameCard, cardWith, setPhoto } from './photo.js';
 import { speak, speechProblem } from './speech.js';
 import * as store from './store.js';
 
 const MODEL_SIZE = 768; // laengste Seite in Pixeln, das genuegt zum Erkennen
 const GONE = 'Diese Karte wurde inzwischen gelöscht.';
 
-const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 
 // Das Bild fuer das Modell ist immer neu gezeichnet: So gehen Aufnahmeort und andere Angaben aus der Datei nie mit.
 export async function forModel(file, max = MODEL_SIZE) {
@@ -144,7 +143,7 @@ export function createPhotoEntry(app) {
         await store.sync().catch(console.warn); // auch die Karten vom anderen Geraet kennen
         signal.throwIfAborted();
         let card;
-        let existing = sameWord(store.state.cards, found.pt);
+        let existing = cardWith(store.state.cards, found.pt);
         if (!existing) {
           const media = await app.storePhoto(file); // erst jetzt steht fest, dass eine Karte das Foto bekommt
           ({ card, existing } = await store.update((draft) => {

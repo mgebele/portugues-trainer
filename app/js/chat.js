@@ -83,7 +83,8 @@ export function createChat(app, { open = false, local = true } = {}) {
     });
   }
 
-  async function send(text, photo = null) {
+  // typed: selbst getippt, kommt nach einem Fehler zurueck ins Feld.
+  async function send(text, photo = null, typed = false) {
     if (running || (!text.trim() && !photo)) return;
     running = new AbortController();
     if (photo) add(h('img', { class: 'mine photo', src: photo.url, alt: 'Dein Foto' }));
@@ -102,6 +103,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     if (problem) {
       say(problem.message, 'problem');
       if (photo && !attached) attach(photo); // nicht noch einmal suchen muessen
+      if (typed && !input.value) input.value = text;
       if (problem.status === 401 || problem.status === 403) return refresh();
     } else {
       showResult(result);
@@ -199,17 +201,25 @@ export function createChat(app, { open = false, local = true } = {}) {
       if (running || submit.disabled) return;
       const photo = attached;
       attach(null);
-      send(input.value, photo);
+      const text = input.value;
       input.value = '';
+      send(text, photo, true);
     },
   }, clip, input, submit);
   const stop = button('Stopp', () => running?.abort());
   const tips = button('Tipps zu meinen Fehlern', () => send(TIPS));
 
+  // Mitten in einer Uebung oder einem Kurztest in einem neuen Tab: Diese Seite zu verlassen wuerde die Antworten loeschen.
   const login = async () => {
+    const tab = app.isBusy() ? window.open('', '_blank') : null; // sofort, spaeter blockiert es der Browser
     try {
-      location.assign((await callCoach('login')).url);
+      const { url } = await callCoach('login');
+      if (!tab) return location.assign(url);
+      tab.opener = null; // die fremde Seite bekommt keinen Zugriff auf diese
+      tab.location = url;
+      foot.replaceChildren(h('p', {}, 'Die Anmeldung läuft im neuen Tab. Komm danach hierher zurück, deine Übung ist noch da.'), button('Nochmal prüfen', () => refresh(), 'primary'));
     } catch (error) {
+      tab?.close();
       refresh(error.message);
     }
   };
@@ -221,7 +231,9 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia und ARASAAC. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern. Machst du die Einstufung, gehen deine Angaben, die Antworten im Kurztest und deine portugiesischen Wörter an OpenAI. Dein Profil daraus (wofür du lernst, Niveau, Lernplan) geht danach bei Tagesplan, Auswertung, Sätzen und im Chat mit.');
+  const privacy = () => h('div', { class: 'muted' },
+    h('p', {}, 'Deine Nachrichten und dein Lernstand gehen an OpenAI, auch von selbst beim ersten Öffnen am Tag und nach Fehlern. Von deinen Bildern nur ein Foto, das du dafür auswählst.'),
+    h('details', {}, h('summary', {}, 'Was genau?'), h('p', {}, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia und ARASAAC. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern. Machst du die Einstufung, gehen deine Angaben, die Antworten im Kurztest und deine portugiesischen Wörter an OpenAI. Dein Profil daraus (wofür du lernst, Niveau, Lernplan) geht danach bei Tagesplan, Auswertung, Sätzen und im Chat mit.')));
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);
@@ -260,6 +272,8 @@ export function createChat(app, { open = false, local = true } = {}) {
     showComposer();
     foot.prepend(...warning);
   }
+
+  window.addEventListener('sign-in-needed', () => { if (!running) refresh(); });
 
   setOpen(open);
   document.body.classList.add('has-chat');

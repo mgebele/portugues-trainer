@@ -1,10 +1,9 @@
 // Oberflaeche der Einstufung: Fragen, Kurztest, Ergebnis. Geht auch ohne den Assistenten, dann nur mit den Fragen.
-import { callCoach, needSignIn } from './coach.js';
+import { ask, needSignIn } from './coach.js';
 import { button, cheer, h } from './dom.js';
 import { LEVEL_TEXT, LEVELS, levelName, MAX_FREE, MINUTES, readQuestions, selfProfile, testProfile } from './profile.js';
 import { profilePanels } from './record-view.js';
 
-const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 const KINDS = {
   verstehen: 'Was heißt das auf Deutsch?',
   nennen: 'Wie sagt man das auf Portugiesisch?',
@@ -177,7 +176,7 @@ export function placementView({ assistant, getState, run, sync, order, home, rec
     button('Weiß ich nicht', () => next({ unknown: true })));
     draw(
       bar(`Aufgabe ${number} von ${tools.TASKS}`),
-      h('progress', { max: tools.TASKS, value: number - 1 }),
+      h('progress', { max: tools.TASKS, value: number - 1, 'aria-label': 'Fortschritt im Kurztest' }),
       form);
     top();
     input.focus({ preventScroll: true });
