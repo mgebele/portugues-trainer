@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coach-Test</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --bg: #f4f7f5; --panel: #fff; --line: #dde5e1; --text: #15201c; --muted: #56625d; --accent: #0f6e56; --wrong: #b3362b; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f1413; --panel: #171e1c; --line: #2b3633; --text: #e3eae7; --muted: #9aa8a3; --accent: #17705a; --wrong: #ff8a7d; color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0 auto; max-width: 34rem; padding: 1rem; background: var(--bg); color: var(--text); font: 17px/1.45 system-ui, sans-serif; }
+    h1 { font-size: 1.2rem; margin: 0 0 .75rem; }
+    #face { display: grid; place-items: center; aspect-ratio: 1; width: min(100%, 26rem); margin: 0 auto; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); overflow: hidden; }
+    #face > * { grid-area: 1 / 1; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    #initial { font-size: 5rem; font-weight: 700; color: var(--accent); }
+    button { display: block; margin: 1rem auto; padding: .7rem 1.4rem; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: .8rem; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #status, #times { text-align: center; margin: .35rem 0; }
+    #times, .hint { color: var(--muted); font-size: .9rem; }
+    .problem { color: var(--wrong); }
+    #talk p { margin: .4rem 0; overflow-wrap: anywhere; }
+  </style>
+  <script type="module" src="seite.js"></script>
+</head>
+<body>
+  <h1>Coach-Test: mit Ana reden</h1>
+  <div id="face"><span id="initial" aria-hidden="true">A</span><video id="video" autoplay playsinline hidden aria-label="Ana"></video></div>
+  <audio id="audio" autoplay></audio>
+  <button type="button" id="button">Gespräch starten</button>
+  <p id="status" role="status">Bereit. Am besten mit Kopfhörern.</p>
+  <p id="times"></p>
+  <div id="talk"></div>
+  <p class="hint">Deine Stimme geht an Google. Im Gratis-Tarif darf Google sie zur Verbesserung seiner Produkte nutzen. Anas Stimme geht an Simli. Erzähl nichts Privates. Deine Karten und dein Lernstand gehen nicht mit, und hier wird nichts gespeichert.</p>
+</body>
+</html>
