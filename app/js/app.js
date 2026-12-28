@@ -7,7 +7,9 @@ import { state } from './store.js'; // immer der aktuelle Stand, nur zum Lesen
 import { speak, speechProblem } from './speech.js';
 import { suggestGerman, suggestPortuguese } from './dictionary.js';
 import { coachAvailable } from './coach.js';
-import { button, date, h } from './dom.js';
+import { button, cheer, date, h } from './dom.js';
+import { MIN_CARDS } from './memory.js';
+import { gameCards, memoryPanel, memoryView } from './memory-view.js';
 import { recordView } from './record-view.js';
 import { isWikimedia, searchImages, wiki } from './images.js';
 
@@ -23,11 +25,23 @@ let leave = null;
 let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
 let tutor = null; // Tagesplan, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
 let photoEntry = null; // "Foto wird Karte" (photo-view.js), nur mit dem Assistenten und angemeldet sichtbar.
+let quiet = false; // Die Ansicht wird nur neu gezeichnet, nicht neu geoeffnet: dann ohne Einblenden.
+
+// Zeichnet, ohne dass die Seite noch einmal einblendet.
+function quietly(draw) {
+  quiet = true;
+  try {
+    draw();
+  } finally {
+    quiet = false;
+  }
+}
 
 const show = (...nodes) => {
   leave?.();
   leave = null;
   redraw = null;
+  root.classList.toggle('enter', !quiet);
   root.replaceChildren(...nodes.flat().filter(Boolean));
   window.scrollTo(0, 0);
   root.scrollTo(0, 0); // neben dem Chat scrollt nur dieser Bereich
@@ -68,10 +82,13 @@ function mediaNode(media, alt = '') {
   if (media.blobId) {
     if (blobUrls.has(media.blobId)) el.src = blobUrls.get(media.blobId);
     else store.getMedia(media.blobId).then((blob) => {
-      if (!blob) return;
+      if (!blob) return el.dispatchEvent(new Event('error')); // wie ein Bild, das nicht laedt
       blobUrls.set(media.blobId, URL.createObjectURL(blob));
       el.src = blobUrls.get(media.blobId);
-    }).catch(console.warn);
+    }).catch((error) => {
+      console.warn(error);
+      el.dispatchEvent(new Event('error'));
+    });
   } else {
     // Wikimedia erlaubt CORS; so kann der Service Worker die Bilder sauber zwischenspeichern.
     if (isWikimedia(media.url)) el.crossOrigin = 'anonymous';
@@ -91,8 +108,17 @@ function creditNode(credit) {
 
 function levelBar(cards) {
   const names = ['Level 1', 'Level 2', 'Level 3', 'Sitzt'];
-  return h('div', { class: 'levels' }, names.map((name, i) =>
-    h('div', {}, h('strong', {}, String(cards.filter((c) => c.level === i + 1).length)), h('span', {}, name))));
+  const counts = names.map((_, i) => cards.filter((c) => c.level === i + 1).length);
+  // Balken: Sitzt zuerst, dann Level 3 und 2. Level 1 ist der leere Rest.
+  const part = (level) => {
+    const span = h('span', { class: `l${level}` });
+    span.style.width = `${cards.length ? (100 * counts[level - 1]) / cards.length : 0}%`;
+    return span;
+  };
+  return h('div', {},
+    h('div', { class: 'meter', role: 'img', 'aria-label': `${counts[3]} von ${cards.length} Karten sitzen` }, part(4), part(3), part(2)),
+    h('div', { class: 'levels' }, names.map((name, i) =>
+      h('div', {}, h('strong', {}, String(counts[i])), h('span', { class: `l${i + 1}` }, name)))));
 }
 
 function groupPanel(group) {
@@ -125,11 +151,12 @@ function showHome() {
     shared?.offer ? offerPanel() : null,
     tutor?.today,
     h('div', { class: 'quick' }, button('Neues Wort', tried(() => quickAdd()), 'primary'), photoEntry),
+    memoryPanel({ groups: state.groups, cards: state.cards, choice: memoryChoice, start: startMemory }),
+    state.groups.map(groupPanel),
     assistant ? h('section', { class: 'panel' },
       h('h2', {}, 'Ganze Sätze'),
       h('p', { class: 'muted' }, 'Fünf kleine Alltagssituationen. Du schreibst, der Assistent erklärt deine Fehler.'),
       h('div', { class: 'row' }, button('Sätze üben', tried(() => startSentences()), 'primary'))) : null,
-    state.groups.map(groupPanel),
     mistakes.length ? h('section', { class: 'panel' },
       h('h2', {}, 'Meine Fehler'),
       h('p', { class: 'muted' }, mistakes.slice(0, 5).map((c) => c.pt).join(', ')),
@@ -159,7 +186,7 @@ function showRecord() {
       state, levels: levelBar(state.cards), run, edit,
       redraw: () => {
         const [top, y] = [root.scrollTop, window.scrollY];
-        showRecord();
+        quietly(showRecord);
         root.scrollTop = top;
         window.scrollTo(0, y);
       },
@@ -235,6 +262,8 @@ function startSession(title, cards, plan) {
 }
 
 function showCard(session) {
+  // Nur die erste Karte blendet die ganze Seite ein, danach dreht sich nur noch die Karte.
+  if (session.shown !== undefined && !quiet) return quietly(() => showCard(session));
   // Der Agent kann inzwischen Karten der Runde geloescht haben.
   const queue = session.queue.filter((id) => state.cards.some((c) => c.id === id));
   session = { ...session, queue, total: session.total - session.queue.length + queue.length };
@@ -242,6 +271,7 @@ function showCard(session) {
     // Die Auswertung kommt nach und steht unter dem Knopf, damit er nicht wegspringt.
     const review = session.answers.some((a) => !a.correct) ? tutor?.review(session.answers) : null;
     show(h('section', { class: 'panel center' },
+      cheer(),
       h('h2', {}, 'Geschafft'),
       h('p', {}, `Alle ${session.total} Karten richtig.`),
       button('Zur Übersicht', showHome, 'primary'),
@@ -301,13 +331,38 @@ function showCard(session) {
   }
 
   const form = h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), hint, input, solution, submit);
+  const done = session.total - session.queue.length;
+  const progress = h('progress', { max: session.total, value: session.shown ?? done });
+  session.shown = done;
   show(
     h('div', { class: 'bar' },
       button('Beenden', showHome, 'link'),
-      h('span', { class: 'muted' }, `${session.title} · ${session.total - session.queue.length} von ${session.total}`)),
-    h('progress', { max: session.total, value: session.total - session.queue.length }),
+      h('span', { class: 'muted' }, `${session.title} · ${done} von ${session.total}`)),
+    progress,
     form);
   input.focus();
+  // Erst nach dem ersten Zeichnen, damit sich der Balken sichtbar fuellt.
+  requestAnimationFrame(() => requestAnimationFrame(() => { progress.value = done; }));
+}
+
+// ---------- Memory ----------
+
+const memoryChoice = { groupId: '', size: 12 };
+
+function startMemory() {
+  const cards = gameCards(state.cards, memoryChoice);
+  if (cards.length < MIN_CARDS) return showHome(); // inzwischen geloescht
+  const view = memoryView({
+    cards: structuredClone(cards),
+    mediaNode,
+    save: (result) => run('logGame', result),
+    over: () => { redraw = () => {}; }, // Spiel vorbei, eine neue Runde darf beginnen
+    home: showHome,
+    again: startMemory,
+  });
+  show(view.node); // waehrend des Spiels bleibt redraw leer: nichts zeichnet die Seite neu
+  leave = view.leave;
+  view.start();
 }
 
 // ---------- Ganze Saetze ----------
@@ -550,7 +605,7 @@ const dark = matchMedia('(prefers-color-scheme: dark)');
 const applyTheme = () => {
   const theme = localStorage.getItem('theme') ?? (dark.matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#101114' : '#ffffff';
+  document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#0f1413' : '#f4f7f5';
 };
 dark.addEventListener('change', applyTheme);
 document.querySelector('#theme').addEventListener('click', () => {
@@ -569,7 +624,7 @@ function refresh() {
   // Halb Getipptes nicht wegwerfen.
   if (!redraw || [...root.querySelectorAll('input:not([type=file]), textarea')].some((i) => i.value)) return;
   const top = root.scrollTop;
-  redraw();
+  quietly(redraw);
   root.scrollTop = top;
 }
 

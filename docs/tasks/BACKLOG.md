@@ -14,8 +14,8 @@
 | PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | du hast ein paar echte Fotos ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer probiert etwa zehn Gegenstände aus und meldet, wie viele stimmten |
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
 | PT-12 | ChatGPT steuert die App: Foto im Chat, Lernakte, Termine | PT-4 | Der Assistent kann im Chat keine Fotos sehen, merkt sich nur 20 kurze Notizen und darf nicht bestimmen, wann ein Wort wieder drankommt. Der Nutzer will ihn im Mittelpunkt der ganzen App. | du hast Foto im Chat, Lernakte und Termine ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel bis groß | Nutzer probiert die drei Funktionen mit seinem Konto aus |
-| PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | - | OFFEN | freigegeben am 28.12.2026 | mittel | Bauen, danach Abnahme durch den Planer |
-| PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | PT-13 fertig | OFFEN | freigegeben am 28.12.2026 | mittel | Nach PT-13 bauen, danach Abnahme durch den Planer |
+| PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | du hast ein Memory am Handy gespielt | OFFEN (gebaut, Test am Handy offen) | freigegeben am 28.12.2026 | mittel | Nutzer spielt ein Memory am Handy und sagt, wie ihm das Aussehen gefällt |
+| PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Bauen, danach Abnahme durch den Planer |
 | PT-15 | Großer Vorrat an Wörtern, Sätzen und Dialogen | - | Die App startet mit nur 40 Karten. Wer mehr lernen will, muss Wörter selbst anlegen oder erzeugen lassen. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Entscheiden, ob das Batch-Guthaben dafür genutzt wird |
 | PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | PT-13 fertig | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer gibt den Bau frei |
 
@@ -511,6 +511,14 @@ Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. 
 
 **Ziel:** Ein Spiel mit den vorhandenen Bildkarten und ein Aussehen, das Spaß macht und trotzdem ruhig bleibt. Alles läuft
 ohne den Assistenten, also auch auf der öffentlichen Seite am Handy.
+
+**Stand 2026-12-28:** Gebaut und auf `main`.
+
+- **Geprüft:** 152 Tests, 17 davon neu. Im Browser ganze Spiele bei 375 und 1200 Pixeln, hell und dunkel, mit und ohne Assistenten.
+- **Offen:** echtes Handy mit Ton, flüssige Bewegungen, installierte App ohne Internet, echtes Modell.
+- **Bekannte Schwäche:** Lange Redewendungen stehen bei 40 Karten am Handy sehr klein auf der Karte (etwa 9 Pixel).
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, nur ein Wortlaut geändert
 
 **1. Memory (Regeln in einem Modul ohne DOM, mit Tests)**
 - **Start:** Bereich "Memory" auf der Startseite. Wählbar: alle Karten oder eine Gruppe, 12, 20 oder 40 Karten. Gibt es

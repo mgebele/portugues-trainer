@@ -12,4 +12,7 @@ export function h(tag, props = {}, ...children) {
 }
 
 export const button = (label, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, label);
+// Kleine Feier zum Abschluss einer Runde, nur Zierde (style.css).
+export const cheer = () => h('div', { class: 'cheer', 'aria-hidden': 'true' }, '✓',
+  Array.from({ length: 10 }, (_, k) => h('i', { style: `--k:${k}` })));
 export const date = (ms) => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });

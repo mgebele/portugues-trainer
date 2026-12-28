@@ -6,6 +6,7 @@ import { isCorrect, isDue, afterAnswer, normalize, termOf } from './learn.js';
 export const MAX_NOTES = 60; // Eintraege der Lernakte
 export const MAX_NOTE = 300; // Zeichen je Eintrag
 export const TOPICS = ['Fehler', 'Fortschritt', 'Alltag', 'Ziele', 'Sonstiges'];
+export const MAX_GAMES = 50; // Memory-Spiele im Lernstand
 // Aeltere Notizen haben weder Thema noch Herkunft: Sie stehen unter "Sonstiges" und gelten als vom Assistenten.
 export const topicOf = (note) => (TOPICS.includes(note.topic) ? note.topic : 'Sonstiges');
 
@@ -127,6 +128,23 @@ export const commands = {
     params: { limit: 'number?' },
     run(state, { limit = 20 } = {}) {
       return (state.sentences ?? []).slice(-Math.max(1, limit)).reverse();
+    },
+  },
+
+  logGame: {
+    description: 'Ein beendetes Memory-Spiel festhalten. Aendert weder Level noch Faelligkeit.',
+    params: { cards: 'number', firstTry: 'number', missed: 'string[]' },
+    run(state, { cards, firstTry, missed }, now = Date.now()) {
+      // Aeltere Lernstaende haben das Feld noch nicht.
+      state.games = [...(state.games ?? []), { t: now, cards, firstTry, missed }].slice(-MAX_GAMES);
+    },
+  },
+
+  getGames: {
+    description: 'Die letzten Memory-Spiele, neueste zuerst: Zeitpunkt, Kartenzahl, beim ersten Griff gefunden, Woerter mit Fehlgriff.',
+    params: { limit: 'number?' },
+    run(state, { limit = 10 } = {}) {
+      return (state.games ?? []).slice(-Math.max(1, limit)).reverse();
     },
   },
 
