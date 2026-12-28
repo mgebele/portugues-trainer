@@ -69,7 +69,10 @@ export function placementView({ assistant, getState, run, sync, order, home, rec
       }
       if (signal.aborted) return;
       seen = structuredClone(getState().profile ?? null);
-      if (seen && !confirm('Neu einstufen? Das Ergebnis ersetzt dein Niveau und deinen Lernplan. Gespeichert wird erst am Ende.')) {
+      const question = assistant || !seen?.plan
+        ? 'Neu einstufen? Das Ergebnis ersetzt dein Niveau und deinen Lernplan. Gespeichert wird erst am Ende.'
+        : 'Neu einstufen? Dein Lernplan wird dabei gelöscht. Einen neuen gibt es nur mit dem Assistenten.';
+      if (seen && !confirm(question)) {
         starting = false;
         return;
       }
