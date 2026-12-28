@@ -7,7 +7,8 @@ import { createAgent, day, toolList, tools } from '../app/js/agent.js';
 import { applyChanges, diff } from '../app/js/changes.js';
 import { commands, MAX_NOTE, MAX_NOTES } from '../app/js/commands.js';
 import { candidates, createPlanner, makePlan, MAX_CANDIDATES, MAX_PLAN } from '../app/js/plan.js';
-import { createExplainer, newCards, reviewRound } from '../app/js/review.js';
+import { newCards } from '../app/js/learn.js';
+import { createExplainer, reviewRound } from '../app/js/review.js';
 import * as store from '../app/js/store.js';
 import { createStand } from '../tools/coach/stand.mjs';
 

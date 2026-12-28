@@ -4,7 +4,7 @@
 
 export const TOTAL = 419352664; // alle Vorkommen der 50.000 Woerter der Quelle
 export const CHECKED = 1000; // nur aus den ersten so vielen kommen Vorschlaege
-// Namen, Schimpfwoerter, Bruchstuecke, Fremdwoerter: nie vorschlagen.
+// Namen, Schimpfwoerter, Bruchstuecke, Fremdwoerter, Filmsprache: nie vorschlagen.
 export const EXCLUDED = new Set([
   'john',
   'jack',
@@ -29,12 +29,45 @@ export const EXCLUDED = new Set([
   'srta',
   's',
   'uh',
+  'oh',
+  'ah',
+  'ai',
+  'quê',
+  'for',
   'voce',
   'ok',
   'the',
   'you',
   'hey',
   'us',
+  'matar',
+  'matou',
+  'morte',
+  'morto',
+  'mortos',
+  'arma',
+  'armas',
+  'droga',
+  'drogas',
+  'guerra',
+  'capitão',
+  'tenente',
+  'detetive',
+  'general',
+  'assassino',
+  'assassinato',
+  'crime',
+  'prisão',
+  'vítima',
+  'ataque',
+  'missão',
+  'exército',
+  'nave',
+  'inferno',
+  'sexo',
+  'diabos',
+  'senhorita',
+  'tradução',
 ]);
 
 // Je Zeile "wort anzahl", haeufigste zuerst.

@@ -2,7 +2,7 @@
 // Die Aktionen laufen in store.update, bei einem Konflikt also auf dem frischen Stand noch einmal.
 import { array, askTool, boolean, list, need, object, string, text } from './ask.js';
 import { commands, everydayGroup } from './commands.js';
-import { forms, newCards } from './review.js';
+import { newCards, sameWord } from './learn.js';
 
 const MAX_OTHERS = 3;
 
@@ -38,14 +38,11 @@ export function recognize(ask, image, signal) {
 }
 
 // Die Karte mit demselben Wort, egal in welcher Gruppe.
-export function sameWord(cards, pt) {
-  const own = forms(pt);
-  return cards.find((c) => forms(c.pt).some((form) => own.includes(form)));
-}
+export const cardWith = (cards, pt) => cards.find((c) => sameWord(c.pt, pt));
 
 // Liefert { card } oder, wenn es das Wort schon gibt, { existing } und aendert dann nichts.
 export function addPhotoCard(state, { pt, de }, media) {
-  const existing = sameWord(state.cards, pt);
+  const existing = cardWith(state.cards, pt);
   if (existing) return { existing };
   return { card: commands.saveCard.run(state, { groupId: everydayGroup(state).id, pt, de, media }) };
 }
@@ -54,7 +51,7 @@ export function addPhotoCard(state, { pt, de }, media) {
 export function renameCard(state, id, { pt, de }) {
   const card = state.cards.find((c) => c.id === id);
   if (!card) return { gone: true };
-  const existing = sameWord(state.cards.filter((c) => c.id !== id), pt);
+  const existing = cardWith(state.cards.filter((c) => c.id !== id), pt);
   return existing ? { existing } : { card: commands.saveCard.run(state, { ...card, pt, de }) };
 }
 

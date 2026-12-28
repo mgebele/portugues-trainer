@@ -15,9 +15,12 @@ const EXCLUDED = [
   // Schimpfwoerter
   'merda', 'idiota', 'porra', 'puta',
   // Bruchstuecke, Abkuerzungen, falsche oder alte Schreibweisen
-  'idéia', 'i', 'srta', 's', 'uh', 'voce',
+  'idéia', 'i', 'srta', 's', 'uh', 'oh', 'ah', 'ai', 'quê', 'for', 'voce',
   // Fremdwoerter
   'ok', 'the', 'you', 'hey', 'us',
+  // Filmsprache, im Alltag selten gebraucht
+  'matar', 'matou', 'morte', 'morto', 'mortos', 'arma', 'armas', 'droga', 'drogas', 'guerra', 'capitão', 'tenente', 'detetive', 'general',
+  'assassino', 'assassinato', 'crime', 'prisão', 'vítima', 'ataque', 'missão', 'exército', 'nave', 'inferno', 'sexo', 'diabos', 'senhorita', 'tradução',
 ];
 
 const response = await fetch(SOURCE);
@@ -40,7 +43,7 @@ writeFileSync(new URL('../app/js/haeufig.js', import.meta.url), `// Erzeugt von 
 
 export const TOTAL = ${total}; // alle Vorkommen der 50.000 Woerter der Quelle
 export const CHECKED = ${CHECKED}; // nur aus den ersten so vielen kommen Vorschlaege
-// Namen, Schimpfwoerter, Bruchstuecke, Fremdwoerter: nie vorschlagen.
+// Namen, Schimpfwoerter, Bruchstuecke, Fremdwoerter, Filmsprache: nie vorschlagen.
 export const EXCLUDED = new Set([
 ${EXCLUDED.map((word) => `  '${word}',`).join('\n')}
 ]);

@@ -2,7 +2,7 @@
 // Ohne DOM. Alles laeuft auf einer Kopie des Lernstands; erst ein fertiger Auftrag kommt in den echten Stand.
 import { commands, topicOf } from './commands.js';
 import { applyChanges, diff, invert } from './changes.js';
-import { day, isDue, normalize } from './learn.js';
+import { day, isDue, sameWord } from './learn.js';
 
 export { day };
 
@@ -203,7 +203,7 @@ export const tools = {
       const { draft } = job;
       if (job.written >= MAX_CARDS) throw new Error(`Mehr als ${MAX_CARDS} Karten je Auftrag gehen nicht`);
       const old = fields.id ? find(draft.cards, fields.id, 'Karte') : null;
-      const same = draft.cards.find((c) => c.id !== fields.id && c.groupId === fields.groupId && normalize(c.pt) === normalize(fields.pt));
+      const same = draft.cards.find((c) => c.id !== fields.id && c.groupId === fields.groupId && sameWord(c.pt, fields.pt));
       if (same) throw new Error(`Diese Karte gibt es in der Gruppe schon: ${same.id}`);
       const held = image === PHOTO;
       if (held && !job.photo) throw new Error('Im Gespräch ist kein Foto');

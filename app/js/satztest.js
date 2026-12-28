@@ -14,7 +14,7 @@ export const SAMPLES = [
   right('Bitte jemanden am Tisch um das Salz.', 'Me passa o sal, por favor'),
   right('Bitte dein Gegenüber, langsamer zu sprechen.', 'voce pode falar mais devagar'),
   right('Sag, dass du müde bist und schlafen gehst.', 'Tô cansado, vou dormir.'),
-  right('Frag, ob ihr morgen an den Strand geht.', 'A gente vai à praia amanhã?'),
+  right('Frag die Familie, ob wir morgen zusammen an den Strand gehen.', 'A gente vai à praia amanhã?'),
   right('Lehne einen Kaffee ab, weil du keinen trinkst.', 'Não bebo café, obrigado.'),
   right('Frag, was das Brot kostet.', 'Quanto custa esse pão?'),
   right('Erzähl, dass du gestern mit deiner Schwiegermutter gekocht hast.', 'Ontem eu cozinhei com a minha sogra.'),

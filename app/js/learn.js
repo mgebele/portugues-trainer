@@ -14,24 +14,41 @@ export function normalize(text) {
     .replace(/^(o|a|os|as|um|uma) (?=\S)/, '');
 }
 
-// Woran dasselbe Wort erkannt wird. "obrigado / obrigada" zaehlt beide Formen.
-export const forms = (pt) => pt.split('/').map(normalize);
+// Fuer den Vergleich zweier Karten: "o avô" und "a avó" sind zwei Woerter. Ein fehlender Artikel oder ein Wort ganz ohne
+// Akzente ("maca" zu "a maçã") trennt nicht.
+const KIND = { o: 'm', um: 'm', a: 'f', uma: 'f', os: 'mm', as: 'ff' };
+const forms = (pt) => pt.split('/').map((side) => {
+  const text = side.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const [, article, word] = /^(o|a|os|as|um|uma) (.+)$/.exec(text) ?? [null, '', text];
+  return { word, plain: normalize(side), kind: KIND[article] };
+});
+const same = (a, b) => a.plain === b.plain && (!a.kind || !b.kind || a.kind === b.kind)
+  && (a.word === b.word || a.word === a.plain || b.word === b.plain);
+
+// Merkt sich Woerter. has findet dasselbe Wort, auch eine der Formen in "obrigado / obrigada".
+export function wordSet(list = []) {
+  const known = new Map();
+  const add = (pt) => forms(pt).forEach((form) => known.set(form.plain, [...known.get(form.plain) ?? [], form]));
+  list.forEach(add);
+  return { add, has: (pt) => forms(pt).some((form) => known.get(form.plain)?.some((other) => same(form, other))) };
+}
+export const sameWord = (one, other) => wordSet([one]).has(other);
 
 // Vorschlaege ohne die, die es als Karte schon gibt, und ohne Doppelte.
 export function newCards(suggestions, cards) {
-  const taken = new Set(cards.flatMap((c) => forms(c.pt)));
+  const taken = wordSet(cards.map((c) => c.pt));
   return suggestions.filter(({ pt }) => {
-    const own = forms(pt);
-    if (own.some((form) => !form || taken.has(form))) return false;
-    own.forEach((form) => taken.add(form));
+    if (pt.split('/').some((side) => !normalize(side)) || taken.has(pt)) return false;
+    taken.add(pt);
     return true;
   });
 }
 
-// "obrigado / obrigada" laesst beide Formen gelten.
+// "obrigado / obrigada" laesst beide Formen gelten, auch beide zusammen oder kurz als "obrigado/a".
 export function isCorrect(expected, answer) {
-  const given = normalize(answer);
-  return given !== '' && expected.split('/').some((v) => normalize(v) === given);
+  const right = expected.split('/').map(normalize);
+  const [first, ...rest] = String(answer).split('/').map(normalize);
+  return first !== '' && right.includes(first) && rest.every((side) => right.includes(side) || /^[ao]?$/.test(side));
 }
 
 // Gelernte Karten mit due 0 (aus aelteren Staenden) haben keinen Termin.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isCorrect, afterAnswer, sessionCards, nextQueue, MASTERED } from '../app/js/learn.js';
+import { isCorrect, afterAnswer, newCards, sameWord, sessionCards, nextQueue, MASTERED } from '../app/js/learn.js';
 import { commands } from '../app/js/commands.js';
 
 const at = (day, hour = 10) => new Date(2027, 0, day, hour).getTime();
@@ -12,6 +12,19 @@ test('Akzente, Artikel, Grossschreibung und Satzzeichen sind egal', () => {
   assert.ok(isCorrect('tudo bem?', 'Tudo bem'));
   assert.ok(isCorrect('obrigado / obrigada', 'obrigada'));
   assert.ok(isCorrect('a água', 'agua'));
+});
+
+test('beide Formen zusammen oder kurz geschrieben gelten', () => {
+  for (const answer of ['obrigado / obrigada', 'obrigado/obrigada', 'Obrigado/a', 'obrigada']) assert.ok(isCorrect('obrigado / obrigada', answer), answer);
+  for (const answer of ['obrigado / gracias', '/', '/ obrigado', 'gracias/a']) assert.ok(!isCorrect('obrigado / obrigada', answer), answer);
+  assert.ok(!isCorrect('a maçã', 'maçã / pera'));
+});
+
+test('Karten gelten nur als gleich, wenn Akzente und Geschlecht passen', () => {
+  for (const [one, other] of [['a maçã', 'Maçã'], ['um copo', 'o copo'], ['a maçã', 'maca'], ['tudo bem?', 'Tudo bem'], ['obrigado / obrigada', 'obrigada']]) assert.ok(sameWord(one, other), other);
+  for (const [one, other] of [['o avô', 'a avó'], ['os pais', 'o país'], ['a caixa', 'o caixa']]) assert.ok(!sameWord(one, other), other);
+  const grandma = { pt: 'a avó', de: 'die Oma' };
+  assert.deepEqual(newCards([grandma, { pt: 'avó', de: 'Oma' }, { pt: 'o avô', de: 'der Opa' }], [{ pt: 'o avô' }]), [grandma]);
 });
 
 test('falsche und leere Antworten zaehlen nicht', () => {

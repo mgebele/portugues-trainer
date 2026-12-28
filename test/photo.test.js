@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addPhotoCard, recognize, removePhotoCard, renameCard, sameWord, setPhoto } from '../app/js/photo.js';
+import { addPhotoCard, recognize, removePhotoCard, renameCard, cardWith, setPhoto } from '../app/js/photo.js';
 import { createExplainer, reviewRound } from '../app/js/review.js';
 import * as store from '../app/js/store.js';
 import { checkRequest } from '../tools/coach/modell.mjs';
@@ -91,11 +91,11 @@ test('Deutungen ohne Doppelte, nicht gleich dem Hauptwort, hoechstens drei', asy
 
 test('Vorhandene Karte: andere Gruppe, Akzente, Artikel und Doppelform', () => {
   const cards = [card('a', 'a maçã'), card('b', 'obrigado / obrigada', { groupId: 'h' }), card('c', 'o ônibus', { groupId: 'h' })];
-  assert.equal(sameWord(cards, 'maca').id, 'a');
-  assert.equal(sameWord(cards, 'obrigada').id, 'b');
-  assert.equal(sameWord(cards, 'Onibus').id, 'c');
-  assert.equal(sameWord(cards, 'o busão / o ônibus').id, 'c');
-  assert.equal(sameWord(cards, 'o garfo'), undefined);
+  assert.equal(cardWith(cards, 'maca').id, 'a');
+  assert.equal(cardWith(cards, 'obrigada').id, 'b');
+  assert.equal(cardWith(cards, 'Onibus').id, 'c');
+  assert.equal(cardWith(cards, 'o busão / o ônibus').id, 'c');
+  assert.equal(cardWith(cards, 'o garfo'), undefined);
 
   const state = base(cards);
   const before = structuredClone(state);
