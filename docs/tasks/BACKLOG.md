@@ -22,6 +22,7 @@
 | PT-18 | Bessere Bilder für Verben: Zeichnungen von ARASAAC | - | Zu Wörtern wie "levar" gab es kein passendes Foto, die Karte zeigte nur ein Emoji. Das hilft beim Merken nicht. | du hast den Assistenten Karten mit Verben anlegen lassen | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer lässt Verben anlegen und meldet, ob die Bilder passen |
 | PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
+| PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Bauen, dann mit absichtlich falschen Sätzen prüfen |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -934,3 +935,45 @@ Oder stopp nach 15 Runden.
 - **Ungeprüft:** echtes Handy, Vorlesen, Screenreader, reduzierte Bewegung.
 
 Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: gut, keine Nachbesserung. Anweisung an das Modell, Szenendaten und Messung: claude-opus-5-6.
+
+### PT-21: Mit Ana reden: KI-Coach mit Stimme und Gesicht
+
+Auf Wunsch des Nutzers. Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28.
+
+**Ziel und Nutzen:** Der Nutzer redet am PC mit "Ana", einer lebensecht aussehenden Lehrerin. Sie kennt sein Niveau und seine fälligen
+Wörter, stellt einfache Fragen und zeigt Verbesserungen auch als Text. Das Gespräch wird mitgeschrieben. Daraus entstehen eine Auswertung und
+Vorschläge für Karten und Gruppen.
+
+**Anlass:** Die Testversion (Zweig `claude/coach-gesicht-test`) gefiel dem Nutzer. Gestört haben zu schwere Fragen, und er sah nicht, ob seine
+Fehler bemerkt wurden.
+
+**Umfang:**
+- Bereich "Mit Ana reden" auf der Startseite, nur am PC mit dem Programm und angemeldet.
+- Vorher: Die App wählt 5 bis 8 fällige oder oft falsche Karten, dazu Niveau, Lernzweck und Lernakte.
+- Dabei: Bild, Stimme, Mitschrift, Verbesserungen als "gesagt" und "richtig".
+- Danach: Auswertung durch den vorhandenen Assistenten, Einträge in die Lernakte, Termine mit "Rückgängig", Karten zum Anlegen, auch als
+  eigene Gruppe.
+- Frühere Gespräche ansehen und löschen. Der Assistent im Chat kann sie lesen und daraus Karten oder Gruppen anlegen.
+
+**Betroffene Dateien:** neu `app/js/talk.js`, `app/js/talk-view.js`, `app/js/voice.js`, `tools/coach/ana.mjs`, `tools/gesicht/`. Geändert `app/js/app.js`,
+`tutor-view.js`, `dom.js`, `commands.js`, `agent.js`, `app/style.css`, `tools/coach/server.mjs`, README, Tests.
+
+**Gehört nicht dazu:** Handy, Note für die Aussprache, Tonaufnahmen, eigenes Gesicht.
+
+**Goal:** Fertig, wenn (1) `node --test` grün ist, (2) ein echtes Gespräch mit Gesicht, Mitschrift, Auswertung und Kartenvorschlag im Browser
+durchgespielt ist, (3) von sechs vorab festgelegten falschen Sätzen gezählt ist, wie viele Ana verbessert, Ziel mindestens vier, und (4) die Grenze
+für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
+
+**Größe:** mittel.
+
+**Schon entschieden:**
+- Höchstens 10 Gespräche und 3 USD im Kalendermonat (Nutzer, 2026-12-28). Ein Gespräch dauert höchstens 5 Minuten.
+- Stimme von Gemini Live, Gesicht von Simli. Modell, Stimme, Gesicht und Preise stehen an einer Stelle in `tools/coach/ana.mjs`, damit bessere
+  Modelle später leicht hineinkommen (Wunsch des Nutzers).
+- Gespeichert wird der Text, kein Ton. Level und richtig oder falsch ändert ein Gespräch nie.
+- Niveau, Lernzweck, die gewählten Wörter und die Lernakte gehen dafür an Google.
+- Die App bleibt ohne Zusatzpakete. Das Gesicht braucht welche, sie liegen getrennt in `tools/gesicht/`. Fehlen sie, läuft nur die Stimme.
+
+**Darf selbst entscheiden:** Texte, Aussehen im vorhandenen Stil, Aufteilung der Module, Zahl der gespeicherten Gespräche.
+
+**Größtes Risiko:** Ana überhört Fehler, und die Mitschrift glättet sie. Deshalb wird das gemessen und nicht versprochen.
