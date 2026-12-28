@@ -325,7 +325,7 @@ async function chat(own, toolCalls, meanwhile = () => {}) {
 test('Agent: addNote kommt erst mit dem fertigen Auftrag, Rueckgaengig nimmt sie zurueck', async () => {
   const own = device(async () => []);
   const { agent, result, outputs } = await chat(own, [call('addNote', { text: 'Reist im März.' }), call('getNotes', {})], () => assert.equal(own.state.notes, undefined));
-  assert.deepEqual(outputs, [{ ok: true }, [{ t: day(Date.now()), text: 'Reist im März.' }]]);
+  assert.deepEqual(outputs, [{ ok: true }, [{ id: own.state.notes[0].id, t: day(Date.now()), thema: 'Sonstiges', von: 'Assistent', text: 'Reist im März.' }]]);
   assert.equal(own.state.notes[0].text, 'Reist im März.');
   assert.deepEqual(result.changes.map((c) => c.list), ['notes']);
   assert.deepEqual(result.groups, []);
@@ -333,17 +333,16 @@ test('Agent: addNote kommt erst mit dem fertigen Auftrag, Rueckgaengig nimmt sie
   assert.deepEqual(own.state.notes, []);
 });
 
-test('Agent: Notizen loeschen ist kein Werkzeug, Plan und Auswertung auch nicht', async () => {
-  for (const name of ['removeNote', 'savePlan', 'finishPlan', 'submitAnswer']) {
+test('Agent: Plan, Auswertung und Antworten sind kein Werkzeug', async () => {
+  for (const name of ['savePlan', 'finishPlan', 'submitAnswer']) {
     assert.equal(tools[name], undefined);
     assert.ok(!toolList().some((tool) => tool.name === name));
   }
   const own = device(async () => []);
   commands.addNote.run(own.state, { text: 'Bleibt.' });
   const before = structuredClone(own.state);
-  const { outputs, result } = await chat(own, [call('removeNote', { id: own.state.notes[0].id }), call('addNote', { text: 'x'.repeat(MAX_NOTE + 1) })]);
-  assert.match(outputs[0].error, /Unbekanntes Werkzeug/);
-  assert.ok(outputs[1].error);
+  const { outputs, result } = await chat(own, [call('addNote', { text: 'x'.repeat(MAX_NOTE + 1) })]);
+  assert.ok(outputs[0].error);
   assert.deepEqual(result.changes, []);
   assert.deepEqual(own.state, before);
 });

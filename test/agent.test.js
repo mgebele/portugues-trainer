@@ -227,7 +227,7 @@ test('Lernrunde mit ausgewaehlten Karten, Fehler aus den echten Antworten', asyn
   assert.deepEqual(mistakes[0].answers, ['manzana']);
   assert.match(answers[0].t, /^2026-12-2\d \d\d:\d\d$/);
   assert.equal(snapshot.cards[1].due, 'jetzt');
-  assert.doesNotMatch(JSON.stringify(seen.requests), /foto/); // keine Bilder
+  assert.doesNotMatch(JSON.stringify(seen.requests.map((r) => r.input)), /foto|blobId/); // keine Bilder
 });
 
 test('Spaetere Auftraege kennen Frage und Antwort, aber keine alten Werkzeugdaten', async () => {

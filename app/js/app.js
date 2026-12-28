@@ -1,13 +1,14 @@
 // Oberflaeche. Aendert Daten nur ueber commands (siehe commands.js).
 import { applyChanges, diff } from './changes.js';
 import { commands, everydayGroup, findEveryday } from './commands.js';
-import { MASTERED, sessionCards, nextQueue } from './learn.js';
+import { MASTERED, day, isDue, sessionCards, nextQueue, startOfDayIn } from './learn.js';
 import * as store from './store.js';
 import { state } from './store.js'; // immer der aktuelle Stand, nur zum Lesen
 import { speak, speechProblem } from './speech.js';
 import { suggestGerman, suggestPortuguese } from './dictionary.js';
 import { coachAvailable } from './coach.js';
-import { button, h } from './dom.js';
+import { button, date, h } from './dom.js';
+import { recordView } from './record-view.js';
 import { isWikimedia, searchImages, wiki } from './images.js';
 
 const root = document.querySelector('main');
@@ -20,7 +21,7 @@ let redraw = null;
 // Raeumt die offene Ansicht auf, wenn eine andere kommt, z. B. um laufende Anfragen abzubrechen.
 let leave = null;
 let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
-let tutor = null; // Tagesplan, Notizen, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
+let tutor = null; // Tagesplan, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
 let photoEntry = null; // "Foto wird Karte" (photo-view.js), nur mit dem Assistenten und angemeldet sichtbar.
 
 const show = (...nodes) => {
@@ -97,10 +98,11 @@ function levelBar(cards) {
 function groupPanel(group) {
   const cards = cardsOf(group.id);
   const due = sessionCards(cards, Date.now());
-  const waiting = cards.filter((c) => c.level < MASTERED).map((c) => c.due);
+  const waiting = cards.filter((c) => c.level < MASTERED || c.due).map((c) => c.due); // ohne die Gelernten ohne Termin
+  const sitting = cards.every((c) => c.level === MASTERED);
   let status = 'Noch keine Karten';
-  if (due.length) status = `${due.length} Karten fällig (Level ${due[0].level})`;
-  else if (waiting.length) status = `Weiter am ${new Date(Math.min(...waiting)).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  if (due.length) status = `${due.length} Karten fällig (${due[0].level < MASTERED ? `Level ${due[0].level}` : 'Wiederholung'})`;
+  else if (waiting.length) status = `${sitting && cards.length ? 'Alle Karten sitzen. ' : ''}Weiter am ${new Date(Math.min(...waiting)).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
   else if (cards.length) status = 'Alle Karten sitzen';
 
   return h('section', { class: 'panel' },
@@ -136,7 +138,10 @@ function showHome() {
       class: 'row',
       onsubmit: tried(async (e) => { e.preventDefault(); const g = await run('addGroup', { name: newGroup.value }); showGroup(g.id); }),
     }, newGroup, h('button', {}, 'Anlegen')),
-    tutor?.notes,
+    h('section', { class: 'panel record-link' },
+      h('h2', {}, 'Lernakte'),
+      h('p', { class: 'muted' }, 'Deine Zahlen und was über dein Lernen festgehalten ist.'),
+      h('div', { class: 'row' }, button('Lernakte öffnen', showRecord))),
     h('footer', {},
       h('p', { class: 'muted' }, !shared ? 'Dein Lernstand liegt nur auf diesem Gerät.'
         : shared.local ? 'Dein Lernstand liegt auf diesem PC. Verbundene Geräte nutzen denselben.' : 'Dein Lernstand liegt auf deinem PC.'),
@@ -145,6 +150,21 @@ function showHome() {
       fileInput));
   redraw = showHome;
   tutor?.check();
+}
+
+function showRecord() {
+  show(
+    h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
+    recordView({
+      state, levels: levelBar(state.cards), run, edit,
+      redraw: () => {
+        const [top, y] = [root.scrollTop, window.scrollY];
+        showRecord();
+        root.scrollTop = top;
+        window.scrollTo(0, y);
+      },
+    }));
+  redraw = showRecord;
 }
 
 // picked: ein schon gewaehltes Foto fuer die neue Karte.
@@ -259,7 +279,7 @@ function showCard(session) {
       submit.disabled = false;
     }
     const { pt, de } = result.card;
-    session.answers.push({ pt, de, answer: input.value, correct: result.correct });
+    session.answers.push({ id: card.id, pt, de, answer: input.value, correct: result.correct });
     submit.textContent = 'Weiter';
     input.readOnly = true;
     solution.className = `solution ${result.correct ? 'right' : 'wrong'}`;
@@ -317,6 +337,7 @@ function showGroup(groupId) {
   if (!group) return showHome();
   const cards = cardsOf(groupId);
   const base = state;
+  const term = (card) => (isDue(card, Date.now()) ? 'fällig' : card.due ? date(card.due) : '');
   show(
     h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
     h('h2', {}, group.name),
@@ -325,7 +346,7 @@ function showGroup(groupId) {
       h('button', { type: 'button', onclick: () => showForm(groupId, card) },
         mediaNode(card.media),
         h('span', {}, h('strong', {}, card.pt), h('small', {}, card.de)),
-        h('small', {}, card.level < MASTERED ? `Level ${card.level}` : 'Sitzt'))))),
+        h('span', { class: 'term' }, h('small', {}, card.level < MASTERED ? `Level ${card.level}` : 'Sitzt'), h('small', {}, term(card))))))),
     button('Gruppe löschen', tried(async () => {
       if (!confirm(`Gruppe "${group.name}" mit ${cards.length} Karten löschen? Das kann man nicht rückgängig machen.`)) return;
       if (!await edit(base, 'removeGroup', { groupId })) return showHome();
@@ -365,6 +386,9 @@ function showForm(groupId, card = null, saved = '', picked = null) {
   const group = h('select', {}, state.groups.map((g) => h('option', { value: g.id }, g.name)));
   group.value = card?.groupId ?? groupId;
   const hint = h('input', { type: 'checkbox', checked: card?.hint ?? false });
+  // Naechster Termin. Ein vergangener zeigt heute, leer heisst: keiner gesetzt.
+  const planned = card?.due ? day(Math.max(card.due, Date.now())) : '';
+  const term = card ? h('input', { type: 'date', value: planned, min: day(Date.now()), max: day(startOfDayIn(Date.now(), 365)) }) : null;
   const preview = h('div', {}, mediaNode(media));
   const results = h('div', { class: 'results' });
   const message = h('p', { class: 'muted', 'aria-live': 'polite' }, saved);
@@ -470,14 +494,18 @@ function showForm(groupId, card = null, saved = '', picked = null) {
       }
       const fields = { id: card?.id, groupId: group.value, pt: pt.value, de: de.value, media, hint: hint.checked };
       if (!card) await run('saveCard', fields);
-      else if (await edit(base, 'saveCard', fields)) {
-        // Eingaben stehen lassen. Erst ein zweites Speichern ueberschreibt, was jetzt dort steht.
-        base = state;
-        const other = state.cards.find((c) => c.id === card.id);
-        message.textContent = other
-          ? `Diese Karte wurde inzwischen auch woanders geändert. Dort steht jetzt: ${other.pt} - ${other.de}. Noch einmal "Speichern" übernimmt deine Eingaben.`
-          : 'Diese Karte wurde inzwischen gelöscht.';
-        return;
+      else {
+        let left = await edit(base, 'saveCard', fields);
+        if (term.value && term.value !== planned) left += await edit(base, 'setDue', { cardIds: [card.id], day: term.value });
+        if (left) {
+          // Eingaben stehen lassen. Erst ein zweites Speichern ueberschreibt, was jetzt dort steht.
+          base = state;
+          const other = state.cards.find((c) => c.id === card.id);
+          message.textContent = other
+            ? `Diese Karte wurde inzwischen auch woanders geändert oder beantwortet. Dort steht jetzt: ${other.pt} - ${other.de}. Noch einmal "Speichern" übernimmt deine Eingaben.`
+            : 'Diese Karte wurde inzwischen gelöscht.';
+          return;
+        }
       }
     } catch (error) {
       message.textContent = `Speichern ging nicht: ${error.message}`;
@@ -496,6 +524,7 @@ function showForm(groupId, card = null, saved = '', picked = null) {
       h('label', {}, 'Deutsch', de),
       suggestions,
       h('label', {}, 'Gruppe', group),
+      term ? h('label', {}, `Nächster Termin${isDue(card, Date.now()) ? ' (jetzt fällig)' : ''}`, term) : null,
       preview,
       h('div', { class: 'row' }, button('Foto aufnehmen', () => camera.click()), button('Freies Bild suchen', search), camera),
       message,
@@ -536,9 +565,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 
 // Zeichnet neu, was sich geaendert haben kann.
 function refresh() {
-  tutor?.check(); // Tagesplan und Notizen zeichnen sich selbst, auch wenn sonst Halbgetipptes stehen bleibt.
+  tutor?.check(); // Der Tagesplan zeichnet sich selbst, auch wenn sonst Halbgetipptes stehen bleibt.
   // Halb Getipptes nicht wegwerfen.
-  if (!redraw || [...root.querySelectorAll('input:not([type=file])')].some((i) => i.value)) return;
+  if (!redraw || [...root.querySelectorAll('input:not([type=file]), textarea')].some((i) => i.value)) return;
   const top = root.scrollTop;
   redraw();
   root.scrollTop = top;
@@ -619,6 +648,7 @@ async function startChat({ local }) {
     startSentences: tried(() => startSentences()),
     order: (text) => chat.order(text),
     signInChanged: (signedIn) => { photoEntry.hidden = !signedIn; },
+    changed: refresh,
   });
   const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
   if (fromLogin) history.replaceState(null, '', './');
@@ -632,6 +662,7 @@ async function startChat({ local }) {
     isBusy: () => !redraw,
     refresh,
     statusChanged: () => tutor.check(),
+    storePhoto: (file) => storeMedia('image', file),
   }, { open: fromLogin, local });
   assistant = true;
   refresh(); // die Startseite bekommt den Bereich "Ganze Saetze"

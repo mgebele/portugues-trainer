@@ -11,11 +11,11 @@ const GONE = 'Diese Karte wurde inzwischen gelöscht.';
 const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 
 // Das Bild fuer das Modell ist immer neu gezeichnet: So gehen Aufnahmeort und andere Angaben aus der Datei nie mit.
-async function forModel(file) {
+export async function forModel(file, max = MODEL_SIZE) {
   const image = await createImageBitmap(file).catch(() => {
     throw new Error('Diese Datei kann der Browser nicht als Bild öffnen, zum Beispiel ein HEIC-Foto. Nimm ein JPEG oder PNG.');
   });
-  const scale = Math.min(1, MODEL_SIZE / Math.max(image.width, image.height));
+  const scale = Math.min(1, max / Math.max(image.width, image.height));
   const canvas = h('canvas', { width: Math.max(1, Math.round(image.width * scale)), height: Math.max(1, Math.round(image.height * scale)) });
   const context = canvas.getContext('2d');
   context.fillStyle = '#fff'; // Durchsichtiges wuerde in JPEG sonst schwarz
@@ -26,7 +26,7 @@ async function forModel(file) {
 }
 
 // Unsichtbares Dateifeld, ohne capture: So bleibt am Handy die Galerie waehlbar.
-const picker = (onFile) => h('input', {
+export const picker = (onFile) => h('input', {
   type: 'file', accept: 'image/*', hidden: true,
   onchange: (e) => {
     const [file] = e.target.files;

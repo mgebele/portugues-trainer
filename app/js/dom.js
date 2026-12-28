@@ -12,3 +12,4 @@ export function h(tag, props = {}, ...children) {
 }
 
 export const button = (label, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, label);
+export const date = (ms) => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });

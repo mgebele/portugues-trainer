@@ -126,12 +126,12 @@ export function writeEntries(state, entries, now = Date.now()) {
   return { written, problem };
 }
 
-// Setzt die Termine der Auswertung. Liefert [{ pt, due }] der Karten, die es noch gibt.
+// Setzt die Termine der Auswertung. Liefert [{ id, pt, due }] der Karten, die es noch gibt.
 export function writeDates(state, dates, now = Date.now()) {
   return dates.flatMap(({ id, days }) => {
     const card = state.cards.find((c) => c.id === id);
     if (!card) return [];
     commands.setDue.run(state, { cardIds: [id], day: day(startOfDayIn(now, days)) }, now);
-    return [{ pt: card.pt, due: card.due }];
+    return [{ id, pt: card.pt, due: card.due }];
   });
 }

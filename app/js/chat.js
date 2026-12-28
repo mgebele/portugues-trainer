@@ -3,11 +3,14 @@ import { button, h } from './dom.js';
 import { createAgent } from './agent.js';
 import { callCoach } from './coach.js';
 import { findImages } from './images.js';
+import { forModel, picker } from './photo-view.js';
 
 const TIPS = 'Sieh dir meine Fehler, meine letzten Antworten und meine geübten Sätze an. Erkläre die wichtigsten Fehler mit einer Merkhilfe, gib mir 2 bis 4 Tipps und nenne 5 bis 10 Karten, die ich morgen üben sollte.';
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const PHOTO_SIZE = 1024; // laengste Seite eines Fotos im Chat, in Pixeln
 
-// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), isBusy(), statusChanged() }
+// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), isBusy(), statusChanged(),
+//   storePhoto(file) -> media }
 // local: laeuft am PC selbst. Nur dort kann man sich an- und abmelden.
 export function createChat(app, { open = false, local = true } = {}) {
   let running = null; // AbortController des laufenden Auftrags
@@ -54,7 +57,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       model = result.model;
       return result.output;
     },
-    findImages, confirm, getState: app.getState, update: app.update,
+    findImages, confirm, getState: app.getState, update: app.update, storePhoto: app.storePhoto,
     onStep: (text) => {
       const list = log.querySelector('.steps:last-child') ?? add(h('ul', { class: 'steps', 'aria-live': 'off' }));
       list.append(h('li', {}, text));
@@ -80,16 +83,17 @@ export function createChat(app, { open = false, local = true } = {}) {
     });
   }
 
-  async function send(text) {
-    if (running || !text.trim()) return;
+  async function send(text, photo = null) {
+    if (running || (!text.trim() && !photo)) return;
     running = new AbortController();
-    say(text.trim(), 'mine');
+    if (photo) add(h('img', { class: 'mine photo', src: photo.url, alt: 'Dein Foto' }));
+    if (text.trim()) say(text.trim(), 'mine');
     setStatus('arbeitet…');
     showComposer();
     let result, problem;
     try {
       await app.sync(); // auch das kennen, was eben am anderen Geraet gelernt wurde
-      result = await agent.send(text.trim(), running.signal);
+      result = await agent.send(text.trim(), running.signal, photo);
     } catch (error) {
       problem = running.signal.aborted ? new Error('Abgebrochen. Es wurde nichts geändert.') : error;
     }
@@ -97,6 +101,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     setStatus(problem ? 'nicht geklappt' : 'fertig');
     if (problem) {
       say(problem.message, 'problem');
+      if (photo && !attached) attach(photo); // nicht noch einmal suchen muessen
       if (problem.status === 401 || problem.status === 403) return refresh();
     } else {
       showResult(result);
@@ -108,11 +113,18 @@ export function createChat(app, { open = false, local = true } = {}) {
     say(text);
     if (changes.length) {
       const cards = changes.filter((c) => c.list === 'cards');
+      const edited = cards.filter((c) => c.before && c.after);
+      const content = ({ due, rise, ...card }) => JSON.stringify(card);
       const summary = [
-        [cards.filter((c) => !c.before).length, 'angelegt'], [cards.filter((c) => c.before && c.after).length, 'geändert'], [cards.filter((c) => !c.after).length, 'gelöscht'],
+        [cards.filter((c) => !c.before).length, 'angelegt'], [edited.filter((c) => content(c.before) !== content(c.after)).length, 'geändert'],
+        [cards.filter((c) => !c.after).length, 'gelöscht'],
       ].filter(([n]) => n).map(([n, what]) => `${count(n, 'Karte', 'Karten')} ${what}`);
-      const noted = changes.filter((c) => c.list === 'notes' && !c.before).length;
-      if (noted) summary.push(`${count(noted, 'Notiz', 'Notizen')} gemerkt`);
+      const moved = edited.filter((c) => c.before.due !== c.after.due || c.before.rise !== c.after.rise).length;
+      if (moved) summary.push(`${count(moved, 'Termin', 'Termine')} gesetzt`);
+      const notes = changes.filter((c) => c.list === 'notes');
+      for (const [n, what] of [[notes.filter((c) => !c.before).length, 'neu'], [notes.filter((c) => c.before && c.after).length, 'geändert'], [notes.filter((c) => !c.after).length, 'gelöscht']]) {
+        if (n) summary.push(`Lernakte: ${count(n, 'Eintrag', 'Einträge')} ${what}`);
+      }
       if (skipped) summary.push(`${count(skipped, 'Änderung passte', 'Änderungen passten')} nicht mehr zum Lernstand`);
       if (summary.length) say(summary.join(', '), 'muted');
       const undo = button('Rückgängig', async () => {
@@ -150,15 +162,46 @@ export function createChat(app, { open = false, local = true } = {}) {
     },
   });
   const submit = h('button', { class: 'primary' }, 'Senden');
+
+  // Ein Foto je Nachricht. Gezeigt und gesendet wird nur die neu gezeichnete Fassung.
+  let attached = null; // { file, url }
+  let chosen = 0; // nur das zuletzt gewaehlte Foto zaehlt
+  const preview = h('div', { class: 'attached', hidden: true });
+  function attach(photo) {
+    attached = photo;
+    preview.hidden = !photo;
+    preview.replaceChildren(...(photo ? [
+      h('img', { src: photo.url, alt: 'Angehängtes Foto' }),
+      h('small', {}, 'Geht beim Senden an OpenAI, verkleinert und ohne Aufnahmeort.'),
+      button('Entfernen', () => { attach(null); input.focus(); }, 'link'),
+    ] : []));
+  }
+  const file = picker(async (picked) => {
+    const turn = chosen += 1;
+    submit.disabled = true; // erst mit dem Foto senden
+    try {
+      const url = await forModel(picked, PHOTO_SIZE);
+      if (turn === chosen) attach({ file: picked, url });
+    } catch (error) {
+      say(error.message, 'problem');
+    }
+    if (turn === chosen) submit.disabled = false;
+  });
+  const clip = button('Foto', () => file.click());
+  clip.setAttribute('aria-label', 'Foto anhängen');
+  clip.title = 'Ein Foto anhängen. Es geht beim Senden an OpenAI, verkleinert und ohne Aufnahmeort.';
+
   const form = h('form', {
     class: 'composer',
     onsubmit: (e) => {
       e.preventDefault();
-      if (running) return;
-      send(input.value);
+      if (running || submit.disabled) return;
+      const photo = attached;
+      attach(null);
+      send(input.value, photo);
       input.value = '';
     },
-  }, input, submit);
+  }, clip, input, submit);
   const stop = button('Stopp', () => running?.abort());
   const tips = button('Tipps zu meinen Fehlern', () => send(TIPS));
 
@@ -177,12 +220,12 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze und Notizen gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht, nur ein Foto, das du über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Bist du angemeldet, geschieht das auch von selbst: beim ersten Öffnen am Tag und nach Fehlern.');
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern.');
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);
-    form.replaceChildren(input, running ? stop : submit);
-    foot.replaceChildren(...(running ? [form] : [h('div', { class: 'row' }, tips), form]), account());
+    form.replaceChildren(clip, input, running ? stop : submit);
+    foot.replaceChildren(...(running ? [] : [h('div', { class: 'row' }, tips)]), preview, form, file, account());
     if (hadFocus) input.focus();
   }
 
