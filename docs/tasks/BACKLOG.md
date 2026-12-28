@@ -17,7 +17,8 @@
 | PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | du hast ein Memory am Handy gespielt | OFFEN (gebaut, Test am Handy offen) | freigegeben am 28.12.2026 | mittel | Nutzer spielt ein Memory am Handy und sagt, wie ihm das Aussehen gefällt |
 | PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Bauen, danach Abnahme durch den Planer |
 | PT-15 | Großer Vorrat an Wörtern, Sätzen und Dialogen | - | Die App startet mit nur 40 Karten. Wer mehr lernen will, muss Wörter selbst anlegen oder erzeugen lassen. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Entscheiden, ob das Batch-Guthaben dafür genutzt wird |
-| PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | PT-13 fertig | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer gibt den Bau frei |
+| PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | PT-13 fertig | OFFEN | freigegeben am 28.12.2026 | mittel | Nach PT-13 bauen, danach Abnahme durch den Planer |
+| PT-17 | Merkbilder: verrückte Bilder als Eselsbrücke | - | Normale Fotos zeigen nur das Ding, helfen aber nicht, sich das portugiesische Wort zu merken. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Mit etwa zehn Wörtern ausprobieren, vorher Weg und Kosten der Bilder klären |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -653,7 +654,7 @@ könnte die Auswahl nach Niveau übernehmen.
 
 ### PT-16: Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung
 
-Idee des Nutzers vom 2026-12-28, Aufnahme beauftragt, Bau noch nicht. Geplant von: Claude Code, Modell Claude Opus 5.6
+Idee des Nutzers vom 2026-12-28, Bau am selben Tag freigegeben, sobald PT-13 fertig ist. Geplant von: Claude Code, Modell Claude Opus 5.6
 (claude-opus-5-6).
 
 **Ziel und Nutzen:** Der Nutzer sieht, welchen Anteil der brasilianischen Alltagssprache seine gelernten Wörter
@@ -731,3 +732,28 @@ Nutzer wollte auch die häufigsten Phrasen; die Liste enthält nur einzelne Wör
 Assistenten.
 
 **Größtes Risiko:** Untertitel sind eine Näherung für echte Gespräche, und die Prozentzahl wirkt genauer, als sie ist.
+
+### PT-17: Merkbilder: verrückte Bilder als Eselsbrücke
+
+Idee des Nutzers vom 2026-12-28, für später. Notiert von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Idee:** Zu schwierigen Wörtern entsteht ein eigenes Bild, das hängen bleibt: verrückt, lustig oder mit einem Hinweis auf
+den Klang des Wortes. Beispiel: "a colher" (der Löffel) klingt entfernt wie "Collier", also ein Löffel mit Perlenkette.
+
+**Vorschlag für den ersten Versuch (Empfehlung, keine Entscheidung):**
+- Etwa zehn Wörter, die der Nutzer öfter falsch hatte. Der Assistent schlägt je zwei bis drei Eselsbrücken als Text vor,
+  der Nutzer wählt eine aus, erst dann entsteht das Bild.
+- Das Merkbild erscheint nach der Antwort oder als Tipp, nicht als Frage. Sonst verrät es das Wort, oder man erkennt den
+  Gegenstand nicht mehr. Das normale Foto bleibt.
+- Vergleich: zehn ähnlich schwere Wörter mit normalem Bild. Nach einer und nach vier Wochen zählen, welche öfter sitzen.
+  Bei so wenigen Wörtern ist das ein Hinweis, kein Nachweis.
+
+**Annahme, noch nicht geprüft:** Eselsbrücken über den Klang helfen beim Vokabellernen. Ob ein Bild allein dadurch besser
+wirkt, dass es verrückt ist, ist weniger klar. Vor dem Bau kurz nachlesen.
+
+**Vor dem Start klären:** Womit werden die Bilder erzeugt, und was kosten sie? Kandidaten sind das vorhandene
+Gemini-Guthaben oder ein anderer Bilddienst. Kosten nur mit Ja des Nutzers. Wo liegen die Bilder, damit sie am Handy und
+offline da sind?
+
+**Größe:** mittel. **Größtes Risiko:** Schlechte Eselsbrücken verwirren oder prägen eine falsche Aussprache ein. Deshalb
+wählt der Nutzer aus, und die richtige Aussprache ist immer mit dabei.
