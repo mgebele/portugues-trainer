@@ -121,6 +121,18 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
   .chat-toggle::after { display: none; }
 }
 
+/* Ganze Saetze */
+.task { margin: 0; text-align: center; font-size: 1.15rem; font-weight: 600; }
+textarea.answer { width: 100%; resize: vertical; }
+.words { list-style: none; margin: 0; padding: 0; text-align: center; }
+.solution, .errors, .report { overflow-wrap: anywhere; }
+.word.sentence strong { font-size: 1.3rem; }
+.errors, .report { list-style: none; margin: .6rem 0; padding: 0; text-align: left; }
+.errors li, .report > li { border-top: 1px solid var(--line); padding: .5rem 0; }
+.report > li.wrong { border-left: 3px solid var(--wrong); padding-left: .6rem; }
+.report .errors .muted, .report .muted { font-size: .85rem; }
+.copy { display: block; width: 100%; margin-top: .4rem; font-size: .8rem; }
+
 /* Handy verbinden */
 h3 { margin: 1.2rem 0 .2rem; font-size: 1rem; }
 .big { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

@@ -60,7 +60,7 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
-  Fälligkeit, Fehler und Antworten. Keine eigenen Bilder. Suchbegriffe für Bilder gehen an Wikimedia.
+  Fälligkeit, Fehler, Antworten und Sätze. Keine eigenen Bilder. Suchbegriffe für Bilder gehen an Wikimedia.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
 - **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/modell.mjs`). Fehlt es, kommt eine Meldung und
   es wird kein anderes genommen.
@@ -68,6 +68,24 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 - **Kennungen:** `~/.portugues-trainer/coach.json` enthält drei nicht geheime Kennungen: dieser PC, die Verbindung zu
   ChatGPT und das Konto dazu. Für ein anderes Konto diese Datei löschen und neu anmelden.
 - Technik: [Sign in with ChatGPT für lokale Projekte](https://developers.openai.com/siwc/token-sharing-open-source).
+
+## Ganze Sätze üben
+
+Mit dem Programm auf dem PC hat die Startseite den Bereich "Ganze Sätze". "Sätze üben" gibt fünf Alltagssituationen auf
+Deutsch, je ein Satz auf Portugiesisch ist die Antwort. "Hilfe" zeigt Wörter dazu.
+
+- Zurück kommt: richtig oder nicht, verständlich oder nicht, der verbesserte Satz zum Anhören, je Fehler eine Erklärung
+  mit dem vermuteten Denkfehler und ein Tipp. Ein Satz mit Fehlern kommt am Ende der Runde wieder.
+- Richtig ist, was grammatisch stimmt und zur Situation passt, auch brasilianische Umgangssprache. Spanisch ist ein Fehler.
+- Akzente, Großschreibung und Satzzeichen sind nie ein Fehler. Das sichert die App selbst ab (`app/js/sentences.js`).
+  Ein falscher Artikel ist im Satz ein Fehler, bei Karten weiterhin nicht.
+- Sätze ändern weder Level noch Fälligkeit. Sie stehen mit den Fehlern im Lernstand (`sentences`) und in der Sicherung.
+- Eine Runde braucht eine Anfrage für die Situationen und eine je geprüftem Satz, im Fehlerfall eine zweite.
+- Der Assistent kann die Sätze lesen (`getSentences`) und eine Runde starten (`startSentences`), auch zu einem Thema.
+
+**Satztest:** Am PC http://localhost:8765/#satztest öffnen und "20 Sätze prüfen". Er misst mit dem echten Modell, wie oft
+10 richtige und 10 falsche Sätze richtig beurteilt werden (`app/js/satztest.js`, Ziel mindestens 18). Gespeichert wird
+nichts, "Ergebnis kopieren" liefert die Liste als Text.
 
 ## Gemeinsamer Lernstand
 
@@ -125,6 +143,9 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
 | `app/js/changes.js` | Änderungen eines Auftrags übernehmen und zurücknehmen |
 | `app/js/chat.js` | Chat |
+| `app/js/sentences.js` | ganze Sätze: Anfragen an das Modell, Prüfung der Antworten, Runde |
+| `app/js/sentences-view.js` | Oberfläche der Satzübung und des Satztests |
+| `app/js/satztest.js` | 20 Testsätze und Auswertung |
 | `app/js/coach.js` | Verbindung zum lokalen Programm |
 | `tools/coach/server.mjs` | Programm auf dem PC: Start, Zugriffsregeln, Endpunkte |
 | `tools/coach/stand.mjs`, `datei.mjs` | gemeinsamer Lernstand und Fotos als Dateien |

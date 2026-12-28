@@ -17,8 +17,13 @@ let shared = null;
 
 // Zeichnet die offene Ansicht neu, wenn der Agent etwas geaendert hat. Leer, solange der Nutzer lernt oder ein Formular ausfuellt.
 let redraw = null;
+// Raeumt die offene Ansicht auf, wenn eine andere kommt, z. B. um laufende Anfragen abzubrechen.
+let leave = null;
+let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
 
 const show = (...nodes) => {
+  leave?.();
+  leave = null;
   redraw = null;
   root.replaceChildren(...nodes.flat().filter(Boolean));
   window.scrollTo(0, 0);
@@ -115,6 +120,10 @@ function showHome() {
     shared?.notice ? h('p', { class: 'problem' }, shared.notice) : null,
     shared?.offer ? offerPanel() : null,
     h('div', { class: 'quick' }, button('Neues Wort', tried(quickAdd), 'primary')),
+    assistant ? h('section', { class: 'panel' },
+      h('h2', {}, 'Ganze Sätze'),
+      h('p', { class: 'muted' }, 'Fünf kleine Alltagssituationen. Du schreibst, der Assistent erklärt deine Fehler.'),
+      h('div', { class: 'row' }, button('Sätze üben', tried(() => startSentences()), 'primary'))) : null,
     state.groups.map(groupPanel),
     mistakes.length ? h('section', { class: 'panel' },
       h('h2', {}, 'Meine Fehler'),
@@ -262,6 +271,26 @@ function showCard(session) {
     h('progress', { max: session.total, value: session.total - session.queue.length }),
     h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), hint, input, solution, submit));
   input.focus();
+}
+
+// ---------- Ganze Saetze ----------
+
+// Braucht den Assistenten, deshalb erst bei Bedarf geladen.
+async function startSentences(topic) {
+  const { sentencesView } = await import('./sentences-view.js');
+  const view = sentencesView({ topic, home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
+  show(view.node);
+  leave = view.leave;
+}
+
+// Messung mit dem echten Modell, nur am PC selbst unter #satztest.
+async function openSentenceTest() {
+  if (location.hash !== '#satztest' || !shared?.local) return;
+  history.replaceState(null, '', './');
+  const { testView } = await import('./sentences-view.js');
+  const view = testView({ home: showHome });
+  show(view.node);
+  leave = view.leave;
 }
 
 // ---------- Karten verwalten ----------
@@ -509,6 +538,8 @@ async function start() {
   }
   await startShared(access);
   await startChat(access).catch(console.warn);
+  window.addEventListener('hashchange', tried(openSentenceTest));
+  await openSentenceTest().catch(console.warn);
 }
 
 async function startShared({ local }) {
@@ -550,9 +581,12 @@ async function startChat({ local }) {
     sync: store.sync,
     openGroup: showGroup,
     startSession: (title, cardIds) => startSession(title, state.cards.filter((c) => cardIds.includes(c.id))),
+    startSentences: tried(startSentences),
     isBusy: () => !redraw,
     refresh,
   }, { open: fromLogin, local });
+  assistant = true;
+  refresh(); // die Startseite bekommt den Bereich "Ganze Saetze"
 }
 
 start().catch(failed);

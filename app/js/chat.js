@@ -4,10 +4,10 @@ import { createAgent } from './agent.js';
 import { callCoach } from './coach.js';
 import { findImages } from './images.js';
 
-const TIPS = 'Sieh dir meine Fehler und meine letzten Antworten an. Erkläre die wichtigsten Fehler mit einer Merkhilfe, gib mir 2 bis 4 Tipps und nenne 5 bis 10 Karten, die ich morgen üben sollte.';
+const TIPS = 'Sieh dir meine Fehler, meine letzten Antworten und meine geübten Sätze an. Erkläre die wichtigsten Fehler mit einer Merkhilfe, gib mir 2 bis 4 Tipps und nenne 5 bis 10 Karten, die ich morgen üben sollte.';
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), isBusy() }
+// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), isBusy() }
 // local: laeuft am PC selbst. Nur dort kann man sich an- und abmelden.
 export function createChat(app, { open = false, local = true } = {}) {
   let running = null; // AbortController des laufenden Auftrags
@@ -92,7 +92,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     showComposer();
   }
 
-  function showResult({ text, changes, skipped, session, groups }) {
+  function showResult({ text, changes, skipped, session, sentences, groups }) {
     say(text);
     if (changes.length) {
       const cards = changes.filter((c) => c.list === 'cards');
@@ -116,12 +116,13 @@ export function createChat(app, { open = false, local = true } = {}) {
       add(h('div', { class: 'row' }, groups.slice(0, 3).map((g) => button(`Zu "${g.name}"`, () => { closeIfNarrow(); app.openGroup(g.id); })), undo));
       app.refresh();
     }
-    if (session) {
-      const start = () => { closeIfNarrow(); app.startSession(session.title, session.cardIds); };
-      // Wer gerade lernt oder ein Formular ausfuellt, wird nicht herausgerissen.
-      if (app.isBusy()) add(h('div', { class: 'row' }, button(`Runde "${session.title}" starten`, start, 'primary')));
-      else start();
-    }
+    const rounds = [
+      session && [`Runde "${session.title}" starten`, () => app.startSession(session.title, session.cardIds)],
+      sentences && ['Sätze üben', () => app.startSentences(sentences.topic)],
+    ].filter(Boolean).map(([label, run]) => [label, () => { closeIfNarrow(); run(); }]);
+    // Wer gerade lernt oder ein Formular ausfuellt, wird nicht herausgerissen.
+    if (rounds.length === 1 && !app.isBusy()) rounds[0][1]();
+    else if (rounds.length) add(h('div', { class: 'row' }, rounds.map(([label, start]) => button(label, start, 'primary'))));
   }
 
   // Breit ist der Chat immer offen, dann ist die Leiste nur eine Ueberschrift.
@@ -168,7 +169,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten und Antworten gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht.');
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten und Sätze gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht.');
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);
