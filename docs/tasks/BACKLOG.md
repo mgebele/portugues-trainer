@@ -10,7 +10,7 @@
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
 | PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | ERLEDIGT (28.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-8 | Von unterwegs über Tailscale | PT-5 | Im Heimnetz endet der Agent an der Haustür, und ohne https gibt es am Handy weder Installation noch Mikrofon. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nach dem Handytest von PT-5 entscheidet der Nutzer |
-| PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | du willst damit starten | PAUSIERT (für später aufgenommen) | - | groß | Recherche nach dem Abschnitt PT-9, Ergebnis in docs/marktanalyse.md |
+| PT-9 | Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen | - | Wir wählen neue Funktionen bisher nach Gefühl. Der Nutzer will wissen, was bei anderen Apps beliebt ist und wofür Leute wirklich zahlen. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | groß | - |
 | PT-10 | Karte aus einem Foto: Gegenstand erkennen und anlegen | PT-4 | Wörter aus dem eigenen Alltag muss der Nutzer bisher von Hand eintippen. Ein Foto des Gegenstands soll genügen. | - | IN ARBEIT | freigegeben am 28.12.2026 | mittel | Erster Durchstich: Bild am PC auswählen, Karte entsteht |
 | PT-11 | Lernen mit dem eigenen Alltag | PT-4 | Die Wörter haben bisher wenig mit dem Leben des Nutzers zu tun. Mit echtem Bezug merkt man sie sich leichter. | du hast entschieden, was der Assistent über dich wissen soll | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer klärt die drei Fragen im Abschnitt PT-11 |
 
@@ -299,6 +299,12 @@ OpenAI zu dieser Nutzung sagt, ist nicht geklärt.
 ### PT-9: Marktanalyse: beliebte Sprachlern-Apps und wofür Leute zahlen
 
 Auftrag des Nutzers vom 2026-12-28, für später. Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Ergebnis 2026-12-28:** [docs/marktanalyse.md](../marktanalyse.md), 15 Apps, fünf Empfehlungen. Stichprobe: neun von zehn
+Angaben an der Quelle bestätigt, eine nur per Suchtreffer, keine Abweichung. Schwach belegt bleiben Umsätze außer bei
+Duolingo und die Zahlgründe. Welche Empfehlung gebaut wird, entscheidet der Nutzer.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6 (frischer Agent für die Stichprobe), Thinking unbekannt; Qualität: gut, drei Angaben ergänzt
 
 **Ziel:** Wir wissen, welche Sprachlern-Apps am beliebtesten sind, wofür Leute wirklich zahlen und welche Funktionen
 diese Apps haben. Daraus wählt der Nutzer, was für unsere App sinnvoll ist.
