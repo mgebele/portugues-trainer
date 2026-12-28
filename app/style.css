@@ -314,7 +314,7 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .road { display: flex; justify-content: center; align-items: flex-end; gap: .5rem; margin-top: .6rem; overflow: hidden; border-bottom: .25rem solid var(--muted); }
 .road.fallen { border-color: var(--l3); }
 .bus { position: relative; flex: 1; min-width: 0; max-width: 18rem; margin-bottom: .5rem; padding: .35rem .5rem 0; border: .2rem solid var(--back); border-bottom-width: .9rem; border-radius: 1rem 1.6rem .5rem .5rem; }
-.bus::before, .bus::after { content: ""; position: absolute; bottom: -1.4rem; left: 1rem; width: 1.2rem; height: 1.2rem; border: .25rem solid var(--muted); border-radius: 50%; background: var(--text); }
+.bus::before, .bus::after { content: ""; position: absolute; bottom: -1.4rem; left: 1rem; width: 1.2rem; height: 1.2rem; border: .35rem solid var(--muted); border-radius: 50%; background: var(--panel); }
 .bus::after { right: 1rem; left: auto; }
 .panes { display: flex; gap: .35rem; }
 .panes i { flex: 1; height: 1.1rem; border: 1px solid var(--accent-line); border-radius: .3rem .3rem .15rem .15rem; background: var(--accent-soft); }
