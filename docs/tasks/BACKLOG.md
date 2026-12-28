@@ -148,6 +148,10 @@ während der Runde und (3) schreibt danach eine Notiz, die er beim nächsten Sta
 
 **Schon entschieden:** fest GPT-6 Luna, kein Ausweichen auf teurere Modelle (Nutzer, 2026-12-27).
 
+**Stand 2026-12-28, Seitenleiste:** Auf Wunsch des Nutzers steht der Assistent schon ab 704 Pixel Breite (vorher 960) als
+Spalte rechts über die ganze Höhe. Schmaler, also am Handy, öffnet ihn der Knopf "Assistent" oben auf der ganzen Seite
+statt in einer Leiste unten.
+
 **Stand 2026-12-28, Stufe 2:** Gebaut und auf `main`.
 
 - **Geprüft:** 96 Tests. Im Browser mit nachgestelltem Modell: Plan, falsche Antwort mit Erklärung, Auswertung, Notiz und
