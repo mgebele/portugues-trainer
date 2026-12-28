@@ -273,6 +273,34 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .missed button { flex: none; min-height: 2.4rem; padding-block: .25rem; }
 .result .row { justify-content: center; }
 
+/* Am Esstisch */
+.hearts { color: var(--wrong); font-size: 1.3rem; letter-spacing: .12em; }
+.hearts span { display: inline-block; }
+.hearts .gone { color: var(--muted); }
+.esstisch progress { margin-top: .2rem; }
+.scene { margin-top: .6rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: 1.1rem; background: var(--panel); box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.scene p { margin: 0; }
+.granny { display: flex; gap: .6rem; align-items: flex-start; }
+.face { position: relative; font-size: 3rem; line-height: 1.1; }
+.air { position: absolute; top: 0; right: -.6rem; font-size: 1.4rem; }
+.bubble { flex: 1; min-width: 0; padding: .5rem .8rem .2rem; border-radius: .3rem 1rem 1rem; background: var(--accent-soft); color: var(--accent-text); }
+.translation { font-size: .9rem; }
+.translation:empty { display: none; }
+.tools { display: flex; gap: .6rem; flex-wrap: wrap; }
+.bubble button.link { min-height: 2.4rem; padding-block: .2rem; color: inherit; font-size: .9rem; }
+.table { display: flex; align-items: flex-end; gap: .6rem; margin-top: .4rem; }
+.seat { display: flex; align-items: flex-end; padding-left: .9rem; font-size: 2.2rem; line-height: 1.15; }
+.guest { position: relative; z-index: 1; display: inline-block; margin: 0 -1.35rem .45rem 0; }
+.seat.fallen .guest { margin-bottom: 0; transform: translate(-.9rem, .15rem) rotate(-90deg); }
+.top { display: flex; flex: 1; justify-content: center; align-items: center; gap: 1.2rem; min-height: 3.6rem; border-bottom: .45rem solid var(--back); border-radius: .25rem; font-size: 2.2rem; line-height: 1.15; }
+.served { display: inline-block; min-width: 1.4em; text-align: center; font-size: 2.6rem; }
+.dish { display: inline-block; }
+.outcome { margin-top: .5rem; text-align: center; }
+.outcome:empty { display: none; }
+.fainted { justify-content: center; gap: 1.5rem; margin-bottom: .6rem; }
+.esstisch .result .errors li p { margin: .15rem 0; }
+.esstisch .result .errors button { min-height: 2.2rem; padding-block: .1rem; }
+
 /* Abschluss einer Runde */
 .cheer { position: relative; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; margin: .4rem auto .8rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 2rem; }
 .cheer i { position: absolute; top: calc(50% - .25rem); left: calc(50% - .25rem); width: .5rem; height: .5rem; border-radius: 50%; background: var(--l3); opacity: 0; }
@@ -323,6 +351,13 @@ main.enter .meter span { animation: grow .7s .1s ease-out backwards; }
 .tile.miss { animation: wiggle .4s .4s; }
 .cheer { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .cheer i { animation: burst .7s .2s ease-out; }
+.dish { animation: serve .45s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.hearts .broke { animation: broke .6s ease-out; }
+.seat.fallen .guest { animation: topple .7s cubic-bezier(.5, 0, .7, 1.4) backwards; }
+.air:not(:empty) { animation: wiggle .5s .7s 4; }
+@keyframes serve { from { opacity: 0; transform: translateX(3rem); } }
+@keyframes broke { 30% { transform: scale(1.7) rotate(-15deg); color: var(--wrong); } 60% { transform: scale(.8) rotate(12deg); } }
+@keyframes topple { from { transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(.6rem); } }
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes flip-in { from { opacity: 0; transform: perspective(900px) rotateY(-75deg); } }
