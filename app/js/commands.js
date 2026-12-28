@@ -1,10 +1,19 @@
 // Alle Aktionen der App an einer Stelle. Die Oberflaeche ruft sie auf;
 // der Agent bekommt eine Auswahl davon als Werkzeuge (siehe agent.js).
 // Jede Aktion nimmt und liefert reine JSON-Daten.
-import { isCorrect, isDue, afterAnswer, normalize } from './learn.js';
+import { isCorrect, isDue, afterAnswer, normalize, termOf } from './learn.js';
 
-export const MAX_NOTES = 20;
-export const MAX_NOTE = 300; // Zeichen je Notiz
+export const MAX_NOTES = 60; // Eintraege der Lernakte
+export const MAX_NOTE = 300; // Zeichen je Eintrag
+export const TOPICS = ['Fehler', 'Fortschritt', 'Alltag', 'Ziele', 'Sonstiges'];
+// Aeltere Notizen haben weder Thema noch Herkunft: Sie stehen unter "Sonstiges" und gelten als vom Assistenten.
+export const topicOf = (note) => (TOPICS.includes(note.topic) ? note.topic : 'Sonstiges');
+
+// Ist die Lernakte zu voll, fallen die aeltesten Eintraege des Assistenten weg, nie die des Nutzers.
+export function trimNotes(notes) {
+  let over = notes.length - MAX_NOTES;
+  return over > 0 ? [...notes].sort((a, b) => a.t - b.t).filter((n) => n.by === 'user' || over-- <= 0) : notes;
+}
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -17,6 +26,17 @@ function required(value, name) {
 // Im Alltag gelernte Woerter landen ohne Umweg in der Gruppe "Alltag".
 export const findEveryday = ({ groups }) => groups.find((g) => g.name === 'Alltag');
 export const everydayGroup = (state) => findEveryday(state) ?? commands.addGroup.run(state, { name: 'Alltag' });
+
+function noteText(value) {
+  const text = required(value, 'Eintrag');
+  if (text.length > MAX_NOTE) throw new Error(`Ein Eintrag hat höchstens ${MAX_NOTE} Zeichen`);
+  return text;
+}
+
+function noteTopic(value) {
+  if (!TOPICS.includes(value)) throw new Error(`Thema muss eines davon sein: ${TOPICS.join(', ')}`);
+  return value;
+}
 
 function findCard(state, id) {
   const card = state.cards.find((c) => c.id === id);
@@ -66,6 +86,19 @@ export const commands = {
     },
   },
 
+  setDue: {
+    description: 'Festlegen, wann Karten wiederkommen: day als JJJJ-MM-TT, von heute bis in 365 Tagen. Das Level bleibt.',
+    params: { cardIds: 'string[]', day: 'string' },
+    run(state, { cardIds, day }, now = Date.now()) {
+      if (!cardIds.length) throw new Error('cardIds ist leer');
+      const due = termOf(day, now);
+      for (const card of cardIds.map((id) => findCard(state, id))) {
+        card.rise ??= card.due; // der Termin der festen Regel, siehe learn.js
+        card.due = due;
+      }
+    },
+  },
+
   submitAnswer: {
     description: 'Antwort pruefen, protokollieren und das Level nach den festen Regeln anpassen.',
     params: { cardId: 'string', answer: 'string' },
@@ -73,7 +106,9 @@ export const commands = {
       const card = findCard(state, cardId);
       const correct = isCorrect(card.pt, answer);
       state.log.push({ t: now, cardId, pt: card.pt, answer, correct, level: card.level, due: isDue(card, now) });
-      Object.assign(card, afterAnswer(card, correct, now));
+      const next = afterAnswer(card, correct, now);
+      if (next.rise === undefined) delete card.rise;
+      Object.assign(card, next);
       return { correct, card };
     },
   },
@@ -127,29 +162,47 @@ export const commands = {
   },
 
   getNotes: {
-    description: 'Deine Notizen ueber den Lerner, neueste zuerst.',
+    description: 'Die Lernakte: was du und der Nutzer ueber ihn festgehalten habt, neueste zuerst.',
     params: {},
     run(state) {
-      return [...(state.notes ?? [])].reverse();
+      return [...(state.notes ?? [])].reverse().sort((a, b) => b.t - a.t);
     },
   },
 
   addNote: {
-    description: `Etwas ueber den Lerner fuer spaeter merken, z. B. eine Reise oder eine Schwaeche. Ein kurzer deutscher Satz, hoechstens ${MAX_NOTE} Zeichen.`,
-    params: { text: 'string' },
-    run(state, { text }, now = Date.now()) {
-      const note = { id: newId(), t: now, text: required(text, 'Notiz') };
-      if (note.text.length > MAX_NOTE) throw new Error(`Eine Notiz hat höchstens ${MAX_NOTE} Zeichen`);
-      const same = (state.notes ?? []).find((n) => normalize(n.text) === normalize(note.text));
-      if (same) return same;
-      // Aeltere Lernstaende haben das Feld noch nicht. Die aeltesten fallen weg.
-      state.notes = [...(state.notes ?? []), note].slice(-MAX_NOTES);
+    description: `Etwas ueber den Lerner in die Lernakte schreiben, z. B. eine Reise oder eine Schwaeche. Ein kurzer deutscher Satz, hoechstens ${MAX_NOTE} Zeichen. topic: ${TOPICS.join(', ')}.`,
+    params: { text: 'string', topic: 'string?' },
+    // by: 'user' oder 'assistant'. Kein Parameter fuer das Modell.
+    run(state, { text, topic = 'Sonstiges', by = 'assistant' }, now = Date.now()) {
+      const note = { id: newId(), t: now, text: noteText(text), topic: noteTopic(topic), by };
+      // Aeltere Lernstaende haben das Feld noch nicht.
+      const old = state.notes ?? [];
+      const same = old.find((n) => normalize(n.text) === normalize(note.text));
+      if (same) return by === 'user' ? Object.assign(same, { topic: note.topic, by }) : same;
+      const next = trimNotes([...old, note]);
+      if (next.length > MAX_NOTES || !next.includes(note)) {
+        throw new Error(`Die Lernakte ist voll: ${MAX_NOTES} Einträge. Erst muss der Nutzer einen löschen.`);
+      }
+      state.notes = next;
       return note;
     },
   },
 
+  editNote: {
+    description: 'Einen Eintrag der Lernakte aendern, id aus getNotes. Was null ist, bleibt.',
+    params: { id: 'string', text: 'string?', topic: 'string?' },
+    run(state, { id, text, topic, by = 'assistant' }, now = Date.now()) {
+      const note = (state.notes ?? []).find((n) => n.id === id);
+      if (!note) throw new Error(`Eintrag nicht gefunden: ${id}`);
+      const next = { text: text === undefined ? note.text : noteText(text), topic: topic === undefined ? topicOf(note) : noteTopic(topic) };
+      if (next.text === note.text && next.topic === topicOf(note)) return note;
+      // Was der Nutzer selbst umschreibt, ist ab dann seins. Seine Eintraege bleiben seine.
+      return Object.assign(note, next, { t: now, by: by === 'user' ? by : note.by ?? 'assistant' });
+    },
+  },
+
   removeNote: {
-    description: 'Eine Notiz loeschen.',
+    description: 'Einen Eintrag der Lernakte loeschen.',
     params: { id: 'string' },
     run(state, { id }) {
       state.notes = (state.notes ?? []).filter((n) => n.id !== id);
@@ -185,3 +238,13 @@ export const commands = {
     },
   },
 };
+
+// Zahlen fuer die Seite "Lernakte", gerechnet aus dem Protokoll.
+export function statistics(state) {
+  const answers = state.log.length;
+  return {
+    answers,
+    right: answers ? Math.round((100 * state.log.filter((e) => e.correct).length) / answers) : 0,
+    mistakes: commands.getMistakes.run(state, { limit: 5 }),
+  };
+}

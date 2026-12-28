@@ -1,25 +1,24 @@
-// Oberflaeche zu plan.js und review.js: Runde fuer heute, Notizen, Erklaerung beim Ueben, Auswertung nach der Runde.
+// Oberflaeche zu plan.js und review.js: Runde fuer heute, Erklaerung beim Ueben, Auswertung nach der Runde.
 // Wird erst geladen, wenn das lokale Programm laeuft.
-import { day } from './agent.js';
+import { applyChanges, diff, invert } from './changes.js';
 import { callCoach } from './coach.js';
 import { commands } from './commands.js';
-import { button, h } from './dom.js';
+import { button, date, h } from './dom.js';
+import { day } from './learn.js';
 import { candidates, createPlanner } from './plan.js';
-import { createExplainer, reviewRound } from './review.js';
+import { createExplainer, reviewRound, writeDates, writeEntries } from './review.js';
 
 const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 
 // app: { getState, update, sync, startPlan(plan, cardIds), startSentences(), order(text): false, wenn der Chat noch arbeitet,
-//   signInChanged(angemeldet) }
+//   signInChanged(angemeldet), changed(): Karten oder Lernakte haben sich geaendert }
 export function createTutor(app) {
   let signedIn = false; // Ohne Anmeldung bleibt alles wie ohne Assistent.
   let shownToday = '';
-  let shownNotes = '';
   const heading = h('h2', { tabIndex: -1 }, 'Heute');
   const body = h('div', { 'aria-live': 'polite' });
-  // Beide Bereiche bleiben bestehen und wandern in jede neu gezeichnete Startseite.
+  // Der Bereich bleibt bestehen und wandert in jede neu gezeichnete Startseite.
   const today = h('section', { class: 'panel', hidden: true }, heading, body);
-  const notes = h('section', { class: 'panel notes', hidden: true });
   const explainer = createExplainer(ask);
   const planner = createPlanner({ ask, getState: app.getState, update: app.update, sync: app.sync, onChange: draw });
 
@@ -52,7 +51,6 @@ export function createTutor(app) {
 
   // Zeichnet nur, was sich geaendert hat: Sonst verloere ein Knopf den Fokus.
   function draw() {
-    drawNotes();
     const state = app.getState();
     const plan = state.plan?.day === day(Date.now()) ? state.plan : null;
     const ids = plan?.cardIds.filter((id) => state.cards.some((c) => c.id === id)) ?? [];
@@ -75,32 +73,6 @@ export function createTutor(app) {
     signedIn = await callCoach('status').then((s) => Boolean(s.signedIn && s.plan), () => false);
     draw();
     if (signedIn && today.isConnected) await planner.open();
-  }
-
-  // ---------- Notizen ----------
-
-  const title = h('h2', { tabIndex: -1 }, 'Notizen des Assistenten');
-
-  async function remove({ id, text }) {
-    if (!confirm(`Notiz "${text}" löschen?`)) return;
-    try {
-      await app.update((draft) => commands.removeNote.run(draft, { id }));
-    } catch (error) {
-      return alert(`Das ging nicht: ${error.message}`);
-    }
-    draw();
-    title.focus({ preventScroll: true });
-  }
-
-  function drawNotes() {
-    const saved = commands.getNotes.run(app.getState());
-    const next = JSON.stringify(saved);
-    if (next === shownNotes) return;
-    shownNotes = next;
-    notes.hidden = !saved.length;
-    notes.replaceChildren(title, h('ul', { class: 'list' }, saved.map((note) => h('li', { class: 'bar' },
-      h('span', {}, note.text),
-      h('button', { type: 'button', class: 'link', 'aria-label': `Notiz löschen: ${note.text}`, onclick: () => remove(note) }, 'Löschen')))));
   }
 
   // ---------- Beim Ueben ----------
@@ -141,18 +113,58 @@ export function createTutor(app) {
     ];
   }
 
-  // Auswertung fuer "Geschafft". Die Notiz wird auch gespeichert, wenn der Nutzer schon weiter ist.
+  // Wie ein Auftrag im Chat: auf dem Stand vor der Anfrage rechnen und nur den Unterschied uebernehmen.
+  // Was inzwischen beantwortet oder umgeschrieben wurde, bleibt.
+  async function commit(before, write) {
+    const after = structuredClone(before);
+    const result = write(after);
+    const changes = diff(before, after);
+    if (changes.length) await app.update((draft) => applyChanges(draft, changes));
+    return { result, changes };
+  }
+
+  // Neue Termine gelten sofort. "Rueckgaengig" stellt die alten wieder her.
+  function terms(planned, changes) {
+    if (!planned.length) return [];
+    const message = h('p', { class: 'muted', role: 'status' }, 'Neue Termine:');
+    const list = h('ul', { class: 'words' }, planned.map((c) => h('li', {}, h('strong', { lang: 'pt-BR' }, c.pt), ` - ${date(c.due)}`)));
+    const undo = button('Rückgängig', async () => {
+      undo.disabled = true;
+      try {
+        const left = await app.update((draft) => applyChanges(draft, invert(changes)));
+        message.textContent = left ? 'Rückgängig gemacht, außer bei Karten, die inzwischen beantwortet oder geändert wurden.' : 'Die alten Termine gelten wieder.';
+        list.remove();
+        undo.remove();
+        app.changed();
+      } catch (error) {
+        undo.disabled = false;
+        message.textContent = `Das ging nicht: ${error.message}`;
+      }
+    });
+    return [message, list, undo];
+  }
+
+  // Auswertung fuer "Geschafft". Lernakte und Termine werden auch gespeichert, wenn der Nutzer schon weiter ist.
   function review(answers) {
     if (!signedIn) return null;
     const node = h('div', { class: 'review', 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Der Assistent schaut sich die Runde an…'));
-    reviewRound(ask, app.getState(), answers).then(async ({ summary, note, cards }) => {
-      let saved = false;
-      if (note) saved = await app.update((draft) => commands.addNote.run(draft, { text: note })).then(() => true, console.warn);
-      draw();
+    const before = structuredClone(app.getState());
+    reviewRound(ask, before, answers).then(async ({ summary, entries, cards, dates }) => {
+      const failed = (error) => {
+        console.warn(error);
+        return { result: null, changes: [] };
+      };
+      const learned = await commit(before, (draft) => writeEntries(draft, entries)).catch(failed);
+      const planned = await commit(before, (draft) => writeDates(draft, dates)).catch(failed);
+      app.changed();
       if (!node.isConnected) return;
+      // Nur zeigen, was wirklich gilt.
+      const set = (planned.result ?? []).filter((p) => app.getState().cards.find((c) => c.id === p.id)?.due === p.due);
       node.replaceChildren(...[
         h('p', {}, summary),
-        saved ? h('p', { class: 'muted' }, `Gemerkt: ${note}`) : null,
+        ...(learned.result?.written ?? []).map((text) => h('p', { class: 'muted' }, `Gemerkt: ${text}`)),
+        learned.result?.problem ? h('p', { class: 'problem' }, learned.result.problem) : null,
+        ...terms(set, planned.changes),
         ...suggestions(cards),
       ].filter(Boolean));
     }).catch((error) => {
@@ -162,5 +174,5 @@ export function createTutor(app) {
     return node;
   }
 
-  return { today, notes, check, explain, review };
+  return { today, check, explain, review };
 }

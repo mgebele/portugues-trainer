@@ -1,7 +1,8 @@
 // Feste Lernregeln. Ohne DOM und ohne Speicher, damit sie testbar bleiben.
 export const MASTERED = 4;
-// Wartezeit nach bestandenem Level: 1 -> 2 naechster Tag, 2 -> 3 eine Woche.
-const WAIT_DAYS = { 1: 1, 2: 7 };
+// Wartezeit nach richtiger Antwort, je Level davor: naechster Tag, eine Woche, "sitzt" nach 30 Tagen, danach alle 90.
+const WAIT_DAYS = { 1: 1, 2: 7, 3: 30, 4: 90 };
+const MAX_AHEAD = 365; // Tage, so weit geht ein Termin von Hand
 
 export function normalize(text) {
   return String(text)
@@ -19,22 +20,37 @@ export function isCorrect(expected, answer) {
   return given !== '' && expected.split('/').some((v) => normalize(v) === given);
 }
 
+// Gelernte Karten mit due 0 (aus aelteren Staenden) haben keinen Termin.
 export function isDue(card, now) {
-  return card.level < MASTERED && card.due <= now;
+  return card.due <= now && (card.level < MASTERED || card.due > 0);
 }
 
-function startOfDayIn(now, days) {
+export function startOfDayIn(now, days) {
   const d = new Date(now);
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() + days);
   return d.getTime();
 }
 
-// Nur eine faellige, richtige Antwort hebt das Level. Freies Ueben aendert nichts.
+export const day = (ms) => new Date(ms).toLocaleDateString('sv-SE'); // JJJJ-MM-TT in Ortszeit
+
+// Ein selbst gesetzter Termin, von heute bis in einem Jahr.
+export function termOf(value, now) {
+  const ms = new Date(`${value}T00:00`).getTime();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || day(ms) !== value) throw new Error(`Kein Datum (JJJJ-MM-TT): ${value}`);
+  if (ms < startOfDayIn(now, 0) || ms > startOfDayIn(now, MAX_AHEAD)) throw new Error(`Der Termin muss zwischen heute und in ${MAX_AHEAD} Tagen liegen`);
+  return ms;
+}
+
+// Nur eine faellige Antwort aendert etwas, freies Ueben nie. rise ist der Termin der festen Regel, wenn jemand die Karte
+// umgeplant hat: Richtig davor hebt das Level nicht. Fehlt rise im Ergebnis, faellt es weg.
 export function afterAnswer(card, correct, now) {
-  if (!correct || !isDue(card, now)) return card;
-  const days = WAIT_DAYS[card.level];
-  return { ...card, level: card.level + 1, due: days ? startOfDayIn(now, days) : 0 };
+  if (!isDue(card, now)) return card;
+  const { rise, ...rest } = card;
+  // Was sass und nicht mehr sitzt, geht zurueck auf Level 3 und bleibt faellig. Level 1 bis 3 bleiben.
+  if (!correct) return card.level < MASTERED ? card : { ...rest, level: MASTERED - 1 };
+  if (rise > now) return { ...rest, due: rise };
+  return { ...rest, level: Math.min(card.level + 1, MASTERED), due: startOfDayIn(now, WAIT_DAYS[card.level]) };
 }
 
 // Faellige Karten des niedrigsten faelligen Levels: Level 1 kommt vor Level 2.

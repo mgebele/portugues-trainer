@@ -23,8 +23,14 @@ Jeder Stand auf `main` wird nach bestandenen Tests automatisch veröffentlicht (
 ## Lernregeln
 
 - Jede Karte beginnt in Level 1. Falsche Karten kommen in derselben Runde wieder, bis alle richtig sind.
-- Level 2 ist am nächsten Tag fällig, Level 3 eine Woche nach Level 2. Danach "Sitzt".
-- Eine falsche Antwort senkt das Level nicht. Freies Üben hebt es nicht.
+- Nach Level 1 ist die Karte am nächsten Tag fällig, nach Level 2 in 7 Tagen. Nach Level 3 heißt sie "Sitzt" und kommt
+  in 30 Tagen wieder, nach jeder weiteren richtigen Wiederholung in 90 Tagen.
+- Eine falsche Antwort senkt Level 1 bis 3 nicht. Was saß und fällig falsch beantwortet wird, geht zurück auf Level 3 und
+  bleibt fällig. Richtig in derselben Runde, sitzt es wieder und kommt in 30 Tagen.
+- Freies Üben ändert nichts. Gelernte Karten aus älteren Ständen haben keinen Termin und kommen nicht von selbst wieder.
+- **Termin ändern:** Beim Bearbeiten einer Karte steht "Nächster Termin" (heute bis in 365 Tagen), auch ohne Assistent.
+  Das Level bleibt. Vorziehen beschleunigt nichts: Richtig vor dem Termin der festen Regel, behält die Karte ihr Level und
+  kommt an diesem Termin wieder.
 - Akzente, Artikel, Großschreibung und Satzzeichen sind egal.
 
 ## Wortvorschläge
@@ -37,8 +43,16 @@ Das gesuchte Wort geht dabei an Wiktionary.
 
 "Neues Wort" auf der Startseite legt die Karte in der Gruppe "Alltag" an. Das Bild kommt von der Kamera oder aus den
 freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia).
-Eigene Fotos werden verkleinert und bleiben auf dem Gerät, mit dem Programm auf dem PC liegen sie dort. Die eine
-Ausnahme ist "Foto wird Karte" (siehe unten).
+Eigene Fotos werden verkleinert und bleiben auf dem Gerät, mit dem Programm auf dem PC liegen sie dort. Die zwei
+Ausnahmen sind "Foto wird Karte" und ein Foto, das man im Chat anhängt (siehe unten).
+
+## Lernakte
+
+Von der Startseite aus, auch ohne Assistenten. Oben die Zahlen aus dem Protokoll (Antworten, Anteil richtig, Karten je
+Level, häufigste Fehler), darunter Einträge nach den Themen Fehler, Fortschritt, Alltag, Ziele und Sonstiges. Man kann sie
+hinzufügen, ändern und löschen. Sie liegen im Lernstand (`notes`), also auch in der Sicherung und auf beiden Geräten.
+Höchstens 60 Einträge zu je 300 Zeichen. Ist sie voll, fällt der älteste Eintrag des Assistenten weg, nie einer des
+Nutzers. Frühere Notizen stehen unter "Sonstiges" und gelten als vom Assistenten.
 
 ## Foto wird Karte
 
@@ -73,15 +87,22 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
   Bilder und legt alles an. "Rückgängig" nimmt den ganzen Auftrag zurück, solange die Seite offen ist.
 - **Fragen und üben:** Er erklärt Fehler aus den echten Antworten und startet Lernrunden. "Tipps zu meinen Fehlern"
   ist ein fertiger Auftrag dafür.
-- **Löschen** nur nach einer Rückfrage je Karte oder Gruppe. Notizen kann er nicht löschen.
+- **Foto anhängen:** "Foto" neben dem Textfeld, ein Foto je Nachricht, mit Vorschau und "Entfernen", auch ohne Text. Er
+  sieht es und legt auf Wunsch Karten an. Geht es um genau einen Gegenstand, kann die Karte das Foto bekommen, sonst sucht
+  er freie Bilder. Gespeichert wird das Foto erst, wenn eine Karte es benutzt. Für Rückfragen bleibt es im Gespräch, bis
+  ein neues kommt oder die Nachricht aus dem Verlauf fällt. Personen werden nicht erkannt oder benannt.
+- **Termine:** "Frag mich die Essenswörter vor Freitag noch einmal" setzt Termine. Das Level ändert er nie.
+- **Lernakte:** Er liest, ergänzt und ändert sie. Die Einträge des Nutzers ändert er nur nach Rückfrage, Löschen immer.
+- **Löschen** nur nach einer Rückfrage je Karte, Gruppe oder Eintrag.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
-  Fälligkeit, Fehler, Antworten, Sätze und Notizen. Keine eigenen Bilder, nur ein Foto, das man über "Foto wird Karte"
-  auswählt, verkleinert und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia.
+  Fälligkeit, Fehler, Antworten, Sätze und die Lernakte. Von den eigenen Bildern nur ein Foto, das man im Chat anhängt
+  (höchstens 1024 Pixel, bei Rückfragen geht es erneut mit) oder über "Foto wird Karte" auswählt (höchstens 768 Pixel),
+  beides neu gezeichnet und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
 - **Auch von selbst:** Sobald man angemeldet ist, gehen beim ersten Öffnen am Tag (Tagesplan), nach falschen Antworten
-  (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze und Notizen an OpenAI, ohne dass
+  (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze und Lernakte an OpenAI, ohne dass
   man etwas antippt.
 - **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/modell.mjs`). Fehlt es, kommt eine Meldung und
   es wird kein anderes genommen.
@@ -90,7 +111,7 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
   ChatGPT und das Konto dazu. Für ein anderes Konto diese Datei löschen und neu anmelden.
 - Technik: [Sign in with ChatGPT für lokale Projekte](https://developers.openai.com/siwc/token-sharing-open-source).
 
-## Tagesplan, Erklärung und Notizen
+## Tagesplan, Erklärung und Auswertung
 
 Nur mit dem Programm auf dem PC und angemeldet. Sonst bleibt alles wie ohne Assistent.
 
@@ -102,11 +123,12 @@ Nur mit dem Programm auf dem PC und angemeldet. Sonst bleibt alles wie ohne Assi
   keine Fehler, wird nicht gefragt.
 - **Beim Üben:** Nach einer falschen Antwort kommt unter "Weiter" eine kurze Erklärung nach, auch in Runden ohne Plan.
   Weitergehen bricht sie ab. Gleiche Karte und gleiche Eingabe werden nicht neu gefragt, solange die Seite offen ist.
-- **Nach der Runde:** Gab es Fehler, folgt eine Auswertung mit höchstens einer neuen Notiz und bis zu drei Vorschlägen für
-  Karten. "Diese Karten anlegen" gibt den Auftrag an den Chat, mit Bildern und "Rückgängig".
-- **Notizen** stehen unten auf der Startseite und sind einzeln löschbar. Höchstens 20 zu je 300 Zeichen (`notes`), die
-  ältesten fallen weg. Der nächste Tagesplan richtet sich danach. Im Chat geht auch "merk dir, dass ich im März reise".
-- Level, Fälligkeit und richtig oder falsch entscheidet weiter nur `learn.js`. Die Erklärung ist nur Text.
+- **Nach der Runde:** Gab es Fehler, folgt eine Auswertung. Sie schreibt bis zu drei Einträge in die Lernakte oder ersetzt
+  eigene, nie die des Nutzers. Für Karten der Runde kann sie Termine setzen (1 bis 60 Tage): Sie gelten sofort, die
+  Auswertung zeigt sie mit "Rückgängig". Dazu bis zu drei Vorschläge für Karten. "Diese Karten anlegen" gibt den Auftrag an
+  den Chat, mit Bildern und "Rückgängig".
+- Tagesplan, Auswertung und Satzübungen richten sich nach der Lernakte. Im Chat geht auch "merk dir, dass ich im März reise".
+- Level und richtig oder falsch entscheidet weiter nur `learn.js`. Die Erklärung ist nur Text.
 
 ## Ganze Sätze üben
 
@@ -181,11 +203,12 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/app.js`, `dom.js` | Oberfläche |
 | `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
 | `app/js/changes.js` | Änderungen eines Auftrags übernehmen und zurücknehmen |
+| `app/js/record-view.js` | Seite "Lernakte" |
 | `app/js/chat.js` | Chat |
 | `app/js/ask.js` | strukturierte Antworten vom Modell: prüfen, einmal wiederholen |
 | `app/js/plan.js` | Tagesplan: Kandidaten, Anfrage, einmal am Tag |
 | `app/js/review.js` | Erklärung eines Fehlers, Auswertung nach der Runde |
-| `app/js/tutor-view.js` | Oberfläche dazu und Notizen |
+| `app/js/tutor-view.js` | Oberfläche dazu |
 | `app/js/photo.js` | Foto wird Karte: Anfrage, Prüfung, vorhandene Karte erkennen |
 | `app/js/photo-view.js` | Oberfläche dazu |
 | `app/js/sentences.js` | ganze Sätze: Anfragen an das Modell, Prüfung der Antworten, Runde |
@@ -204,13 +227,16 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
   bis eine Antwort kommt. Das passiert auf einer Kopie des Lernstands.
 - **Werkzeuge:** eine Auswahl der `commands` (`description`, `params`, `run(state, args)`), dazu Bildersuche und
   Lernrunde. Parameter werden vor dem Ausführen geprüft. Bilder wählt das Modell nur per Kennung aus der Suche.
-  Notizen darf es lesen und schreiben (`getNotes`, `addNote`), nicht löschen. Tagesplan speichern ist kein Werkzeug.
+  Die Lernakte darf es lesen und ändern (`getNotes`, `addNote`, `editNote`). Vor dem Löschen (`removeNote`) und vor
+  Änderungen an Einträgen des Nutzers fragt die App.
+  Termine setzt es mit `setDue`. Tagesplan speichern ist kein Werkzeug.
 - **Einzelfragen:** Plan, Erklärung, Auswertung, Sätze und Foto sind je eine Anfrage mit genau einem Werkzeug (`ask.js`).
   Die App prüft jedes Feld, bevor sie etwas zeigt oder speichert.
 - **Anbieter:** steckt hinter einer Funktion, `ask({ instructions, input, tools }, signal)` in `chat.js`. Sie liefert
   die Ausgabe des Modells in der Form der OpenAI Responses API. Für einen anderen Anbieter wird nur sie getauscht.
 - **Schlüssel:** Der Zugangsschlüssel des Anbieters gehört auf einen kleinen Server, nie in die App.
-- **Regeln:** Level, Fälligkeit und richtig oder falsch entscheidet nur `learn.js`. `submitAnswer` ist kein Werkzeug.
+- **Regeln:** Level und richtig oder falsch entscheidet nur `learn.js`. `submitAnswer` ist kein Werkzeug. Termine setzt
+  `learn.js` nach festen Abständen; Assistent und Nutzer dürfen sie ändern, `rise` merkt sich den Termin der festen Regel.
 
 ## Wie der gemeinsame Lernstand arbeitet
 
@@ -218,7 +244,7 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
   nach dem Speichern gilt.
 - **Nummer:** Jeder gespeicherte Stand hat eine zufällige Nummer. `POST /coach/save` schreibt nur, wenn die Seite die
   aktuelle kennt, sonst kommt 409. Dann holt `store.js` den frischen Stand und führt dieselbe `action` noch einmal aus.
-- **Offene Formulare:** Übernommen werden nur geänderte Felder (`changes.js`). Hat ein anderes Gerät dasselbe Feld
+- **Offene Formulare:** Übernommen werden nur geänderte Felder (`changes.js`), `due` und `rise` nur zusammen. Hat ein anderes Gerät dasselbe Feld
   geändert, bleibt das Formular mit einem Hinweis offen.
 - **Zugriff:** Je Adresse läuft ein eigener Server. Über `127.0.0.1` kommt nur dieser PC, über die Heimnetz-Adresse
   braucht jeder Endpunkt außer `access` und `pair` ein gekoppeltes Gerät. Anmelden, Abmelden und Geräte gehen dort nie.

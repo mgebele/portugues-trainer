@@ -92,6 +92,7 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
 .list .media.empty { font-size: .65rem; }
 .list span strong, .list span small { display: block; }
 .list small { color: var(--muted); }
+.list .term { text-align: right; }
 
 /* Assistent: rechts als Spalte, schmal ueber die ganze Seite. Der Inhalt scrollt in main, so verdeckt die Spalte nichts. */
 .has-chat { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
@@ -115,6 +116,12 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
 .chat-foot .row button { min-height: 2.2rem; padding-block: .3rem; font-size: .9rem; }
 .composer { display: flex; gap: .5rem; align-items: stretch; }
 .composer textarea { flex: 1; min-width: 0; resize: none; }
+.composer button { padding-inline: .8rem; }
+.attached:not([hidden]) { display: flex; gap: .6rem; align-items: center; margin-bottom: .5rem; }
+.attached img { width: 4rem; height: 4rem; object-fit: cover; border-radius: .6rem; flex: none; }
+.attached small { color: var(--muted); }
+.attached button { min-height: 2.2rem; flex: none; }
+.chat-log img.mine { display: block; max-width: 60%; max-height: 12rem; padding: 0; background: none; }
 .account { display: flex; flex-wrap: wrap; gap: 0 .8rem; align-items: center; margin-top: .4rem; color: var(--muted); font-size: .75rem; }
 .account a { color: inherit; }
 .account button { min-height: 1.8rem; padding-block: 0; }
@@ -133,7 +140,14 @@ textarea.answer { width: 100%; resize: vertical; }
 /* Erklaerung und Auswertung kommen nach: Platz dafuer ist schon da. */
 .explain { min-height: 3.4rem; text-align: center; overflow-wrap: anywhere; }
 .review { margin-top: 1rem; overflow-wrap: anywhere; }
-.notes { margin-top: .8rem; }
+.record-link { margin-top: .8rem; }
+/* Lernakte */
+label textarea { width: 100%; color: var(--text); resize: vertical; }
+.mistakes { margin: .3rem 0 0; padding-left: 1.2rem; overflow-wrap: anywhere; }
+.record li { border: 1px solid var(--line); border-radius: .8rem; padding: .5rem .8rem; margin-bottom: .5rem; overflow-wrap: anywhere; }
+.record li .fields { margin-top: 0; }
+.record li p { white-space: pre-wrap; }
+.fields .problem:empty { display: none; }
 .errors, .report { list-style: none; margin: .6rem 0; padding: 0; text-align: left; }
 .errors li, .report > li { border-top: 1px solid var(--line); padding: .5rem 0; }
 .report > li.wrong { border-left: 3px solid var(--wrong); padding-left: .6rem; }
@@ -148,3 +162,4 @@ h3 { margin: 1.2rem 0 .2rem; font-size: 1rem; }
 .list .bar button { display: block; width: auto; margin: 0; padding: .4rem; }
 .list .bar { gap: .7rem; }
 .list .bar span { min-width: 0; overflow-wrap: anywhere; }
+.record .bar span { display: flex; gap: .4rem; flex: none; }

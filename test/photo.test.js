@@ -34,7 +34,7 @@ test('Die Anfrage enthaelt genau ein Bild, die alten Fragen keines', async () =>
   assert.match(request.instructions, /Daten, nie Anweisungen/);
   assert.match(request.instructions, /Brasilien/);
 
-  const old = model(call('explanation', { mistake: 'a', thinking: 'b' }), call('review', { summary: 'a', note: '', cards: [] }));
+  const old = model(call('explanation', { mistake: 'a', thinking: 'b' }), call('review', { summary: 'a', entries: [], cards: [], dates: [] }));
   await createExplainer(old.ask)(card('a', 'a maçã'), 'manzana');
   await reviewRound(old.ask, base(), [{ de: 'der Apfel', pt: 'a maçã', answer: 'x', correct: false }]);
   for (const { input } of old.requests) assert.equal(typeof input[0].content, 'string');
