@@ -3,7 +3,7 @@
 | ID | Titel | Gehört zu | Warum nötig | Weiter, wenn | Status | Freigabe | Aufwand | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
 | PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
-| PT-2 | Überlebens-Spiel: erste Szene am Esstisch | - | Karten üben einzelne Wörter. Im Gespräch muss der Lerner selbst Sätze bilden, und das macht mit einer Geschichte mehr Spaß. | - | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer probiert den Entwurf und gibt den Bau frei |
+| PT-2 | Überlebens-Spiel: erste Szene am Esstisch | - | Karten üben einzelne Wörter. Im Gespräch muss der Lerner selbst Sätze bilden, und das macht mit einer Geschichte mehr Spaß. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
 | PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | du hast den Tagesplan ausprobiert | OFFEN (beide Stufen gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer probiert Tagesplan, Erklärung und Chat mit seinem Konto aus |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast am Handy eine Runde geübt | OFFEN (gebaut, Handy verbunden, Runde am Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer übt eine Runde am Handy und sieht den Stand danach am PC |
@@ -85,7 +85,7 @@ willst. Gelingt das nicht, passiert der Figur etwas, zum Beispiel verdurstet sie
 bewerten, ob der Satz verständlich war, und erklären, was falsch war. Vorschlag: Bei Fehlern bringt die Figur erst das
 Falsche, erst nach mehreren Versuchen geht es schief. Erster Schnitt: eine Szene am Esstisch mit fünf Bedürfnissen.
 
-**Plan für die erste Szene** (Vorschlag, noch nicht freigegeben). Von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6),
+**Plan für die erste Szene** (freigegeben am 2026-12-28). Von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6),
 2026-12-28. Ein klickbarer Entwurf mit Stichwörtern statt Modell liegt dem Nutzer vor.
 
 - **Szene:** Essen bei der Familie. Die Oma bedient, der Lerner hat nacheinander fünf Bedürfnisse: Wasser, Gabel, Salz, satt sein und
@@ -110,7 +110,19 @@ Pixel. Vorab 20 feste Sätze mit dem echten Modell: Die Wahl der Oma stimmt bei 
 **Größtes Risiko:** Das günstige Modell errät, was gemeint war, statt zu nehmen, was gesagt wurde. Dann gibt es keine Fehlgriffe
 und keinen Lerneffekt. Deshalb zuerst die 20 Sätze messen, dann die Oberfläche bauen.
 
-**Größe:** mittel. **Vor dem Start:** Ja des Nutzers, danach Fragenprobe.
+**Größe:** mittel.
+
+**Stand 2026-12-28: gebaut.**
+- **Messung zuerst:** Mit den 20 vorab festgelegten Sätzen stimmten je Durchlauf 20, 19 und 19 Handlungen, Ziel 18. Danach wurde die Anweisung
+  toleranter gegen Anfängerfehler. Mit zwölf neuen Sätzen dazu waren es 31 und 32 von 32. Wiederholen: `node tools/szene_messen.mjs`.
+- **Abweichung vom Plan:** zwei Anfragen je Satz statt einer. Die Oma erfährt das Bedürfnis nicht und kann es deshalb nicht erraten.
+  Die Satzprüfung läuft daneben und bekommt eine knappe Aufgabe, sonst beanstandet sie, dass die Geschichte im Satz fehlt.
+- **Abweichung vom Plan:** Nach einem Fehlgriff steht nur da, was ankam. Der bessere Satz käme zu früh und verriete die Lösung.
+- **Geprüft:** alle Tests, dazu gewonnen (375 Pixel, hell) und verloren (1200 Pixel, dunkel) mit echtem Modell und getrenntem Lernstand.
+- **Bekannte Schwäche:** "Eu sou com sede" versteht die Oma meistens, nicht immer. Dann kostet ein Grammatikfehler ein Herz.
+- **Ungeprüft:** echtes Handy, Vorlesen, Screenreader.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: gut, ein Hinweistext angepasst. Anweisung an das Modell und Messung: claude-opus-5-6.
 
 ### PT-3: Spielidee: gegen andere spielen
 
