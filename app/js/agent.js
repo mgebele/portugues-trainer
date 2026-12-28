@@ -28,6 +28,7 @@ Arbeitsweise:
 - Wann eine Karte wiederkommt, regelt die App nach festen Abständen. Will der Nutzer es anders, etwa vor einer Reise, setzt du den Termin mit setDue. Das Level ändert sich dabei nie.
 - Akzente, Artikel, Großschreibung und Satzzeichen wertet die App bei Karten nicht als Fehler.
 - Ganze Sätze übt der Nutzer in Satzrunden (startSentences). Was er dort falsch gemacht hat, liest du mit getSentences.
+- Im Memory sucht er zu einem Wort die Karte mit dem passenden Bild, die Spiele liest du mit getGames. Ein Fehlgriff dort ist nur ein schwacher Hinweis: Vielleicht war bloß der Platz vergessen, nicht das Wort.
 
 Lernakte (dein Gedächtnis über ihn, er sieht und ändert sie auf der Seite "Lernakte"):
 - Lies sie mit getNotes, bevor du Wörter vorschlägst, Karten anlegst oder eine Runde zusammenstellst, und richte dich danach.
@@ -94,6 +95,11 @@ export const tools = {
     ...commands.getSentences,
     step: () => 'Liest deine Sätze',
     run: ({ draft }, args) => commands.getSentences.run(draft, args).map((entry) => ({ ...entry, t: time(entry.t) })),
+  },
+  getGames: {
+    ...commands.getGames,
+    step: () => 'Liest deine Memory-Spiele',
+    run: ({ draft }, args) => commands.getGames.run(draft, args).map((game) => ({ ...game, t: time(game.t) })),
   },
   getNotes: {
     ...commands.getNotes,
