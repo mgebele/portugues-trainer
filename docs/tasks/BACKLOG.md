@@ -265,8 +265,9 @@ Offene Fragen vor dem Start hat der Planer im Auftrag an den Worker beantwortet,
 Sätze lesen und eine Runde starten.
 
 - **Geprüft:** 79 Tests, ganze Runde und Satztest im Browser mit nachgestelltem Modell, 375 px und breit.
-- **Goal 3:** Der Nutzer hat am 28.12.2026 gemeldet: 18 oder mehr von 20 richtig beurteilt, mit dem echten Modell. Die
-  genaue Zahl und die Liste liegen nicht vor.
+- **Goal 3 nicht belegt:** Der Nutzer hat am 28.12.2026 zweimal "18 oder mehr" angegeben und PT-7 auf erledigt gelassen.
+  Auf diesem PC lief der Satztest bis 11:20 Uhr aber nicht: Das alte Programm kannte ihn nicht, und im neuen war bis dahin
+  niemand angemeldet. Ob GPT-6 Luna gut genug urteilt, zeigt erst ein Lauf unter http://localhost:8765/#satztest.
 - **Regel aus der Abnahme:** Meldet das Modell einen echten Fehler, verbessert den Satz aber nicht, fragt die App neu und
   zeigt nie "Richtig".
 - **Bekannte Schwächen:** Nennt das Modell einen Satz richtig und formuliert ihn trotzdem um, zeigt die App "Auch möglich".
