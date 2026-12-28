@@ -42,8 +42,13 @@ function model(...outputs) {
 const item = (kind, n) => ({ kind, task: `Aufgabe ${n}`, pt: `texto ${n}` });
 const items = (kinds, n = 0) => kinds.map((kind, i) => item(kind, n + i));
 const first = (tasks = items(BLOCKS[0])) => call('aufgaben', { tasks });
+// Je Aufgabe des Blocks ein Feld, die Nummern laufen ueber den ganzen Test.
+const rate = (number, value = 'richtig') => {
+  const before = BLOCKS.slice(0, number - 1).flat().length;
+  return Object.fromEntries(BLOCKS[number - 1].map((_, i) => [`aufgabe_${before + i + 1}`, value]));
+};
 const block = (number, level, extra = {}) => call('block', {
-  ratings: BLOCKS[number - 1].map(() => 'richtig'), level, tasks: items(BLOCKS[number], 10 * number), ...extra,
+  ratings: rate(number), level, tasks: items(BLOCKS[number], 10 * number), ...extra,
 });
 const words = (week, count = 8) => Array.from({ length: count }, (_, i) => ({ pt: `a novidade ${week}x${i}`, de: `Neues ${week}-${i}` }));
 const weeks = (change = (w) => w) => [1, 2, 3, 4].map((n) => change({ title: `Woche ${n}`, goal: 'Ein Ziel.', grammar: 'Ein Punkt.', words: words(n) }, n));
@@ -82,7 +87,7 @@ test('Ganzer Kurztest: 4, 3 und 3 Aufgaben, vier Anfragen, Ergebnis mit vier Woc
   // Die Bewertung des ersten Blocks und der naechste Block kommen aus derselben Anfrage.
   assert.deepEqual(data(1).erlaubte_stufen, ['A0', 'A1', 'A2']);
   assert.deepEqual(data(1).bisher[0].aufgaben.slice(0, 2), [
-    { art: 'verstehen', pt: 'texto 0', weiss_nicht: true }, { art: 'nennen', auftrag: 'Aufgabe 1', antwort: 'sim' },
+    { nr: 1, art: 'verstehen', pt: 'texto 0', weiss_nicht: true }, { nr: 2, art: 'nennen', auftrag: 'Aufgabe 1', antwort: 'sim' },
   ]);
   assert.equal(data(3).bisher.length, 3);
   assert.deepEqual(data(3).bisher[0].aufgaben.map((a) => a.bewertung), ['richtig', 'richtig', 'richtig', 'richtig']);
@@ -175,8 +180,9 @@ test('Unbrauchbare Bloecke: unbekanntes Niveau, fehlende Felder, zu wenig; zu vi
   for (const reply of [
     block(1, 'C1'),
     block(1, undefined),
-    block(1, 'A1', { ratings: ['richtig'] }),
-    block(1, 'A1', { ratings: ['richtig', 'richtig', 'richtig', 'super'] }),
+    block(1, 'A1', { ratings: { aufgabe_1: 'richtig' } }),
+    block(1, 'A1', { ratings: { ...rate(1), aufgabe_4: 'super' } }),
+    block(1, 'A1', { ratings: ['richtig', 'richtig', 'richtig', 'richtig'] }),
     block(1, 'A1', { ratings: undefined }),
     block(1, 'A1', { tasks: [] }),
   ]) {
@@ -186,6 +192,22 @@ test('Unbrauchbare Bloecke: unbekanntes Niveau, fehlende Felder, zu wenig; zu vi
     test2.answer(answersFor(test2));
     await assert.rejects(test2.step(), /keine brauchbare Antwort/);
   }
+});
+
+// Das echte Modell gab fuer den zweiten Block mit drei Aufgaben oft vier Bewertungen, die Einstufung brach dann ab.
+test('Bewertungen haengen an der Nummer der Aufgabe, eine zu viel stoert nicht', async () => {
+  const extra = { ratings: { ...rate(2, 'falsch'), aufgabe_6: 'teilweise', aufgabe_8: 'richtig' } };
+  const { ask, requests, data } = model(first(), block(1, 'A1'), block(2, 'A1', extra), outcome('A1'));
+  const placement = await run(ask);
+  assert.equal(requests.length, 4); // keine Antwort verworfen
+  assert.ok(placement.result);
+  const fields = (i) => Object.keys(requests[i].tools[0].parameters.properties.ratings.properties);
+  assert.deepEqual(fields(1), ['aufgabe_1', 'aufgabe_2', 'aufgabe_3', 'aufgabe_4']);
+  assert.deepEqual(fields(2), ['aufgabe_5', 'aufgabe_6', 'aufgabe_7']);
+  assert.deepEqual(requests[2].tools[0].parameters.properties.ratings.required, fields(2));
+  const sent = data(3).bisher.map((b) => b.aufgaben.map((a) => [a.nr, a.bewertung]));
+  assert.deepEqual(sent[1], [[5, 'falsch'], [6, 'teilweise'], [7, 'falsch']]);
+  assert.deepEqual(sent[2].map(([nr]) => nr), [8, 9, 10]);
 });
 
 test('Ergebnis: Felder geprueft, Listen begrenzt, Woerter ohne vorhandene und doppelte', async () => {

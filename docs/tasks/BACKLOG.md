@@ -583,6 +583,10 @@ Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-28. 
 - **Offen:** Schätzt das echte Modell brauchbar ein, sind die Aufgaben sinnvoll, stimmt das Portugiesisch? Offline und echtes
   Handy sind ungeprüft.
 - **Bekannte Schwäche:** Neu laden oder ein Tipp auf "Português" verwirft einen laufenden Kurztest ohne Rückfrage.
+- **Fehler vom 2026-12-28, behoben:** Beim ersten echten Versuch des Nutzers brach die Einstufung ab. Beim Nachstellen lieferte das
+  günstige Modell für einen Block mit drei Aufgaben oft vier Bewertungen. Jetzt hängt jede Bewertung an der Nummer ihrer Aufgabe.
+  Danach vier von vier Durchläufen mit dem echten Modell und erfundenen Antworten ohne verworfene Antwort. Korrektur und Prüfung:
+  Claude Code, claude-opus-5-6, ohne zweiten Agenten.
 
 Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, eine Rückfrage genauer formuliert
 
