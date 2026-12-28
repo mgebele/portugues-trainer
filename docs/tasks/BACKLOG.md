@@ -17,6 +17,7 @@
 | PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | - | OFFEN | freigegeben am 28.12.2026 | mittel | Bauen, danach Abnahme durch den Planer |
 | PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | PT-13 fertig | OFFEN | freigegeben am 28.12.2026 | mittel | Nach PT-13 bauen, danach Abnahme durch den Planer |
 | PT-15 | Großer Vorrat an Wörtern, Sätzen und Dialogen | - | Die App startet mit nur 40 Karten. Wer mehr lernen will, muss Wörter selbst anlegen oder erzeugen lassen. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Entscheiden, ob das Batch-Guthaben dafür genutzt wird |
+| PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | PT-13 fertig | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer gibt den Bau frei |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -641,3 +642,84 @@ von jemandem prüfen lassen, der brasilianisches Portugiesisch spricht.
 könnte die Auswahl nach Niveau übernehmen.
 
 **Größe:** mittel. **Vor dem Start:** Ja des Nutzers, Aufgabe genauer planen und Fragenprobe.
+
+### PT-16: Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung
+
+Idee des Nutzers vom 2026-12-28, Aufnahme beauftragt, Bau noch nicht. Geplant von: Claude Code, Modell Claude Opus 5.6
+(claude-opus-5-6).
+
+**Ziel und Nutzen:** Der Nutzer sieht, welchen Anteil der brasilianischen Alltagssprache seine gelernten Wörter
+abdecken, wie das wächst und welche zehn Wörter ihm als Nächstes am meisten bringen.
+
+**Datenquelle:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords), Datei `content/2018/pt_br/pt_br_50k.txt`,
+gezählt aus Film-Untertiteln. Je Zeile `wort anzahl`, häufigste zuerst. Lizenz der Daten: CC BY-SA 4.0. Gemessen am
+2026-12-28: 50.000 Wörter, zusammen 419.352.664 Vorkommen.
+
+| Häufigste Wörter | 100 | 500 | 1.000 | 3.000 |
+|---|---|---|---|---|
+| Anteil | 52,4 % | 71,4 % | 78,0 % | 87,1 % |
+
+Alle 40 Startkarten zusammen decken nach der Regel unten 9,3 % ab. Die 30 einzelnen Dingwörter darin nur 0,3 %.
+
+**Rechenregel (`app/js/coverage.js`, ohne DOM, reine Funktionen):**
+- Zähler: Vorkommen aller verschiedenen Wörter aus den Karten. Nenner: immer 419.352.664.
+- Wörter kommen aus `card.pt`: Kleinbuchstaben, Zerlegung mit `/\p{L}+/gu`. Akzente bleiben, denn "e" und "é" sind
+  verschiedene Wörter. `normalize()` aus `learn.js` passt deshalb nicht.
+- Ein Artikel am Anfang (o, a, os, as, um, uma) zählt nicht mit, weil er beim Antworten freiwillig ist. Bei
+  "obrigado / obrigada" zählt jede Seite des Schrägstrichs.
+- Jede Form zählt nur für sich: Wer "quero" kann, bekommt "quer" nicht dazu. Das rechnet eher zu niedrig.
+- "Sitzt" heißt `level >= MASTERED`. "Im Lernen" heißt Level 2 oder 3. Ein Wort, das in beiden vorkommt, zählt als "sitzt".
+
+**Anzeige:** eine eigene Ansicht "Fortschritt", erreichbar von der Startseite, dort mit einer Zeile wie "Gelernt: 4 % der
+Alltagswörter".
+- Prozent für "sitzt", daneben für "im Lernen".
+- Kurve "sitzt" über die Zeit, aus `state.log` berechnet: Eine Karte saß ab der richtigen Antwort mit `level: 3` und
+  `due: true`, aber nur, wenn ihr nächster Eintrag `level: 4` hat. Ohne nächsten Eintrag zählt, ob sie heute sitzt. Grund:
+  Bei vorgezogenem Termin (`rise`) bleibt sie trotz richtiger Antwort auf Level 3. Sie saß nicht mehr ab einer falschen
+  Antwort mit `level: 4` und `due: true`. Einträge gelöschter Karten zählen nicht.
+  Weicht das Ende vom heutigen Wert ab, gilt der heutige Wert. Unter zwei Tagen mit Daten statt der Kurve ein kurzer Satz.
+- Die zehn häufigsten Wörter, die auf keiner Karte stehen.
+- Hinweis in Alltagssprache: gezählt aus Untertiteln, und 78 % der Wörter zu kennen heißt nicht, 78 % zu verstehen.
+  Dazu Quelle und Lizenz mit Link.
+
+**Vorschläge übernehmen:**
+- Mit Assistent, also angemeldet: Ein Knopf schickt die zehn Wörter als Auftrag in den Chat. Er legt daraus eine Gruppe mit kurzen
+  Alltagssätzen an, jeder mit mindestens einem der Wörter und mit deutschem Hinweis (`hint: true`) und Emoji, denn
+  ohne Bild oder Emoji lehnt `agent.js` neue Karten ab. Die Gruppe heißt "Häufige Wörter", eine vorhandene wird genutzt.
+  Es gelten die bestehenden Regeln im Chat samt "Rückgängig". Der Weg ist `order` aus `chat.js`, bisher nur in
+  `startChat` erreichbar. Nimmt der Chat den Auftrag nicht an, zeigt die Ansicht eine Meldung wie `tutor-view.js`.
+- Ohne Assistent oder ohne Anmeldung: Ein Tipp auf ein Wort öffnet das Formular "Neue Karte" mit dem Wort im
+  portugiesischen Feld, in derselben Gruppe wie `quickAdd`. `showForm` braucht dafür einen neuen Parameter, und die
+  Wortvorschläge müssen danach von selbst laden.
+
+**Betroffene Dateien:** neu `app/js/coverage.js`, `app/js/progress-view.js`, `app/js/haeufig.js`
+(Wortdaten als Modul wie `seed.js`, weil das PC-Programm keine JSON-Dateien ausliefert), `tools/make_frequency.mjs`
+(erzeugt sie), `test/coverage.test.js`. Geändert: `app/js/app.js`, `app/style.css`,
+`app/sw.js` (neue Dateien für den Offline-Betrieb), README.
+
+**Goal:** Fertig, wenn
+- die 40 Startkarten, alle auf "sitzt" gesetzt, 9,3 % ergeben (Abweichung höchstens 0,1 Punkte) und ohne gelernte Karte 0 %,
+- Tests Akzente ("e" gegen "é"), Artikel, Schrägstrich, doppelte Wörter und die Kurve mit Rückfall und vorgezogenem Termin abdecken,
+- unter den zehn Vorschlägen kein Wort steht, das schon auf einer Karte ist oder auf der Ausschlussliste,
+- die Ansicht ohne Assistent und offline funktioniert, hell und dunkel, bei 375 und 1280 Pixel Breite,
+- `node --test` grün ist. Oder stopp nach 15 Runden.
+
+**Größe:** mittel.
+
+**Schon entschieden:**
+- Mitgeliefert werden die 10.000 häufigsten Wörter mit Anzahl. Grund: Seltene wie "feijão" (Platz 6.232) sollen noch
+  zählen, und die Datei bleibt klein genug fürs Handy. Kein Abruf zur Laufzeit.
+- Kein Zusammenfassen gebeugter Formen und keine neue Bibliothek, auch nicht für die Kurve (SVG von Hand).
+- Der Lernstand bekommt kein neues Feld, alles wird aus Karten und `state.log` berechnet. Level und Termine bleiben bei
+  `learn.js`.
+- Eine Ausschlussliste für Namen, Schimpfwörter und Bruchstücke gilt nur für Vorschläge, nicht für die Prozente. Sie
+  entsteht von Hand aus den ersten 1.000 Wörtern und liegt in `tools/make_frequency.mjs`; `haeufig.js` markiert sie.
+  Vorschläge kommen nur aus diesen 1.000.
+
+**Darf selbst entscheiden:** Texte, Aussehen, Aufbau von `haeufig.js`, Einteilung der Kurve.
+
+**Nicht Teil der Aufgabe:** ein großer Kartenvorrat (PT-15), eigene Alltagswörter gewichten, Phrasen-Häufigkeit. Der
+Nutzer wollte auch die häufigsten Phrasen; die Liste enthält nur einzelne Wörter. Näherung sind die kurzen Sätze des
+Assistenten.
+
+**Größtes Risiko:** Untertitel sind eine Näherung für echte Gespräche, und die Prozentzahl wirkt genauer, als sie ist.
