@@ -5,7 +5,7 @@
 | PT-1 | ChatGPT als Sprachcoach: erster Test am PC | - | - | - | ERLEDIGT (27.12.2026) | freigegeben am 27.12.2026 | mittel | - |
 | PT-2 | Spielidee: Überlebens-Simulation mit Figur | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Nach PT-1 eine Szene entwerfen |
 | PT-3 | Spielidee: gegen andere spielen | - | - | du willst damit starten | PAUSIERT (Idee für später) | - | groß | Erst klären, welches Spiel sinnvoll ist |
-| PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | - | IN ARBEIT (Stufe 2) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Stufe 2 bauen: Tagesplan, Erklärung beim Üben, Notizen |
+| PT-4 | Agent als Zentrum der App, mit Chat | - | Der Coach antwortet bisher nur auf Knopfdruck. Der Nutzer will einen Agenten, der alles sieht und das Lernen steuert. | du hast den Tagesplan ausprobiert | OFFEN (beide Stufen gebaut, Test mit echtem Konto offen) | freigegeben am 27.12.2026 | mittel bis groß, zwei Stufen | Nutzer probiert Tagesplan, Erklärung und Chat mit seinem Konto aus |
 | PT-5 | Agent am Handy über das Heimnetz | PT-4 | Der Agent läuft bisher nur im Browser am PC. Gelernt wird aber am Handy. | du hast dein Handy verbunden | OFFEN (gebaut, Test mit echtem Handy offen) | freigegeben am 27.12.2026 | mittel | Nutzer verbindet sein Handy, Anleitung in der README |
 | PT-6 | Konten: Anmeldung mit Google oder E-Mail | - | Handy und PC haben getrennte Lernstände, und andere Personen können keinen eigenen Stand sichern. | PT-5 fertig | VORSCHLAG | wartet auf Freigabe | groß | Nach PT-5 entscheidet der Nutzer, für wen die Konten sind |
 | PT-7 | Ganze Sätze üben, der Agent erklärt Fehler | PT-4 | Einzelne Wörter reichen für Gespräche mit den Schwiegereltern nicht. Fehler im Satzbau erkennt die App bisher nicht. | - | ERLEDIGT (28.12.2026) | freigegeben am 27.12.2026 | mittel | - |
@@ -147,6 +147,16 @@ während der Runde und (3) schreibt danach eine Notiz, die er beim nächsten Sta
 **Größe:** mittel je Stufe. **Gehört nicht dazu:** Handy (PT-5), Konten (PT-6), Sprache, Spiele (PT-2, PT-3).
 
 **Schon entschieden:** fest GPT-6 Luna, kein Ausweichen auf teurere Modelle (Nutzer, 2026-12-27).
+
+**Stand 2026-12-28, Stufe 2:** Gebaut und auf `main`.
+
+- **Geprüft:** 96 Tests. Im Browser mit nachgestelltem Modell: Plan, falsche Antwort mit Erklärung, Auswertung, Notiz und
+  neuer Plan mit Notiz, schmal und breit, hell und dunkel. Eine falsche Antwort änderte kein Level.
+- **Offen:** Güte und Dauer von Plan und Erklärung mit dem echten Modell, echtes Handy.
+- **Bekannte Schwächen:** Eine Karte mit einem alten Fehler bleibt Kandidat, auch wenn sie inzwischen sitzt. Ähnlich
+  formulierte Notizen sammeln sich bis zur Grenze von 20. Am Handy kann die Erklärung unterhalb des Bildschirms stehen.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: gut, keine Nachbesserung
 
 **Größtes Risiko:** Das günstige Modell plant oder erklärt schwach. Das zeigt erst die Nutzung mit dem echten Konto.
 

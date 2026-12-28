@@ -7,7 +7,7 @@ import { findImages } from './images.js';
 const TIPS = 'Sieh dir meine Fehler, meine letzten Antworten und meine geübten Sätze an. Erkläre die wichtigsten Fehler mit einer Merkhilfe, gib mir 2 bis 4 Tipps und nenne 5 bis 10 Karten, die ich morgen üben sollte.';
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), isBusy() }
+// app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), isBusy(), statusChanged() }
 // local: laeuft am PC selbst. Nur dort kann man sich an- und abmelden.
 export function createChat(app, { open = false, local = true } = {}) {
   let running = null; // AbortController des laufenden Auftrags
@@ -99,6 +99,8 @@ export function createChat(app, { open = false, local = true } = {}) {
       const summary = [
         [cards.filter((c) => !c.before).length, 'angelegt'], [cards.filter((c) => c.before && c.after).length, 'geändert'], [cards.filter((c) => !c.after).length, 'gelöscht'],
       ].filter(([n]) => n).map(([n, what]) => `${count(n, 'Karte', 'Karten')} ${what}`);
+      const noted = changes.filter((c) => c.list === 'notes' && !c.before).length;
+      if (noted) summary.push(`${count(noted, 'Notiz', 'Notizen')} gemerkt`);
       if (skipped) summary.push(`${count(skipped, 'Änderung passte', 'Änderungen passten')} nicht mehr zum Lernstand`);
       if (summary.length) say(summary.join(', '), 'muted');
       const undo = button('Rückgängig', async () => {
@@ -169,7 +171,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten und Sätze gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht.');
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze und Notizen gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht. Bist du angemeldet, geschieht das auch von selbst: beim ersten Öffnen am Tag und nach Fehlern.');
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);
@@ -186,6 +188,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     } catch (error) {
       return foot.replaceChildren(h('p', { class: 'problem' }, error.message), button('Nochmal versuchen', () => refresh()));
     }
+    app.statusChanged(); // an- oder abgemeldet: Der Tagesplan zeigt sich oder verschwindet
     const message = problem || state.message;
     const warning = message ? [h('p', { class: 'problem' }, message)] : [];
     if (!local && !(state.signedIn && state.plan)) {
@@ -213,4 +216,14 @@ export function createChat(app, { open = false, local = true } = {}) {
   document.body.classList.add('has-chat');
   document.body.append(box);
   refresh();
+
+  return {
+    // Auftrag von ausserhalb, z. B. vorgeschlagene Karten. false: Es laeuft noch einer.
+    order(text) {
+      if (running) return false;
+      setOpen(true);
+      send(text);
+      return true;
+    },
+  };
 }

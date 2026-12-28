@@ -1,7 +1,10 @@
 // Alle Aktionen der App an einer Stelle. Die Oberflaeche ruft sie auf;
 // der Agent bekommt eine Auswahl davon als Werkzeuge (siehe agent.js).
 // Jede Aktion nimmt und liefert reine JSON-Daten.
-import { isCorrect, isDue, afterAnswer } from './learn.js';
+import { isCorrect, isDue, afterAnswer, normalize } from './learn.js';
+
+export const MAX_NOTES = 20;
+export const MAX_NOTE = 300; // Zeichen je Notiz
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -116,6 +119,53 @@ export const commands = {
     run(state, { limit = 50 } = {}) {
       return state.log.slice(-Math.max(1, limit)).reverse()
         .map(({ t, cardId, pt, answer, correct, level }) => ({ t, cardId, pt, answer, correct, level }));
+    },
+  },
+
+  getNotes: {
+    description: 'Deine Notizen ueber den Lerner, neueste zuerst.',
+    params: {},
+    run(state) {
+      return [...(state.notes ?? [])].reverse();
+    },
+  },
+
+  addNote: {
+    description: `Etwas ueber den Lerner fuer spaeter merken, z. B. eine Reise oder eine Schwaeche. Ein kurzer deutscher Satz, hoechstens ${MAX_NOTE} Zeichen.`,
+    params: { text: 'string' },
+    run(state, { text }, now = Date.now()) {
+      const note = { id: newId(), t: now, text: required(text, 'Notiz') };
+      if (note.text.length > MAX_NOTE) throw new Error(`Eine Notiz hat höchstens ${MAX_NOTE} Zeichen`);
+      const same = (state.notes ?? []).find((n) => normalize(n.text) === normalize(note.text));
+      if (same) return same;
+      // Aeltere Lernstaende haben das Feld noch nicht. Die aeltesten fallen weg.
+      state.notes = [...(state.notes ?? []), note].slice(-MAX_NOTES);
+      return note;
+    },
+  },
+
+  removeNote: {
+    description: 'Eine Notiz loeschen.',
+    params: { id: 'string' },
+    run(state, { id }) {
+      state.notes = (state.notes ?? []).filter((n) => n.id !== id);
+    },
+  },
+
+  savePlan: {
+    description: 'Die Runde fuer einen Tag festhalten. Gibt es fuer den Tag schon eine andere als die ersetzte, bleibt diese.',
+    params: { day: 'string', title: 'string', reason: 'string', cardIds: 'string[]', replaces: 'number?' },
+    run(state, { day, title, reason, cardIds, replaces }, now = Date.now()) {
+      if (state.plan?.day !== day || state.plan.t === replaces) state.plan = { t: now, day, title, reason, cardIds, done: false };
+      return state.plan;
+    },
+  },
+
+  finishPlan: {
+    description: 'Die Runde fuer heute ist geschafft.',
+    params: { t: 'number' },
+    run(state, { t }) {
+      if (state.plan?.t === t) state.plan.done = true;
     },
   },
 
