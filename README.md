@@ -211,18 +211,20 @@ Deutsch, je ein Satz auf Portugiesisch ist die Antwort. "Hilfe" zeigt Wörter da
 10 richtige und 10 falsche Sätze richtig beurteilt werden (`app/js/satztest.js`, Ziel mindestens 18). Gespeichert wird
 nichts, "Ergebnis kopieren" liefert die Liste als Text.
 
-## Am Esstisch
+## Überlebens-Spiel
 
-Ein kleines Überlebens-Spiel, nur mit dem Programm auf dem PC und angemeldet. Vovó bedient dich, du hast nacheinander
-fünf Bedürfnisse und drei Herzen. Du schreibst einen Satz, und sie nimmt dich beim Wort.
+Nur mit dem Programm auf dem PC und angemeldet. Zwei Szenen: "Am Esstisch" bedient dich Vovó, "In der Bäckerei" eine
+Verkäuferin. Du hast nacheinander fünf Bedürfnisse und drei Herzen. Du schreibst einen Satz und wirst beim Wort genommen.
+In der Bäckerei zählt auch die Menge: Wer 40 Brötchen sagt, bekommt 40 Brötchen.
 
 - Bringt sie das Richtige, geht es weiter und du siehst das Urteil zu deinem Satz. Sonst siehst du, was bei ihr ankam,
   verlierst ein Herz und versuchst es noch einmal. Grammatikfehler kosten kein Herz.
-- Ohne Herzen kippst du vom Stuhl. Am Ende steht je Bedürfnis dein Satz mit der Verbesserung.
+- Ohne Herzen kippst du vom Stuhl oder verschwindest unter Brötchen. Am Ende steht je Bedürfnis dein Satz mit der
+  Verbesserung.
 - Die geprüften Sätze kommen in den Lernstand wie bei "Ganze Sätze". Level und Termine bleiben, das Spiel selbst wird
   nicht gespeichert.
-- `node tools/szene_messen.mjs` misst mit dem echten Modell, ob die Oma den Lerner beim Wort nimmt, ohne etwas zu
-  speichern.
+- `node tools/szene_messen.mjs esstisch` (oder `baeckerei`) misst mit dem echten Modell, ob die Figur den Lerner beim
+  Wort nimmt, ohne etwas zu speichern.
 
 ## Gemeinsamer Lernstand
 
@@ -292,7 +294,8 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/sentences.js` | ganze Sätze: Anfragen an das Modell, Prüfung der Antworten, Runde |
 | `app/js/sentences-view.js` | Oberfläche der Satzübung und des Satztests |
 | `app/js/satztest.js` | 20 Testsätze und Auswertung |
-| `app/js/scene.js` | Am Esstisch: Anfrage an die Oma und Spielregeln ohne Oberfläche |
+| `app/js/scene.js` | Überlebens-Spiel: Anfrage an die Figur, Spielregeln und Mengentexte ohne Oberfläche |
+| `app/js/scenes.js` | die Szenen als Daten: Figur, Handlungen, Bedürfnisse |
 | `app/js/scene-view.js` | Oberfläche dazu |
 | `app/js/coverage.js`, `haeufig.js` | Abdeckung der Alltagssprache: Rechnung und Wortliste |
 | `app/js/progress-view.js` | Ansicht "Fortschritt" |

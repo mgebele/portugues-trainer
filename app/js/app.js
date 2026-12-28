@@ -171,9 +171,10 @@ function showHome() {
     placementPanel(),
     memoryPanel({ groups: state.groups, cards: state.cards, choice: memoryChoice, start: startMemory }),
     assistant ? h('section', { class: 'panel' },
-      h('h2', {}, 'Am Esstisch'),
-      h('p', { class: 'muted' }, 'Vovó bedient dich und nimmt dich beim Wort. Sag auf Portugiesisch, was du brauchst.'),
-      h('div', { class: 'row' }, button('Spielen', tried(startScene), 'primary'))) : null,
+      h('h2', {}, 'Überlebens-Spiel'),
+      h('p', { class: 'muted' }, 'Sag auf Portugiesisch, was du brauchst. Du wirst beim Wort genommen.'),
+      h('div', { class: 'row' }, [['esstisch', '🍽️ Am Esstisch'], ['baeckerei', '🥖 In der Bäckerei']]
+        .map(([id, title]) => button(title, tried(() => startScene(id)), 'primary')))) : null,
     state.groups.map(groupPanel),
     assistant ? h('section', { class: 'panel' },
       h('h2', {}, 'Ganze Sätze'),
@@ -415,12 +416,12 @@ async function startSentences(topic) {
   leave = view.leave;
 }
 
-// ---------- Am Esstisch ----------
+// ---------- Ueberlebens-Spiel ----------
 
 // Braucht den Assistenten, deshalb erst bei Bedarf geladen.
-async function startScene() {
-  const { sceneView } = await import('./scene-view.js');
-  const view = sceneView({ home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
+async function startScene(id) {
+  const [{ sceneView }, { SCENES }] = await Promise.all([import('./scene-view.js'), import('./scenes.js')]);
+  const view = sceneView({ scene: SCENES.find((s) => s.id === id), home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
   show(view.node);
   leave = view.leave;
 }

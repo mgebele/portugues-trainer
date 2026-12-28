@@ -36,6 +36,24 @@ export function askReaction(ask, scene, { says, answer }, signal) {
   }, signal);
 }
 
+// So viele Bilder liegen hoechstens auf der Theke, der Rest steht als Zahl daneben.
+export const PILE = 40;
+const figure = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 3 });
+
+// Was nach einer Handlung zu sehen ist. Erster Wert: Eintrag aus actions, amount: aus askReaction (0: keine genannt).
+// Liefert { text, drawn, more }: Text, gezeichnete Bilder, nicht gezeichnete Stueck. Abgewogenes hat auch size (rem).
+export function serving({ text, many, weigh }, amount = 0) {
+  if (weigh) {
+    if (!amount) return { text, drawn: 1, more: 0, size: 6 };
+    const weight = amount < 1000 ? `${figure(amount)} Gramm` : `${figure(amount / 1000)} Kilo`;
+    // 200 Gramm sehen normal aus. Zu wenig wird winzig, zu viel gross, mit Grenzen.
+    const size = Math.min(6, Math.max(0.8, 2.6 * Math.sqrt(amount / 200)));
+    return { text: `Sie wiegt dir ${weight} ${weigh} ab.`, drawn: 1, more: 0, size };
+  }
+  if (!many || amount < 2) return { text, drawn: 1, more: 0 };
+  return { text: many.replace('{n}', figure(amount)), drawn: Math.min(amount, PILE), more: Math.max(amount - PILE, 0) };
+}
+
 export const HEARTS = 3;
 
 // Ein Spiel: die Beduerfnisse in fester Reihenfolge und drei Herzen. current ist das offene Beduerfnis, null am Ende.

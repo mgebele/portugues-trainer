@@ -2,11 +2,18 @@
 // actions: was die Figur tun kann. text und icon stehen im Spiel, hint nur in der Anweisung an das Modell.
 // needs: die Beduerfnisse in fester Reihenfolge. task sieht der Lerner, says sagt die Figur davor.
 // check geht an die Satzpruefung: knapp und ohne Geschichte, sonst beanstandet sie, dass die Geschichte im Satz fehlt.
+// view: Figur und Texte der Oberflaeche. counter: an der Theke statt am Tisch.
+// many: Text ab zwei Stueck, {n} ist die Zahl. weigh: wird in Gramm abgewogen, text gilt ohne genannte Menge.
 // amount: diese Menge muss der Lerner sagen. amounts: Hinweis an das Modell, wie es Mengen meldet. Ohne amounts fragt die Szene keine ab.
 
 const table = {
   id: 'esstisch',
   title: 'Am Esstisch',
+  view: {
+    face: '👵', who: 'Vovó', loading: 'Vovó deckt den Tisch…', listening: 'Vovó hört zu…', arrived: 'Bei Vovó kam an',
+    lastHeart: 'Das war zu viel: Du kippst vom Stuhl. Vovó fächelt dir Luft zu.',
+    won: 'Alle satt und zufrieden', lost: 'Vom Stuhl gekippt', rescue: 'Vovó fächelt dir Luft zu, gleich geht es wieder.',
+  },
   role: {
     intro: 'eine brasilianische Oma, die nur brasilianisches Portugiesisch versteht. Ein Gast sitzt an ihrem Esstisch und lernt die Sprache.',
     name: 'Oma', key: 'oma', guest: 'Gast', guestObject: 'den Gast', guestOf: 'des Gastes', place: 'an einem Esstisch',
@@ -44,28 +51,34 @@ const table = {
 const bakery = {
   id: 'baeckerei',
   title: 'In der Bäckerei',
+  view: {
+    counter: true,
+    face: '👩‍🍳', who: 'Die Verkäuferin', loading: 'Die Verkäuferin holt Brötchen aus dem Ofen…', listening: 'Sie hört zu…', arrived: 'Bei ihr kam an',
+    lastHeart: 'Das war zu viel: Du verschwindest unter einem Berg Brötchen. Sie gräbt dich aus.',
+    won: 'Das Frühstück ist gerettet', lost: 'Unter Brötchen begraben', rescue: 'Sie gräbt dich wieder aus, mit der Brotzange.',
+  },
   role: {
     intro: 'eine Verkäuferin in einer brasilianischen Bäckerei, die nur brasilianisches Portugiesisch versteht. Ein Kunde steht an ihrer Theke und lernt die Sprache.',
     name: 'Verkäuferin', key: 'verkaeuferin', guest: 'Kunde', guestObject: 'den Kunden', guestOf: 'des Kunden', place: 'in einer Bäckerei',
   },
   amounts: 'die Zahl, die er sagt: bei Käse und Schinken in Gramm, sonst die Stückzahl. Zahlen gelten genau so, wie sie dastehen, auch wenn sie ungewöhnlich groß oder klein sind. 0, wenn er keine Zahl und keine Menge nennt',
   actions: {
-    broetchen: { text: 'Sie packt dir Brötchen ein.', icon: '🥖', hint: 'packt Brötchen ein, wenn er Brot oder Brötchen möchte' },
-    kaesebaellchen: { text: 'Sie packt dir Käsebällchen ein.', icon: '🧆', hint: 'packt Käsebällchen ein (pão de queijo)' },
-    kuchen: { text: 'Sie gibt dir Kuchen.', icon: '🍰', hint: 'gibt Kuchen oder anderes süßes Gebäck' },
-    kaese: { text: 'Sie wiegt dir Käse ab.', icon: '🧀', hint: 'wiegt Käse ab' },
-    schinken: { text: 'Sie wiegt dir Schinken ab.', icon: '🥓', hint: 'wiegt Schinken oder Wurst ab' },
-    butter: { text: 'Sie gibt dir Butter.', icon: '🧈', hint: 'gibt Butter' },
-    kaffee_ohne: { text: 'Sie gibt dir einen Kaffee ohne Zucker.', icon: '☕', hint: 'gibt Kaffee ohne Zucker, nur wenn er ausdrücklich keinen Zucker möchte' },
-    kaffee_mit: { text: 'Sie gibt dir einen sehr süßen Kaffee.', icon: '☕🍬', hint: 'gibt gesüßten Kaffee, auch wenn er Kaffee bestellt und Zucker nicht erwähnt' },
-    milch: { text: 'Sie gibt dir Milch.', icon: '🥛', hint: 'gibt Milch, wenn er nur Milch ohne Kaffee möchte' },
-    saft: { text: 'Sie gibt dir Saft.', icon: '🧃', hint: 'gibt Saft' },
-    wasser: { text: 'Sie gibt dir Wasser.', icon: '💧', hint: 'gibt Wasser' },
-    zucker: { text: 'Sie reicht dir Zucker.', icon: '🍬', hint: 'reicht nur Zucker, ohne Kaffee' },
+    broetchen: { text: 'Sie packt dir ein Brötchen ein.', icon: '🥖', many: 'Sie packt dir {n} Brötchen ein.', hint: 'packt Brötchen ein, wenn er Brot oder Brötchen möchte' },
+    kaesebaellchen: { text: 'Sie packt dir ein Käsebällchen ein.', icon: '🧆', many: 'Sie packt dir {n} Käsebällchen ein.', hint: 'packt Käsebällchen ein (pão de queijo)' },
+    kuchen: { text: 'Sie gibt dir ein Stück Kuchen.', icon: '🍰', many: 'Sie gibt dir {n} Stück Kuchen.', hint: 'gibt Kuchen oder anderes süßes Gebäck' },
+    kaese: { text: 'Sie legt dir einen ganzen Laib Käse hin.', icon: '🧀', weigh: 'Käse', hint: 'wiegt Käse ab' },
+    schinken: { text: 'Sie legt dir einen ganzen Schinken hin.', icon: '🥓', weigh: 'Schinken', hint: 'wiegt Schinken oder Wurst ab' },
+    butter: { text: 'Sie gibt dir ein Stück Butter.', icon: '🧈', many: 'Sie gibt dir {n} Stück Butter.', hint: 'gibt Butter' },
+    kaffee_ohne: { text: 'Sie gibt dir einen Kaffee ohne Zucker.', icon: '☕', many: 'Sie gibt dir {n} Kaffee ohne Zucker.', hint: 'gibt Kaffee ohne Zucker, nur wenn er ausdrücklich keinen Zucker möchte' },
+    kaffee_mit: { text: 'Sie gibt dir einen sehr süßen Kaffee.', icon: '☕🍬', many: 'Sie gibt dir {n} sehr süße Kaffee.', hint: 'gibt gesüßten Kaffee, auch wenn er Kaffee bestellt und Zucker nicht erwähnt' },
+    milch: { text: 'Sie gibt dir ein Glas Milch.', icon: '🥛', many: 'Sie gibt dir {n} Gläser Milch.', hint: 'gibt Milch, wenn er nur Milch ohne Kaffee möchte' },
+    saft: { text: 'Sie gibt dir ein Glas Saft.', icon: '🧃', many: 'Sie gibt dir {n} Gläser Saft.', hint: 'gibt Saft' },
+    wasser: { text: 'Sie gibt dir ein Glas Wasser.', icon: '💧', many: 'Sie gibt dir {n} Gläser Wasser.', hint: 'gibt Wasser' },
+    zucker: { text: 'Sie reicht dir ein Päckchen Zucker.', icon: '🍬', many: 'Sie reicht dir {n} Päckchen Zucker.', hint: 'reicht nur Zucker, ohne Kaffee' },
     preis: { text: 'Sie nennt dir den Preis.', icon: '🧾', hint: 'nennt den Preis, wenn er danach oder nach der Rechnung fragt' },
     karte: { text: 'Sie hält dir das Kartengerät hin.', icon: '💳', hint: 'hält das Kartengerät hin, wenn er mit Karte zahlen möchte oder fragt, ob das geht' },
     bargeld: { text: 'Sie wartet auf dein Bargeld.', icon: '💵', hint: 'wartet auf Bargeld, wenn er bar zahlen möchte' },
-    tuete: { text: 'Sie gibt dir eine Tüte.', icon: '🛍️', hint: 'gibt eine Tüte' },
+    tuete: { text: 'Sie gibt dir eine Tüte.', icon: '🛍️', many: 'Sie gibt dir {n} Tüten.', hint: 'gibt eine Tüte' },
     uhrzeit: { text: 'Sie sagt dir, wie spät es ist.', icon: '🕗', hint: 'sagt die Uhrzeit oder wann geöffnet ist' },
     plaudern: { text: 'Sie lächelt und plaudert weiter.', icon: '💬', hint: 'versteht ihn, aber nichts aus dieser Liste passt' },
     versteht_nicht: { text: 'Sie versteht dich nicht.', icon: '❓', hint: 'versteht nicht, was er will' },
