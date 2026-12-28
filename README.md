@@ -33,6 +33,25 @@ Jeder Stand auf `main` wird nach bestandenen Tests automatisch veröffentlicht (
   kommt an diesem Termin wieder.
 - Akzente, Artikel, Großschreibung und Satzzeichen sind egal.
 
+## Memory
+
+Von der Startseite aus, auch ohne Assistenten. Wählbar: alle Karten oder eine Gruppe, 12, 20 oder 40 Karten. Gibt es
+weniger, spielen alle mit, unter 4 kommt ein Hinweis. Mit spielen nur Karten mit Bild, Emoji oder Video, gleiche Wörter
+und gleiche Bilder nur einmal.
+
+- **Einprägen:** Alle Karten liegen offen, nur mit Bild. 10 Sekunden bis 12 Karten, 16 bis 20, 30 darüber. "Ich bin
+  bereit" beendet das früher. Lädt ein Bild nicht, steht dort das deutsche Wort.
+- **Suchen:** Die Karten drehen sich um, ein portugiesisches Wort erscheint und wird vorgelesen. Antippen, wo es war.
+  Richtig bleibt offen. Falsch zeigt kurz die eigene Karte, das Wort bleibt. Nach dem zweiten Fehlgriff zeigt die App die
+  richtige Karte und stellt das Wort ans Ende.
+- **Ergebnis:** beim ersten Griff gefunden (nur Wörter ganz ohne Fehlgriff), Fehlgriffe, beste Serie und die Wörter zum
+  Nachhören.
+- **Lernstand:** Level und Termine ändern sich nie. Die letzten 50 beendeten Spiele stehen unter `games`, ein
+  abgebrochenes nicht. Der Assistent liest sie mit `getGames`, der Tagesplan bekommt die letzten Fehlgriffe als schwachen
+  Hinweis.
+
+Die Regeln stehen in `app/js/memory.js`.
+
 ## Wortvorschläge
 
 Beim Anlegen einer Karte reicht ein Wort, die App schlägt das andere vor. Quelle sind die Übersetzungstabellen im
@@ -97,13 +116,13 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
-  Fälligkeit, Fehler, Antworten, Sätze und die Lernakte. Von den eigenen Bildern nur ein Foto, das man im Chat anhängt
-  (höchstens 1024 Pixel, bei Rückfragen geht es erneut mit) oder über "Foto wird Karte" auswählt (höchstens 768 Pixel),
+  Fälligkeit, Fehler, Antworten, Sätze, Memory-Spiele und die Lernakte. Von den eigenen Bildern nur ein Foto, das man im
+  Chat anhängt (höchstens 1024 Pixel, bei Rückfragen geht es erneut mit) oder über "Foto wird Karte" auswählt (höchstens 768 Pixel),
   beides neu gezeichnet und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
 - **Auch von selbst:** Sobald man angemeldet ist, gehen beim ersten Öffnen am Tag (Tagesplan), nach falschen Antworten
-  (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze und Lernakte an OpenAI, ohne dass
-  man etwas antippt.
+  (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte an
+  OpenAI, ohne dass man etwas antippt.
 - **Modell:** fest das günstigste, GPT-6 Luna (`MODEL` in `tools/coach/modell.mjs`). Fehlt es, kommt eine Meldung und
   es wird kein anderes genommen.
 - **Zugangsdaten** bleiben im Arbeitsspeicher. Nach einem Neustart ist eine neue Anmeldung nötig.
@@ -201,6 +220,8 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
 | `app/js/images.js` | freie Bilder von Wikimedia |
 | `app/js/app.js`, `dom.js` | Oberfläche |
+| `app/js/memory.js` | Memory: Regeln ohne Oberfläche und Zeitgeber |
+| `app/js/memory-view.js` | Memory: Bereich auf der Startseite und Spiel |
 | `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
 | `app/js/changes.js` | Änderungen eines Auftrags übernehmen und zurücknehmen |
 | `app/js/record-view.js` | Seite "Lernakte" |
