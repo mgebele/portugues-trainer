@@ -515,10 +515,12 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
   let asked = '';
 
   let searched = '';
+  let searches = 0;
   function offerImages() {
     const term = de.value.trim();
-    if (card || media || !term || !pt.value.trim() || term === searched) return;
-    searched = term;
+    const key = `${pt.value.trim()} ${term}`;
+    if (card || media || !term || !pt.value.trim() || key === searched) return;
+    searched = key;
     search();
   }
 
@@ -591,13 +593,15 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
     const term = de.value.replace(/^(der|die|das) /i, '').trim() || pt.value.trim();
     if (!term) { message.textContent = 'Erst ein Wort eintragen.'; return; }
     message.textContent = 'Suche…';
+    const turn = ++searches;
     try {
       const found = await searchImages(term, pt.value);
+      if (turn !== searches) return; // inzwischen laeuft eine neuere Suche
       message.textContent = found.length ? '' : 'Nichts gefunden.';
       results.replaceChildren(...found.map((m) => h('button', { type: 'button', onclick: () => choose(m) },
         h('img', { src: m.url, alt: 'Vorschlag', crossOrigin: 'anonymous', class: isDrawing(m.url) ? 'drawing' : '' }))));
     } catch (error) {
-      message.textContent = `Suche ging nicht: ${error.message}`;
+      if (turn === searches) message.textContent = `Suche ging nicht: ${error.message}`;
     }
   }
 

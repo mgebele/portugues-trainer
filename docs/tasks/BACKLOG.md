@@ -842,3 +842,5 @@ einem Verkauf der App müssten die Zeichnungen raus. Probe am 2026-12-28: Treffe
 Eigene GIFs und kurze Videos kann man schon hochladen.
 
 **Bekannte Schwächen:** "chegar" ist auch als Zeichnung unklar. Für ganze Sätze gibt es meist nichts, dort bleibt ein Emoji.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: mittel, drei Verbesserungen nach der Abnahme (Zeitlimit je Quelle, Fehler je Wort, neue Suche nach Korrektur des Worts). Die Verbesserungen hat der Ausführende selbst geprüft.

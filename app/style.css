@@ -251,6 +251,7 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .tile-picture { position: relative; display: block; flex: 1; min-height: 0; }
 .tile-picture .media { position: absolute; inset: 0; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; background: none; }
 .tile-picture .media img, .tile-picture .media video { object-fit: cover; }
+.tile-picture .media.drawing img { object-fit: contain; }
 .tile-picture .media.emoji { font-size: 55cqmin; line-height: 1; }
 .tile-picture:not(.loaded) .media { opacity: 0; }
 .tile-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 2px; font-size: clamp(.6rem, 15cqw, 1rem); line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }

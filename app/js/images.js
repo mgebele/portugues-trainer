@@ -2,6 +2,7 @@
 const COMMONS = 'commons.wikimedia.org';
 const INFO = { prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '500', iiextmetadatafilter: 'Artist|LicenseShortName' };
 const PER_TERM = 3;
+const PATIENCE = 8000; // so lange darf eine Bildquelle im Formular brauchen, je Wort beim Agenten
 
 async function api(host, params, signal) {
   const response = await fetch(`https://${host}/w/api.php?` + new URLSearchParams({
@@ -11,8 +12,8 @@ async function api(host, params, signal) {
   return response.json();
 }
 
-export async function wiki(host, params) {
-  return (await api(host, params)).query?.pages ?? [];
+export async function wiki(host, params, signal) {
+  return (await api(host, params, signal)).query?.pages ?? [];
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' };
@@ -65,17 +66,26 @@ export async function findDrawings(words, signal) {
   for (let i = 0; i < words.length; i += 5) { // hoechstens fuenf Anfragen gleichzeitig
     results.push(...await Promise.all(words.slice(i, i + 5).map(async (term) => {
       const word = plainWord(term);
-      return { term, images: word ? await drawingsOf('br', word, signal) : [] };
+      if (!word) return { term, images: [] };
+      try {
+        const limit = AbortSignal.timeout(PATIENCE);
+        return { term, images: await drawingsOf('br', word, signal ? AbortSignal.any([signal, limit]) : limit) };
+      } catch (error) {
+        signal?.throwIfAborted();
+        console.warn(error); // ein Fehler bei einem Wort verwirft nicht die Treffer der anderen
+        return { term, images: [] };
+      }
     })));
   }
   return results;
 }
 
 // Fuer das Formular. Dinge (mit Artikel) zeigen zuerst Fotos, alles andere zuerst Zeichnungen.
-// Faellt eine der beiden Quellen aus, zaehlt die andere.
+// Faellt eine der beiden Quellen aus oder antwortet sie nicht, zaehlt die andere.
 export async function searchImages(term, pt = '') {
   const word = plainWord(pt);
-  const [photos, drawings] = await Promise.allSettled([searchPhotos(term), word ? drawingsOf('br', word) : []]);
+  const signal = AbortSignal.timeout(PATIENCE);
+  const [photos, drawings] = await Promise.allSettled([searchPhotos(term, signal), word ? drawingsOf('br', word, signal) : []]);
   const found = (result) => (result.status === 'fulfilled' ? result.value : []);
   if (photos.status === 'rejected' && !found(drawings).length) throw photos.reason;
   const both = [found(photos), found(drawings).map((d) => d.media)];
@@ -84,10 +94,10 @@ export async function searchImages(term, pt = '') {
 }
 
 // Zuerst das Leitbild des deutschen Wikipedia-Artikels (meist der beste Treffer), danach die Suche auf Wikimedia Commons.
-async function searchPhotos(term) {
-  const [article] = await wiki('de.wikipedia.org', { titles: term, redirects: '1', prop: 'pageimages', piprop: 'name', pilicense: 'free' });
-  const lead = article?.pageimage ? await wiki(COMMONS, { titles: `File:${article.pageimage}`, ...INFO }) : [];
-  const found = await wiki(COMMONS, commonsSearch(term, 8));
+async function searchPhotos(term, signal) {
+  const [article] = await wiki('de.wikipedia.org', { titles: term, redirects: '1', prop: 'pageimages', piprop: 'name', pilicense: 'free' }, signal);
+  const lead = article?.pageimage ? await wiki(COMMONS, { titles: `File:${article.pageimage}`, ...INFO }, signal) : [];
+  const found = await wiki(COMMONS, commonsSearch(term, 8), signal);
   return [...lead.filter((page) => page.imageinfo), ...inOrder(found)].map(toMedia);
 }
 

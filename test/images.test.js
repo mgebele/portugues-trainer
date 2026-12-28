@@ -118,3 +118,21 @@ test('Formular: faellt eine Quelle aus, zaehlt die andere', async (t) => {
   assert.deepEqual(short(await searchImages('mitnehmen', 'levar')), ['1_500.png']);
   await assert.rejects(searchImages('nichts', 'nada'), /503/);
 });
+
+test('Formular: antwortet eine Quelle nicht, kommt nach dem Zeitlimit die andere', async (t) => {
+  t.mock.method(AbortSignal, 'timeout', () => { const c = new AbortController(); setImmediate(() => c.abort(new Error('Zeitlimit'))); return c.signal; });
+  sources(t, {});
+  const answer = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', (address, { signal } = {}) => (new URL(address).host === 'api.arasaac.org'
+    ? new Promise((resolve, reject) => { signal.addEventListener('abort', () => reject(signal.reason)); }) : answer(address)));
+  assert.equal((await searchImages('mitnehmen', 'levar')).length, 4);
+});
+
+test('Agent: ein kaputtes Wort verwirft nicht die anderen, ein Abbruch schon', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  sources(t, { levar: [pictogram(1)], chegar: 'kaputt' });
+  assert.deepEqual((await findDrawings(['levar', 'chegar'])).map((f) => f.images.length), [1, 0]);
+  const stop = new AbortController();
+  stop.abort();
+  await assert.rejects(findDrawings(['chegar'], stop.signal), { name: 'AbortError' });
+});
