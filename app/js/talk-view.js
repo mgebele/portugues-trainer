@@ -166,7 +166,7 @@ export function talkView({ getState, run, review, order, home, busy }) {
       const problem = h('p', { class: 'problem', role: 'alert' });
       const cards = newCards(talk.cards ?? [], getState().cards);
       const evaluation = talk.summary
-        ? [h('p', {}, talk.summary), cards.length ? [h('p', { class: 'muted' }, 'Neue Karten daraus:'), ...cardOffer(cards, order, talk.group)] : null]
+        ? [h('p', {}, talk.summary), ...(cards.length ? [h('p', { class: 'muted' }, 'Neue Karten daraus:'), ...cardOffer(cards, order, talk.group)] : [])]
         : [button('Auswerten', (e) => e.target.replaceWith(review(structuredClone(talk))))];
       return h('details', { class: 'earlier' },
         h('summary', {}, `${date(talk.t)}, ${Math.max(1, Math.round(talk.seconds / 60))} Min.`),
