@@ -87,3 +87,8 @@ test('Aendern behaelt den Lernstand, leere Felder werden abgelehnt', () => {
   assert.equal(state.cards[0].level, 3);
   assert.throws(() => commands.saveCard.run(state, { groupId: 'g', pt: ' ', de: 'x' }));
 });
+
+test('Die Kurzform "/a" gilt nur bei Karten mit zwei Formen', () => {
+  assert.equal(isCorrect('obrigado / obrigada', 'obrigado/a'), true);
+  assert.equal(isCorrect('a casa', 'casa/o'), false);
+});

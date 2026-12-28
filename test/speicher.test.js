@@ -125,9 +125,9 @@ async function worker({ fetch, cached }) {
   vm.runInNewContext(await readFile(new URL('../app/sw.js', import.meta.url), 'utf8'), {
     self, URL, fetch, caches: { open: async () => cache }, setTimeout: (fn, ms) => timers.push({ fn, ms }), clearTimeout() {},
   });
-  const get = (url) => {
+  const get = (url, mode = 'cors') => {
     let answer;
-    handlers.fetch({ request: { method: 'GET', url }, respondWith: (promise) => { answer = promise; } });
+    handlers.fetch({ request: { method: 'GET', url, mode }, respondWith: (promise) => { answer = promise; } });
     return answer;
   };
   return { handlers, kept, timers, get };
@@ -150,12 +150,16 @@ test('Haengt das Netz, kommt nach kurzer Zeit die gespeicherte Datei, und die na
   const old = new Response('alt');
   let asked = 0;
   const { get, timers } = await worker({ cached: old, fetch: () => { asked += 1; return new Promise(() => {}); } });
-  const answer = get('https://app.test/js/app.js');
+  // Eine einzelne Datei wartet weiter, sonst mischten sich nach einem Update alte und neue.
+  get('https://app.test/js/app.js');
+  await settle();
+  assert.equal(timers.length, 0);
+  const answer = get('https://app.test/', 'navigate');
   await settle();
   assert.equal(timers.length, 1);
   assert.ok(timers[0].ms <= 5000);
   timers[0].fn();
   assert.equal(await answer, old);
   assert.equal(await get('https://app.test/js/learn.js'), old);
-  assert.equal(asked, 1);
+  assert.equal(asked, 2);
 });

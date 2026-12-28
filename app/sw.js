@@ -34,11 +34,14 @@ self.addEventListener('fetch', (event) => {
       return response;
     });
     if (!cached) return fresh;
+    const answer = fresh.then((response) => (response.status >= 500 ? cached : response), () => cached);
+    // Nur die Seite selbst hat die Zeitgrenze, danach kommt alles aus dem Speicher. Mit einer Grenze je Datei
+    // kaemen nach einem Update manche neu und manche alt, und die App startete nicht.
+    if (request.mode !== 'navigate') return answer;
     let timer;
     const late = new Promise((resolve) => {
       timer = setTimeout(() => { slowUntil = Date.now() + PAUSE; resolve(cached); }, PATIENCE);
     });
-    const answer = fresh.then((response) => (response.status >= 500 ? cached : response), () => cached);
     return Promise.race([answer, late]).finally(() => clearTimeout(timer));
   })());
 });

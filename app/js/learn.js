@@ -48,7 +48,7 @@ export function newCards(suggestions, cards) {
 export function isCorrect(expected, answer) {
   const right = expected.split('/').map(normalize);
   const [first, ...rest] = String(answer).split('/').map(normalize);
-  return first !== '' && right.includes(first) && rest.every((side) => right.includes(side) || /^[ao]?$/.test(side));
+  return first !== '' && right.includes(first) && rest.every((side) => right.includes(side) || (right.length > 1 && /^[ao]?$/.test(side)));
 }
 
 // Gelernte Karten mit due 0 (aus aelteren Staenden) haben keinen Termin.
