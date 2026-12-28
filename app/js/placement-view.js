@@ -59,7 +59,14 @@ export function placementView({ assistant, getState, run, sync, order, home, rec
       }
       starting = true;
       await sync().catch(console.warn); // vielleicht hat das andere Geraet schon eingestuft
-      if (assistant) tools = await import('./placement.js');
+      try {
+        if (assistant) tools = await import('./placement.js');
+      } catch (error) {
+        console.warn(error);
+        problem.textContent = 'Der Kurztest lässt sich gerade nicht laden. Läuft das Programm auf dem PC noch?';
+        starting = false;
+        return;
+      }
       if (signal.aborted) return;
       seen = structuredClone(getState().profile ?? null);
       if (seen && !confirm('Neu einstufen? Das Ergebnis ersetzt dein Niveau und deinen Lernplan. Gespeichert wird erst am Ende.')) {

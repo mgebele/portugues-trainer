@@ -149,7 +149,8 @@ function placementPanel() {
   if (state.profile && !over) return null;
   return h('section', { class: 'panel' },
     h('h2', {}, over ? 'Dein Lernplan ist zu Ende' : 'Wo stehst du?'),
-    h('p', { class: 'muted' }, over ? 'Die vier Wochen sind vorbei. Stufe dich neu ein, dann bekommst du einen neuen Plan.'
+    h('p', { class: 'muted' }, over
+      ? `Die vier Wochen sind vorbei. ${assistant ? 'Stufe dich neu ein, dann bekommst du einen neuen Plan.' : 'Einen neuen Plan gibt es mit dem Assistenten.'}`
       : assistant ? 'Ein paar Fragen und zehn kleine Aufgaben. Daraus wird dein Lernplan für vier Wochen.'
         : 'Ein paar Fragen. Du schätzt selbst ein, was du schon kannst.'),
     h('div', { class: 'row' }, button(over ? 'Neu einstufen' : 'Einstufung starten', tried(startPlacement), 'primary')));

@@ -295,6 +295,7 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .weeks details { border-top: 1px solid var(--line); margin-top: .6rem; padding-top: .6rem; }
 .weeks summary { cursor: pointer; font-weight: 600; }
 .weeks .words { text-align: left; }
+.weeks .words + button { margin-top: .5rem; }
 .now { display: inline-block; margin-left: .5rem; padding: .05rem .55rem; border-radius: 1rem; background: var(--accent); color: var(--on-accent); font-size: .75rem; white-space: nowrap; }
 .restart { margin-bottom: .8rem; }
 

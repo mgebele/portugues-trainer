@@ -52,8 +52,8 @@ export function profilePanels({ profile, cards, assistant, order, setLevel, redr
     h('section', { class: 'panel weeks' },
       h('h2', {}, 'Lernplan'),
       plan ? [
-        planOver(profile, now) ? h('p', {}, 'Die vier Wochen sind vorbei. Stufe dich neu ein, dann bekommst du einen neuen Plan.') : null,
-        plan.weeks.map((item, i) => week(item, i, running === i + 1)),
+        planOver(profile, now) ? h('p', {}, `Die vier Wochen sind vorbei. ${assistant ? 'Stufe dich neu ein, dann bekommst du einen neuen Plan.' : 'Einen neuen Plan gibt es mit dem Assistenten.'}`) : null,
+        ...plan.weeks.map((item, i) => week(item, i, running === i + 1)),
       ] : h('p', { class: 'muted' }, assistant
         ? 'Noch kein Lernplan. Mit "Neu einstufen" macht der Assistent einen.'
         : 'Ohne Assistenten gibt es nur deine eigene Einschätzung, ohne Lernplan.')),

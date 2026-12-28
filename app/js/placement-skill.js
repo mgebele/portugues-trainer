@@ -37,7 +37,7 @@ Jede Aufgabe hat kind, task und pt. Die Stufe der Aufgaben ist die genannte Stuf
 # Lernplan
 - Genau vier Wochen. Die erste schließt an sein Niveau an, jede baut auf der vorigen auf.
 - title: kurz, höchstens fünf Wörter. goal: was er am Ende der Woche kann, ein Satz. grammar: genau ein Grammatikpunkt in einfachen Worten.
-- words: 8 Wörter oder kurze Wendungen, die in "karten" noch fehlen und in keiner anderen Woche stehen. pt: brasilianisches Portugiesisch, Nomen mit Artikel. de: Deutsch.
+- words: 10 Wörter oder kurze Wendungen, die in "karten" noch fehlen und in keiner anderen Woche stehen. pt: brasilianisches Portugiesisch, Nomen mit Artikel. de: Deutsch.
 - Richte dich nach seinem Lernzweck, den Situationen, seinen Lücken und den Minuten am Tag: wenig Zeit, kleine Ziele.
 
 Alle deutschen Texte in einfachen kurzen Sätzen, ohne Markdown.`;
