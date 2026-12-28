@@ -1,7 +1,7 @@
 // Oberflaeche zu sentences.js und satztest.js. Wird erst geladen, wenn jemand Saetze ueben will.
 import { callCoach } from './coach.js';
 import { commands } from './commands.js';
-import { button, h } from './dom.js';
+import { button, cheer, h } from './dom.js';
 import { expectation, headline, outcome, reportText, runTest } from './satztest.js';
 import { checkSentence, createRound, makeSituations, MAX_ANSWER, plain, sameSentence } from './sentences.js';
 import { speak, speechProblem } from './speech.js';
@@ -159,6 +159,7 @@ export function sentencesView({ topic, home, busy }) {
     const { total, solved, firstTry, missed } = round.summary();
     const back = button('Zur Übersicht', home, 'primary');
     draw(h('section', { class: 'panel center' },
+      solved === total ? cheer() : null,
       h('h2', {}, solved === total ? 'Geschafft' : 'Runde beendet'),
       h('p', {}, `${solved} von ${total} Sätzen richtig, davon ${firstTry} beim ersten Versuch.`),
       missed.length ? h('ul', { class: 'errors' }, missed.map((m) => h('li', {}, h('p', { class: 'muted' }, m.task), pt('p', m.improved)))) : null,

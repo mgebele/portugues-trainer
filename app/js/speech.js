@@ -14,6 +14,9 @@ export function speechProblem() {
   return '';
 }
 
+// Beim Verlassen: nichts mehr vorlesen.
+export const hush = () => synth?.cancel();
+
 export function speak(text) {
   if (!synth) return;
   synth.cancel();
