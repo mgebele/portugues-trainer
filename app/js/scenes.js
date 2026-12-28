@@ -92,4 +92,44 @@ const bakery = {
   ],
 };
 
-export const SCENES = [table, bakery];
+const bus = {
+  id: 'bus',
+  title: 'Im Bus',
+  view: {
+    face: '👩‍✈️', who: 'Die Busfahrerin', loading: 'Der Bus kommt gleich…', listening: 'Sie hört zu…', arrived: 'Bei ihr kam an',
+    lastHeart: 'Das war zu viel: Der Bus fährt weiter, mit dir. Endstation.',
+    won: 'Angekommen', lost: 'An der Endstation gelandet', rescue: 'Hier gibt es nur Kühe. Der nächste Bus zurück kommt gleich.',
+  },
+  role: {
+    intro: 'eine Busfahrerin in einer brasilianischen Stadt, die nur brasilianisches Portugiesisch versteht. Ein Fahrgast steht neben ihr und lernt die Sprache.',
+    name: 'Busfahrerin', key: 'fahrerin', guest: 'Fahrgast', guestObject: 'den Fahrgast', guestOf: 'des Fahrgasts', place: 'in einem Bus',
+  },
+  actions: {
+    zentrum: { text: 'Sie nickt: Der Bus fährt ins Zentrum.', icon: '🏙️', hint: 'hilft ihm ins Zentrum, wenn er danach fragt oder dorthin möchte' },
+    strand: { text: 'Sie schickt dich zum Strand.', icon: '🏖️', hint: 'hilft ihm zum Strand, wenn er danach fragt oder dorthin möchte' },
+    flughafen: { text: 'Sie schickt dich zum Flughafen.', icon: '✈️', hint: 'hilft ihm zum Flughafen, wenn er danach fragt oder dorthin möchte' },
+    markt: { text: 'Sie zeigt dir den Weg zum Markt.', icon: '🛒', hint: 'zeigt ihm den Weg zum Markt oder Supermarkt, wenn er danach fragt oder dorthin möchte' },
+    apotheke: { text: 'Sie zeigt dir den Weg zur Apotheke.', icon: '💊', hint: 'zeigt ihm den Weg zur Apotheke' },
+    toilette: { text: 'Sie zeigt dir die nächste Toilette.', icon: '🚽', hint: 'zeigt ihm eine Toilette' },
+    preis: { text: 'Sie nennt dir den Fahrpreis.', icon: '🎫', hint: 'nennt den Fahrpreis, wenn er danach fragt' },
+    uhrzeit: { text: 'Sie schaut auf die Uhr und nennt dir die Zeit.', icon: '🕗', hint: 'nennt eine Uhrzeit oder die Dauer der Fahrt' },
+    bescheid: { text: 'Sie verspricht, dir Bescheid zu sagen.', icon: '🔔', hint: 'verspricht, ihm rechtzeitig Bescheid zu sagen, wenn er darum bittet' },
+    haltestelle: { text: 'Sie nennt dir den Namen einer Haltestelle.', icon: '🚏', hint: 'nennt eine Haltestelle, wenn er fragt, wo er aussteigen muss oder wo der Bus hält' },
+    aussteigen: { text: 'Sie hält an und macht die Tür auf.', icon: '🚪', hint: 'hält an und macht die Tür auf, wenn er aussteigen möchte' },
+    einsteigen: { text: 'Sie wartet, dass du einsteigst. Du bist aber schon drin.', icon: '🚌', hint: 'wartet auf ihn, wenn er einsteigen möchte. subir heißt hier einsteigen' },
+    weiterfahren: { text: 'Sie gibt Gas.', icon: '💨', hint: 'fährt weiter, wenn er nicht aussteigen möchte oder weiterfahren will' },
+    sitzplatz: { text: 'Sie zeigt dir einen freien Platz.', icon: '💺', hint: 'zeigt ihm einen Sitzplatz' },
+    wechselgeld: { text: 'Sie gibt dir Wechselgeld.', icon: '🪙', hint: 'gibt Wechselgeld oder wechselt einen Schein' },
+    plaudern: { text: 'Sie lächelt und plaudert weiter.', icon: '💬', hint: 'versteht ihn, aber nichts aus dieser Liste passt' },
+    versteht_nicht: { text: 'Sie versteht dich nicht.', icon: '❓', hint: 'versteht nicht, was er will' },
+  },
+  needs: [
+    { action: 'zentrum', task: 'Du willst ins Zentrum. Frag, ob der Bus dorthin fährt.', check: 'Frag, ob der Bus ins Zentrum fährt.', says: 'Bom dia! Pode subir.', saysDe: 'Guten Morgen! Du kannst einsteigen.', words: [{ pt: 'o centro', de: 'das Zentrum' }, { pt: 'ir para', de: 'fahren nach' }, { pt: 'o ônibus', de: 'der Bus' }] },
+    { action: 'preis', task: 'Du brauchst eine Fahrkarte. Frag, was sie kostet.', check: 'Frag nach dem Preis der Fahrkarte. Üblich sind quanto é, quanto deu und quanto custa. Die Form costa ist Spanisch.', says: 'Vai, sim! Entra, por favor.', saysDe: 'Ja, der fährt dorthin! Komm bitte rein.', words: [{ pt: 'a passagem', de: 'die Fahrkarte' }, { pt: 'quanto', de: 'wie viel' }] },
+    { action: 'bescheid', task: 'Du kennst die Stadt nicht. Bitte sie, dir im Zentrum Bescheid zu sagen.', check: 'Bitte darum, dass man dir Bescheid sagt. Wo oder wann, darf fehlen.', says: 'São cinco reais.', saysDe: 'Das macht fünf Reais.', words: [{ pt: 'avisar', de: 'Bescheid sagen' }, { pt: 'o ponto', de: 'die Haltestelle' }, { pt: 'poder', de: 'können' }] },
+    { action: 'aussteigen', task: 'Das ist deine Haltestelle. Sag, dass du hier aussteigen willst.', check: 'Sag, dass du hier aussteigen willst.', says: 'Olha, chegamos ao centro!', saysDe: 'Schau, wir sind im Zentrum!', words: [{ pt: 'descer', de: 'aussteigen' }, { pt: 'aqui', de: 'hier' }] },
+    { action: 'markt', task: 'Du willst auf den Markt. Frag noch schnell nach dem Weg.', check: 'Frag, wo der Markt ist oder wie man dorthin kommt.', says: 'Precisa de mais alguma coisa?', saysDe: 'Brauchst du noch etwas?', words: [{ pt: 'o mercado', de: 'der Markt' }, { pt: 'onde fica', de: 'wo ist' }] },
+  ],
+};
+
+export const SCENES = [table, bakery, bus];

@@ -1,5 +1,5 @@
 // Misst mit dem echten Modell, ob die Figur im Ueberlebens-Spiel den Lerner beim Wort nimmt. Speichert nichts im Lernstand.
-// Braucht das laufende Programm (tools/coach/server.mjs) mit Anmeldung. Aufruf: node tools/szene_messen.mjs esstisch (oder baeckerei)
+// Braucht das laufende Programm (tools/coach/server.mjs) mit Anmeldung. Aufruf: node tools/szene_messen.mjs esstisch (oder baeckerei, bus)
 import { askReaction } from '../app/js/scene.js';
 import { SCENES } from '../app/js/scenes.js';
 import { checkSentence } from '../app/js/sentences.js';
@@ -79,6 +79,42 @@ baeckerei: { goal: 29, samples: [
   ['preis', 'Quanto costa isso?', 'preis', false],
   ['karte', 'Posso pagar no cartão?', 'karte', true],
   ['karte', 'Vou pagar em dinheiro', 'bargeld', false],
+] },
+bus: { goal: 29, samples: [
+  ['zentrum', 'Este ônibus vai para o centro?', 'zentrum', true],
+  ['zentrum', 'Vai pro centro?', 'zentrum', true],
+  ['zentrum', 'onibus vai centro?', 'zentrum', false],
+  ['zentrum', 'Esse ônibus vai para a praia?', 'strand', false],
+  ['zentrum', 'Eu quero ir para o aeroporto', 'flughafen', false],
+  ['preis', 'Quanto custa a passagem?', 'preis', true],
+  ['preis', 'quanto é', 'preis', true],
+  ['preis', 'Quanto tempo demora?', 'uhrzeit', false],
+  ['bescheid', 'Pode me avisar no centro, por favor?', 'bescheid', true],
+  ['bescheid', 'Você me avisa quando chegar?', 'bescheid', true],
+  ['bescheid', 'Pode mim avisa no ponto', 'bescheid', false],
+  ['bescheid', 'Onde eu desço?', 'haltestelle', false],
+  ['aussteigen', 'Quero descer aqui', 'aussteigen', true],
+  ['aussteigen', 'Eu quero subir', 'einsteigen', false],
+  ['aussteigen', 'Quero ir para a praia', 'strand', false],
+  ['aussteigen', 'Não quero descer', 'weiterfahren', false],
+  ['markt', 'Onde fica o mercado?', 'markt', true],
+  ['markt', 'Como eu chego no mercado?', 'markt', true],
+  ['markt', 'onde esta mercado', 'markt', false],
+  ['markt', 'Onde tem uma farmácia?', 'apotheke', false],
+  // Zwoelf Proben, nach der ersten Messung (19 von 20) geschrieben. Das Ziel war davor 18 von 20.
+  // Danach wurde der Hinweis zu einsteigen ergaenzt, "Eu quero subir" ist seitdem keine unabhaengige Probe mehr.
+  ['zentrum', 'O ônibus passa no centro?', 'zentrum', true],
+  ['zentrum', 'Eu quer ir no centro', 'zentrum', false],
+  ['preis', 'Quanto costa o bilhete?', 'preis', false],
+  ['preis', 'Você tem troco?', 'wechselgeld', false],
+  ['bescheid', 'Me avisa, por favor', 'bescheid', true],
+  ['bescheid', 'Pode me dizer quando chegarmos?', 'bescheid', true],
+  ['bescheid', 'Posso sentar aqui?', 'sitzplatz', false],
+  ['aussteigen', 'Eu desce aqui', 'aussteigen', false],
+  ['aussteigen', 'Vou descer', 'aussteigen', true],
+  ['markt', 'Para que lado fica o mercado?', 'markt', true],
+  ['markt', 'Onde é a banheiro?', 'toilette', false],
+  ['markt', 'Wo ist der Markt?', 'versteht_nicht', false],
 ] },
 };
 
