@@ -113,7 +113,8 @@ test('Assistent: ergaenzt und aendert, loescht nur nach Ja, Rueckgaengig stellt 
   ], async () => false);
   assert.deepEqual(questions, ['Eintrag "Eintrag 2" aus der Lernakte löschen?']);
   assert.deepEqual(results.map((r) => Boolean(r.error)), [false, false, true, true, true, true, true]);
-  assert.deepEqual(own.state.notes.map((n) => [n.text, topicOf(n), n.by]), [['Eintrag 2', 'Alltag', 'user'], ['Neuer Text.', 'Fehler', 'assistant'], ['Will im Sommer reisen.', 'Ziele', 'assistant']]);
+  // Nach Text sortiert: Ob beide Aenderungen in dieselbe Millisekunde fallen, ist Zufall und bestimmt sonst die Reihenfolge.
+  assert.deepEqual(own.state.notes.map((n) => [n.text, topicOf(n), n.by]).sort(), [['Eintrag 2', 'Alltag', 'user'], ['Neuer Text.', 'Fehler', 'assistant'], ['Will im Sommer reisen.', 'Ziele', 'assistant']]);
   assert.equal(await agent.undo(result.changes), 0);
   assert.deepEqual(own.state, old());
 

@@ -185,7 +185,7 @@ export function memoryView({ cards, mediaNode, save, over, home, again }) {
     setPhase('turning');
     tile.el.classList.add('miss');
     up(tile, tile.card.pt);
-    feedback.textContent = `Das ist ${tile.card.pt}.`;
+    feedback.textContent = `Das ist "${tile.card.pt}".`;
     later(WRONG, () => {
       down(tile);
       if (hit.result === 'wrong') return later(TURN, () => resume(tile, () => { feedback.textContent = 'Versuch es noch einmal.'; }));
