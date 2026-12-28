@@ -68,7 +68,7 @@ const isNear = (hostname) => /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d
 export async function coachAvailable(hostname = globalThis.location?.hostname) {
   if (!isNear(hostname)) return false;
   try {
-    const access = await callCoach('access');
+    const access = await callCoach('access', {}, AbortSignal.timeout(10_000)); // sonst bliebe die Seite leer, wenn das Netz haengt
     return typeof access.local === 'boolean' && access;
   } catch (error) {
     if (error.message === GONE) return { gone: true };
