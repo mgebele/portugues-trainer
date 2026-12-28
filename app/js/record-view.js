@@ -1,10 +1,68 @@
 // Seite "Lernakte": Zahlen aus dem Protokoll und darunter die Eintraege nach Thema. Geht auch ohne den Assistenten.
 import { commands, MAX_NOTE, statistics, TOPICS, topicOf } from './commands.js';
-import { button, date, h } from './dom.js';
+import { button, cardOffer, date, h } from './dom.js';
+import { newCards } from './learn.js';
+import { currentWeek, LEVELS, planOver } from './profile.js';
+
+// Niveau und Lernplan, auch nach der Einstufung gezeigt. setLevel(level) speichert, redraw() zeichnet neu.
+// assistant: Ist der Assistent da? order: siehe cardOffer.
+export function profilePanels({ profile, cards, assistant, order, setLevel, redraw, now = Date.now() }) {
+  const { level, by, sure, reason, strengths, gaps, plan } = profile;
+  const problem = h('p', { class: 'problem', role: 'alert' });
+  const select = h('select', {
+    onchange: async () => {
+      try {
+        await setLevel(select.value);
+        redraw();
+      } catch (error) {
+        select.value = level;
+        problem.textContent = `Das ging nicht: ${error.message}`;
+      }
+    },
+  }, LEVELS.map((value) => h('option', { value }, value === 'A0' ? 'A0 (noch nichts)' : value)));
+  select.value = level;
+  const points = (title, list) => (list?.length
+    ? [h('p', { class: 'muted' }, title), h('ul', { class: 'points' }, list.map((point) => h('li', {}, point)))] : []);
+
+  // Eine Woche: Die Woerter, die noch keine Karten sind, werden es erst nach dem Antippen.
+  function week({ title, goal, grammar, words }, i, running) {
+    const fresh = newCards(words, cards);
+    const known = words.filter((w) => !fresh.includes(w));
+    return h('details', { open: running },
+      h('summary', {}, `Woche ${i + 1}: ${title}`, running ? h('span', { class: 'now' }, 'Diese Woche') : null),
+      h('p', {}, goal),
+      h('p', {}, h('span', { class: 'muted' }, 'Grammatik: '), grammar),
+      fresh.length ? [h('p', { class: 'muted' }, 'Neue Wörter:'), ...cardOffer(fresh, order)]
+        : h('p', { class: 'muted' }, 'Alle Wörter dieser Woche sind schon Karten.'),
+      fresh.length && known.length ? h('p', { class: 'muted' }, `Schon Karten: ${known.map((w) => w.pt).join(', ')}`) : null);
+  }
+
+  const running = currentWeek(profile, now)?.number;
+  return [
+    h('section', { class: 'panel' },
+      h('h2', {}, 'Dein Niveau'),
+      h('p', { class: 'level' }, level),
+      h('p', { class: 'muted' }, by === 'test' ? `Aus dem Kurztest, ${sure ? 'sicher' : 'ungefähr'}.` : 'Von dir gewählt.'),
+      reason ? h('p', {}, reason) : null,
+      points('Das kannst du', strengths),
+      points('Das fehlt noch', gaps),
+      h('p', { class: 'muted' }, 'Eine Schätzung für Wortschatz, Lesen und Schreiben, kein Sprachtest.'),
+      h('label', {}, 'Niveau ändern', select),
+      problem),
+    h('section', { class: 'panel weeks' },
+      h('h2', {}, 'Lernplan'),
+      plan ? [
+        planOver(profile, now) ? h('p', {}, 'Die vier Wochen sind vorbei. Stufe dich neu ein, dann bekommst du einen neuen Plan.') : null,
+        plan.weeks.map((item, i) => week(item, i, running === i + 1)),
+      ] : h('p', { class: 'muted' }, assistant
+        ? 'Noch kein Lernplan. Mit "Neu einstufen" macht der Assistent einen.'
+        : 'Ohne Assistenten gibt es nur deine eigene Einschätzung, ohne Lernplan.')),
+  ];
+}
 
 // state: der aktuelle Stand. levels: Uebersicht der Karten je Level. run(name, args) und edit(base, name, args) wie in
-// app.js. redraw(): Seite neu zeichnen.
-export function recordView({ state, levels, run, edit, redraw }) {
+// app.js. redraw(): Seite neu zeichnen. restart(): neu einstufen. assistant und order: siehe profilePanels.
+export function recordView({ state, levels, run, edit, redraw, restart, assistant, order }) {
   const { answers, right, mistakes } = statistics(state);
   const saved = commands.getNotes.run(state);
 
@@ -62,6 +120,13 @@ export function recordView({ state, levels, run, edit, redraw }) {
 
   return [
     h('h2', {}, 'Lernakte'),
+    ...(state.profile ? [
+      ...profilePanels({
+        profile: state.profile, cards: state.cards, assistant, order, redraw,
+        setLevel: (level) => run('setLevel', { level }),
+      }),
+      h('div', { class: 'row restart' }, button('Neu einstufen', restart)),
+    ] : []),
     h('section', { class: 'panel' },
       h('p', {}, answers ? `${answers} ${answers === 1 ? 'Antwort' : 'Antworten'}, davon ${right} % richtig.` : 'Noch keine Antworten.'),
       levels,

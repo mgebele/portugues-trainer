@@ -14,6 +14,20 @@ export function normalize(text) {
     .replace(/^(o|a|os|as|um|uma) (?=\S)/, '');
 }
 
+// Woran dasselbe Wort erkannt wird. "obrigado / obrigada" zaehlt beide Formen.
+export const forms = (pt) => pt.split('/').map(normalize);
+
+// Vorschlaege ohne die, die es als Karte schon gibt, und ohne Doppelte.
+export function newCards(suggestions, cards) {
+  const taken = new Set(cards.flatMap((c) => forms(c.pt)));
+  return suggestions.filter(({ pt }) => {
+    const own = forms(pt);
+    if (own.some((form) => !form || taken.has(form))) return false;
+    own.forEach((form) => taken.add(form));
+    return true;
+  });
+}
+
 // "obrigado / obrigada" laesst beide Formen gelten.
 export function isCorrect(expected, answer) {
   const given = normalize(answer);

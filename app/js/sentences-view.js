@@ -1,5 +1,5 @@
 // Oberflaeche zu sentences.js und satztest.js. Wird erst geladen, wenn jemand Saetze ueben will.
-import { callCoach } from './coach.js';
+import { callCoach, needSignIn } from './coach.js';
 import { commands } from './commands.js';
 import { button, cheer, h } from './dom.js';
 import { expectation, headline, outcome, reportText, runTest } from './satztest.js';
@@ -9,13 +9,6 @@ import * as store from './store.js';
 
 const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 const pt = (tag, content) => h(tag, { lang: 'pt-BR' }, content);
-
-async function needSignIn(signal) {
-  const status = await callCoach('status', {}, signal);
-  if (!status.signedIn || !status.plan) {
-    throw new Error('Du bist noch nicht bei ChatGPT angemeldet. Öffne den Assistenten (breit rechts, schmal unten) und folge dort der Anmeldung.');
-  }
-}
 
 const errorList = (errors) => h('ul', { class: 'errors' }, errors.map((e) => h('li', {},
   h('p', {}, pt('strong', e.right), ' statt ', pt('span', e.found)),

@@ -11,6 +11,7 @@ import { button, cheer, date, h } from './dom.js';
 import { MIN_CARDS } from './memory.js';
 import { gameCards, memoryPanel, memoryView } from './memory-view.js';
 import { recordView } from './record-view.js';
+import { planOver } from './profile.js';
 import { isWikimedia, searchImages, wiki } from './images.js';
 
 const root = document.querySelector('main');
@@ -25,6 +26,7 @@ let leave = null;
 let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
 let tutor = null; // Tagesplan, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
 let photoEntry = null; // "Foto wird Karte" (photo-view.js), nur mit dem Assistenten und angemeldet sichtbar.
+let order = null; // Auftrag an den Assistenten, siehe chat.js.
 let quiet = false; // Die Ansicht wird nur neu gezeichnet, nicht neu geoeffnet: dann ohne Einblenden.
 
 // Zeichnet, ohne dass die Seite noch einmal einblendet.
@@ -141,6 +143,18 @@ function groupPanel(group) {
       button('Karten', () => showGroup(group.id))));
 }
 
+// Solange es keine Einstufung gibt und wenn ihr Plan abgelaufen ist.
+function placementPanel() {
+  const over = planOver(state.profile, Date.now());
+  if (state.profile && !over) return null;
+  return h('section', { class: 'panel' },
+    h('h2', {}, over ? 'Dein Lernplan ist zu Ende' : 'Wo stehst du?'),
+    h('p', { class: 'muted' }, over ? 'Die vier Wochen sind vorbei. Stufe dich neu ein, dann bekommst du einen neuen Plan.'
+      : assistant ? 'Ein paar Fragen und zehn kleine Aufgaben. Daraus wird dein Lernplan für vier Wochen.'
+        : 'Ein paar Fragen. Du schätzt selbst ein, was du schon kannst.'),
+    h('div', { class: 'row' }, button(over ? 'Neu einstufen' : 'Einstufung starten', tried(startPlacement), 'primary')));
+}
+
 function showHome() {
   const mistakes = commands.getMistakes.run(state).map((m) => state.cards.find((c) => c.id === m.cardId));
   const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: (e) => restore(e.target.files[0]) });
@@ -151,6 +165,7 @@ function showHome() {
     shared?.offer ? offerPanel() : null,
     tutor?.today,
     h('div', { class: 'quick' }, button('Neues Wort', tried(() => quickAdd()), 'primary'), photoEntry),
+    placementPanel(),
     memoryPanel({ groups: state.groups, cards: state.cards, choice: memoryChoice, start: startMemory }),
     state.groups.map(groupPanel),
     assistant ? h('section', { class: 'panel' },
@@ -183,7 +198,8 @@ function showRecord() {
   show(
     h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
     recordView({
-      state, levels: levelBar(state.cards), run, edit,
+      state, levels: levelBar(state.cards), run, edit, assistant, order,
+      restart: tried(startPlacement),
       redraw: () => {
         const [top, y] = [root.scrollTop, window.scrollY];
         quietly(showRecord);
@@ -371,6 +387,18 @@ function startMemory() {
 async function startSentences(topic) {
   const { sentencesView } = await import('./sentences-view.js');
   const view = sentencesView({ topic, home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
+  show(view.node);
+  leave = view.leave;
+}
+
+// ---------- Einstufung ----------
+
+async function startPlacement() {
+  const { placementView } = await import('./placement-view.js');
+  const view = placementView({
+    assistant, getState: () => state, run, sync: store.sync, order, home: showHome, record: showRecord,
+    busy: (on) => { redraw = on ? null : () => {}; },
+  });
   show(view.node);
   leave = view.leave;
 }
@@ -714,11 +742,13 @@ async function startChat({ local }) {
     openGroup: showGroup,
     startSession: (title, cardIds) => startSession(title, state.cards.filter((c) => cardIds.includes(c.id))),
     startSentences: tried(startSentences),
+    startPlacement: tried(startPlacement),
     isBusy: () => !redraw,
     refresh,
     statusChanged: () => tutor.check(),
     storePhoto: (file) => storeMedia('image', file),
   }, { open: fromLogin, local });
+  order = (text) => chat.order(text);
   assistant = true;
   refresh(); // die Startseite bekommt den Bereich "Ganze Saetze"
 }
