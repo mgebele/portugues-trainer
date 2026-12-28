@@ -14,6 +14,10 @@ function required(value, name) {
   return text;
 }
 
+// Im Alltag gelernte Woerter landen ohne Umweg in der Gruppe "Alltag".
+export const findEveryday = ({ groups }) => groups.find((g) => g.name === 'Alltag');
+export const everydayGroup = (state) => findEveryday(state) ?? commands.addGroup.run(state, { name: 'Alltag' });
+
 function findCard(state, id) {
   const card = state.cards.find((c) => c.id === id);
   if (!card) throw new Error(`Karte nicht gefunden: ${id}`);

@@ -177,7 +177,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze und Notizen gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht. Bist du angemeldet, geschieht das auch von selbst: beim ersten Öffnen am Tag und nach Fehlern.');
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze und Notizen gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Deine Bilder nicht, nur ein Foto, das du über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Bist du angemeldet, geschieht das auch von selbst: beim ersten Öffnen am Tag und nach Fehlern.');
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);

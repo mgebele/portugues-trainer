@@ -21,9 +21,12 @@ export const list = (value) => {
 };
 
 // Das Modell kann alles schicken: erst pruefen. Fehlt der Aufruf oder passt er nicht, wird einmal neu gefragt.
-// Netzfehler und Abbruch gehen direkt weiter.
-export async function askTool(ask, instructions, data, tool, read, signal) {
-  const request = { instructions, input: [{ role: 'user', content: JSON.stringify(data) }], tools: [tool] };
+// Netzfehler und Abbruch gehen direkt weiter. image: freiwillig ein Bild als data-URL, das mit der Frage mitgeht.
+export async function askTool(ask, instructions, data, tool, read, signal, image) {
+  const content = image
+    ? [{ type: 'input_text', text: JSON.stringify(data) }, { type: 'input_image', image_url: image, detail: 'low' }]
+    : JSON.stringify(data);
+  const request = { instructions, input: [{ role: 'user', content }], tools: [tool] };
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const output = await ask(request, signal);
     signal?.throwIfAborted();

@@ -37,7 +37,24 @@ Das gesuchte Wort geht dabei an Wiktionary.
 
 "Neues Wort" auf der Startseite legt die Karte in der Gruppe "Alltag" an. Das Bild kommt von der Kamera oder aus den
 freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia).
-Eigene Fotos werden verkleinert und bleiben auf dem Gerät, mit dem Programm auf dem PC liegen sie dort.
+Eigene Fotos werden verkleinert und bleiben auf dem Gerät, mit dem Programm auf dem PC liegen sie dort. Die eine
+Ausnahme ist "Foto wird Karte" (siehe unten).
+
+## Foto wird Karte
+
+Nur mit dem Programm auf dem PC und angemeldet. Auf der Startseite "Foto wird Karte" wählen und ein Bild aussuchen. Ob
+die Auswahl am Handy auch die Kamera anbietet, hängt vom Gerät ab.
+
+- Der Assistent erkennt den einen Gegenstand im Foto. Die Karte mit dem Foto, dem portugiesischen und dem deutschen Wort
+  entsteht von selbst in der Gruppe "Alltag".
+- Danach: "Anhören", "Rückgängig", "Ändern" und bis zu drei andere Deutungen zum Antippen.
+- Gibt es das Wort schon, entsteht keine zweite Karte. Auf Wunsch bekommt die vorhandene das Foto, Level und Fälligkeit
+  bleiben.
+- Ist nichts klar zu erkennen oder geht etwas schief, entsteht keine Karte. "Selbst eintragen" nimmt das Foto mit.
+- Personen werden nicht erkannt oder benannt.
+- An OpenAI geht das gewählte Foto erst nach der Auswahl, als neu gezeichnetes JPEG mit höchstens 768 Pixeln. Aufnahmeort
+  und andere Angaben aus der Datei gehen nicht mit. Die vorhandenen Karten gehen dafür nicht mit.
+- HEIC-Fotos kann nicht jeder Browser öffnen. Dann kommt eine Meldung.
 
 ## Programm auf dem PC: Assistent mit ChatGPT
 
@@ -60,7 +77,8 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
 - **Abbruch oder Fehler:** Dann ist nichts geändert. Ein Auftrag kommt erst am Ende als Ganzes in den Lernstand.
 - **Grenzen je Auftrag:** 40 Karten und 24 Anfragen an das Modell (`app/js/agent.js`).
 - **An OpenAI gehen** die Nachrichten im Chat und was der Assistent dafür liest: Gruppen, Karten mit Level und
-  Fälligkeit, Fehler, Antworten, Sätze und Notizen. Keine eigenen Bilder. Suchbegriffe für Bilder gehen an Wikimedia.
+  Fälligkeit, Fehler, Antworten, Sätze und Notizen. Keine eigenen Bilder, nur ein Foto, das man über "Foto wird Karte"
+  auswählt, verkleinert und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
 - **Auch von selbst:** Sobald man angemeldet ist, gehen beim ersten Öffnen am Tag (Tagesplan), nach falschen Antworten
   (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze und Notizen an OpenAI, ohne dass
@@ -168,6 +186,8 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/plan.js` | Tagesplan: Kandidaten, Anfrage, einmal am Tag |
 | `app/js/review.js` | Erklärung eines Fehlers, Auswertung nach der Runde |
 | `app/js/tutor-view.js` | Oberfläche dazu und Notizen |
+| `app/js/photo.js` | Foto wird Karte: Anfrage, Prüfung, vorhandene Karte erkennen |
+| `app/js/photo-view.js` | Oberfläche dazu |
 | `app/js/sentences.js` | ganze Sätze: Anfragen an das Modell, Prüfung der Antworten, Runde |
 | `app/js/sentences-view.js` | Oberfläche der Satzübung und des Satztests |
 | `app/js/satztest.js` | 20 Testsätze und Auswertung |
@@ -185,7 +205,7 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 - **Werkzeuge:** eine Auswahl der `commands` (`description`, `params`, `run(state, args)`), dazu Bildersuche und
   Lernrunde. Parameter werden vor dem Ausführen geprüft. Bilder wählt das Modell nur per Kennung aus der Suche.
   Notizen darf es lesen und schreiben (`getNotes`, `addNote`), nicht löschen. Tagesplan speichern ist kein Werkzeug.
-- **Einzelfragen:** Plan, Erklärung, Auswertung und Sätze sind je eine Anfrage mit genau einem Werkzeug (`ask.js`).
+- **Einzelfragen:** Plan, Erklärung, Auswertung, Sätze und Foto sind je eine Anfrage mit genau einem Werkzeug (`ask.js`).
   Die App prüft jedes Feld, bevor sie etwas zeigt oder speichert.
 - **Anbieter:** steckt hinter einer Funktion, `ask({ instructions, input, tools }, signal)` in `chat.js`. Sie liefert
   die Ausgabe des Modells in der Form der OpenAI Responses API. Für einen anderen Anbieter wird nur sie getauscht.

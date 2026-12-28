@@ -9,7 +9,8 @@ import { createExplainer, reviewRound } from './review.js';
 
 const ask = async (request, signal) => (await callCoach('respond', request, signal)).output;
 
-// app: { getState, update, sync, startPlan(plan, cardIds), startSentences(), order(text): false, wenn der Chat noch arbeitet }
+// app: { getState, update, sync, startPlan(plan, cardIds), startSentences(), order(text): false, wenn der Chat noch arbeitet,
+//   signInChanged(angemeldet) }
 export function createTutor(app) {
   let signedIn = false; // Ohne Anmeldung bleibt alles wie ohne Assistent.
   let shownToday = '';
@@ -61,6 +62,7 @@ export function createTutor(app) {
     if (next === shownToday) return;
     shownToday = next;
     today.hidden = !signedIn;
+    app.signInChanged(signedIn);
     const focused = body.contains(document.activeElement);
     body.replaceChildren(...content(plan, ids, open, busy, problem).filter(Boolean));
     if (focused) heading.focus({ preventScroll: true });
