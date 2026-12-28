@@ -17,7 +17,7 @@
 | PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | du hast ein Memory am Handy gespielt | OFFEN (gebaut, Test am Handy offen) | freigegeben am 28.12.2026 | mittel | Nutzer spielt ein Memory am Handy und sagt, wie ihm das Aussehen gefällt |
 | PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | du hast die Einstufung mit deinem Konto gemacht | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer macht die Einstufung und sagt, ob Niveau und Lernplan passen |
 | PT-15 | Großer Vorrat an Wörtern, Sätzen und Dialogen | - | Die App startet mit nur 40 Karten. Wer mehr lernen will, muss Wörter selbst anlegen oder erzeugen lassen. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Entscheiden, ob das Batch-Guthaben dafür genutzt wird |
-| PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | PT-13 fertig | OFFEN | freigegeben am 28.12.2026 | mittel | Nach PT-13 bauen, danach Abnahme durch den Planer |
+| PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | du hast "Sätze dazu anlegen lassen" mit deinem Konto ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer lässt Sätze anlegen und meldet, ob sie natürlich klingen |
 | PT-17 | Merkbilder: verrückte Bilder als Eselsbrücke | - | Normale Fotos zeigen nur das Ding, helfen aber nicht, sich das portugiesische Wort zu merken. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Mit etwa zehn Wörtern ausprobieren, vorher Weg und Kosten der Bilder klären |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
@@ -739,6 +739,17 @@ Alltagswörter".
 **Nicht Teil der Aufgabe:** ein großer Kartenvorrat (PT-15), eigene Alltagswörter gewichten, Phrasen-Häufigkeit. Der
 Nutzer wollte auch die häufigsten Phrasen; die Liste enthält nur einzelne Wörter. Näherung sind die kurzen Sätze des
 Assistenten.
+
+**Stand 2026-12-28:** Gebaut und auf `main`.
+
+- **Geprüft:** 179 Tests, Wortliste gleich der Quelle. Im Browser: Kurve mit Beispieldaten, hell bei 1280 und dunkel bei
+  375 und 1280 Pixeln, Formular mit vorbelegtem Wort, Auftrag im Chat mit nachgestelltem Modell, Offline-Betrieb.
+- **Offen:** Qualität der Sätze des echten Modells, echtes Handy.
+- **Bekannte Schwächen:** "o" und "a" stehen als Artikel auf Karten und werden deshalb nie vorgeschlagen, zählen aber erst,
+  wenn sie mitten in einem gelernten Satz stehen. `tools/make_frequency.mjs` konnte die Quelle auf diesem PC nicht selbst
+  laden (Verbindung brach ab). Die Liste wurde aus einer mit `curl` geladenen Kopie derselben Datei erzeugt.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch (Einbau: claude-opus-5-6); Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: gut, keine Nachbesserung
 
 **Größtes Risiko:** Untertitel sind eine Näherung für echte Gespräche, und die Prozentzahl wirkt genauer, als sie ist.
 

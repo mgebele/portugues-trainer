@@ -73,6 +73,17 @@ hinzufügen, ändern und löschen. Sie liegen im Lernstand (`notes`), also auch 
 Höchstens 60 Einträge zu je 300 Zeichen. Ist sie voll, fällt der älteste Eintrag des Assistenten weg, nie einer des
 Nutzers. Frühere Notizen stehen unter "Sonstiges" und gelten als vom Assistenten.
 
+## Fortschritt: Wie viel Alltagssprache kannst du schon?
+
+Die Ansicht zeigt, welchen Anteil der brasilianischen Alltagssprache deine Karten abdecken, getrennt nach "sitzt" und
+"im Lernen", dazu den Verlauf und die zehn häufigsten Wörter ohne Karte. Angemeldet legt der Assistent daraus kurze Sätze
+an, sonst öffnet ein Tipp das Formular. Sie funktioniert auch offline.
+
+- Jede Wortform zählt einzeln, Akzente zählen mit, der Artikel am Anfang einer Karte nicht. Regeln: `app/js/coverage.js`.
+- Die Zahlen stammen aus [FrequencyWords](https://github.com/hermitdave/FrequencyWords), gezählt aus Film-Untertiteln,
+  Lizenz CC BY-SA 4.0. Das ist eine Näherung an echte Gespräche, und bekannte Wörter heißen nicht volles Verstehen.
+- `tools/make_frequency.mjs` erzeugt `app/js/haeufig.js` neu, samt der Liste nie vorgeschlagener Wörter.
+
 ## Einstufung und Lernplan
 
 Solange es kein Profil gibt, hat die Startseite den Bereich "Wo stehst du?". Später steht "Neu einstufen" auf der Seite
@@ -261,6 +272,8 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/sentences.js` | ganze Sätze: Anfragen an das Modell, Prüfung der Antworten, Runde |
 | `app/js/sentences-view.js` | Oberfläche der Satzübung und des Satztests |
 | `app/js/satztest.js` | 20 Testsätze und Auswertung |
+| `app/js/coverage.js`, `haeufig.js` | Abdeckung der Alltagssprache: Rechnung und Wortliste |
+| `app/js/progress-view.js` | Ansicht "Fortschritt" |
 | `app/js/profile.js` | Einstufung: feste Regeln für Niveau, Wochen und Tagesrunde |
 | `app/js/placement.js` | Kurztest: Anfragen an das Modell, Prüfung der Antworten, Ablauf |
 | `app/js/placement-skill.js` | der Text für das Modell |

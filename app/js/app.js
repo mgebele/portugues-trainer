@@ -12,6 +12,7 @@ import { MIN_CARDS } from './memory.js';
 import { gameCards, memoryPanel, memoryView } from './memory-view.js';
 import { recordView } from './record-view.js';
 import { planOver } from './profile.js';
+import { orderText, progressView, summary } from './progress-view.js';
 import { isWikimedia, searchImages, wiki } from './images.js';
 
 const root = document.querySelector('main');
@@ -27,6 +28,7 @@ let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
 let tutor = null; // Tagesplan, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
 let photoEntry = null; // "Foto wird Karte" (photo-view.js), nur mit dem Assistenten und angemeldet sichtbar.
 let order = null; // Auftrag an den Assistenten, siehe chat.js.
+let signedIn = false; // bei ChatGPT angemeldet, erst dann nimmt der Assistent Auftraege an
 let quiet = false; // Die Ansicht wird nur neu gezeichnet, nicht neu geoeffnet: dann ohne Einblenden.
 
 // Zeichnet, ohne dass die Seite noch einmal einblendet.
@@ -181,6 +183,10 @@ function showHome() {
       class: 'row',
       onsubmit: tried(async (e) => { e.preventDefault(); const g = await run('addGroup', { name: newGroup.value }); showGroup(g.id); }),
     }, newGroup, h('button', {}, 'Anlegen')),
+    h('section', { class: 'panel' },
+      h('h2', {}, 'Fortschritt'),
+      h('p', { class: 'muted' }, summary(state.cards)),
+      h('div', { class: 'row' }, button('Fortschritt ansehen', showProgress))),
     h('section', { class: 'panel record-link' },
       h('h2', {}, 'Lernakte'),
       h('p', { class: 'muted' }, 'Deine Zahlen und was über dein Lernen festgehalten ist.'),
@@ -212,9 +218,22 @@ function showRecord() {
 }
 
 // picked: ein schon gewaehltes Foto fuer die neue Karte.
-async function quickAdd(picked = null) {
+// Wie viel Alltagssprache die Karten abdecken, siehe coverage.js.
+function showProgress() {
+  show(
+    h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
+    progressView({
+      state,
+      now: Date.now(),
+      onOrder: signedIn ? (words) => order(orderText(words)) : null,
+      onWord: tried((word) => quickAdd(null, word)),
+    }));
+  redraw = showProgress;
+}
+
+async function quickAdd(picked = null, word = '') {
   const group = findEveryday(state) ?? await store.update(everydayGroup);
-  showForm(group.id, null, '', picked);
+  showForm(group.id, null, '', picked, word);
 }
 
 const size = ({ cards, log }) => `${cards.length} Karten, ${log.length} Antworten`;
@@ -459,13 +478,13 @@ async function storeMedia(type, file) {
   return { type, blobId };
 }
 
-function showForm(groupId, card = null, saved = '', picked = null) {
+function showForm(groupId, card = null, saved = '', picked = null, word = '') {
   let base = state;
   let media = card?.media ?? null;
   let file = null;
   let previewUrl = null;
 
-  const pt = h('input', { value: card?.pt ?? '', required: true, lang: 'pt-BR', autocapitalize: 'off' });
+  const pt = h('input', { value: card?.pt ?? word, required: true, lang: 'pt-BR', autocapitalize: 'off' });
   const de = h('input', { value: card?.de ?? '', required: true, lang: 'de' });
   const group = h('select', {}, state.groups.map((g) => h('option', { value: g.id }, g.name)));
   group.value = card?.groupId ?? groupId;
@@ -626,6 +645,7 @@ function showForm(groupId, card = null, saved = '', picked = null) {
       }), 'link danger') : null));
   if (picked) choose({ type: 'image' }, picked);
   if (!card) pt.focus();
+  if (word) suggest(); // beim Vorbelegen feuert kein change
 }
 
 // ---------- Start ----------
@@ -722,7 +742,7 @@ async function startChat({ local }) {
     mediaNode,
     storePhoto: (file) => storeMedia('image', file),
     edit: (card) => showForm(card.groupId, card),
-    manual: tried(quickAdd),
+    manual: tried((picked) => quickAdd(picked)),
   });
   tutor = createTutor({
     getState: () => state,
@@ -731,7 +751,7 @@ async function startChat({ local }) {
     startPlan: (plan, cardIds) => startSession(plan.title, state.cards.filter((c) => cardIds.includes(c.id)), plan.t),
     startSentences: tried(() => startSentences()),
     order: (text) => chat.order(text),
-    signInChanged: (signedIn) => { photoEntry.hidden = !signedIn; },
+    signInChanged: (on) => { signedIn = on; photoEntry.hidden = !on; },
     changed: refresh,
   });
   const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
