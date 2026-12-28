@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { askReaction, createScene, HEARTS, PILE, serving } from '../app/js/scene.js';
 import { SCENES } from '../app/js/scenes.js';
 
-const [table, bakery] = SCENES;
+const [table, bakery, bus] = SCENES;
 const { actions: ACTIONS, needs: NEEDS } = table;
 
 const right = (game) => game.turn('uma frase', { action: game.current.action, amount: game.current.amount });
@@ -48,8 +48,8 @@ test('jede andere Handlung als die gesuchte kostet ein Herz, auch plaudern und v
   }
 });
 
-test('beide Szenen: fuenf Beduerfnisse, jede action gibt es, jede Handlung hat Text und Bild', () => {
-  assert.deepEqual(SCENES.map((s) => s.id), ['esstisch', 'baeckerei']);
+test('drei Szenen: fuenf Beduerfnisse, jede action gibt es, jede Handlung hat Text und Bild', () => {
+  assert.deepEqual(SCENES.map((s) => s.id), ['esstisch', 'baeckerei', 'bus']);
   for (const { id, needs, actions } of SCENES) {
     assert.equal(needs.length, 5, id);
     for (const need of needs) assert.ok(Object.hasOwn(actions, need.action), `${id}: ${need.action}`);
@@ -127,6 +127,15 @@ test('fuenf Beduerfnisse in fester Reihenfolge: gewonnen, auch mit zwei verloren
   assert.deepEqual(asked, ['wasser', 'gabel', 'salz', 'aufhoeren', 'bad']);
   assert.deepEqual([game.result, game.hearts, game.solved], ['won', 1, 5]);
   assert.equal(game.turn('mais', { action: 'bad' }), null);
+
+  const ride = createScene(bus);
+  const stops = [];
+  while (ride.current) {
+    stops.push(ride.current.action);
+    right(ride);
+  }
+  assert.deepEqual(stops, ['zentrum', 'preis', 'bescheid', 'aussteigen', 'markt']);
+  assert.deepEqual([ride.result, ride.hearts, ride.solved], ['won', HEARTS, 5]);
 });
 
 test('Uebersicht: je Beduerfnis der Treffer, beim verlorenen der letzte Versuch, spaete Urteile inklusive', () => {
@@ -162,7 +171,7 @@ test('askReaction: unbekannte action wird einmal neu gefragt und dann als Fehler
   assert.equal(second.requests.length, 2);
 });
 
-test('Schema: menge gibt es nur bei der Baeckerei', async () => {
+test('Schema: menge gibt es nur bei der Baeckerei, am Esstisch und im Bus nicht', async () => {
   const plain = model(reaction({ verstanden: 'Ja.', aktion: 'plaudern', menge: 3 }));
   assert.deepEqual(await askReaction(plain.ask, table, { says: 'Oi', answer: 'sim' }), { heard: 'Ja.', action: 'plaudern' });
   const counted = model(reaction({ verstanden: 'Vier.', aktion: 'broetchen', menge: 4 }));
@@ -170,6 +179,12 @@ test('Schema: menge gibt es nur bei der Baeckerei', async () => {
   const [without, withAmount] = [plain, counted].map(({ requests }) => requests[0].tools[0].parameters);
   assert.equal(without.properties.menge, undefined);
   assert.ok(!without.required.includes('menge'));
+  const riding = model(reaction({ verstanden: 'Ja.', aktion: 'plaudern', menge: 3 }));
+  assert.deepEqual(await askReaction(riding.ask, bus, { says: 'Oi', answer: 'sim' }), { heard: 'Ja.', action: 'plaudern' });
+  const ride = riding.requests[0].tools[0].parameters;
+  assert.equal(ride.properties.menge, undefined);
+  assert.ok(!ride.required.includes('menge'));
+  assert.deepEqual(ride.properties.aktion.enum, Object.keys(bus.actions));
   assert.deepEqual(withAmount.properties.menge, { type: 'integer' });
   assert.ok(withAmount.required.includes('menge'));
   assert.deepEqual(withAmount.properties.aktion.enum, Object.keys(bakery.actions));

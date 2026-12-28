@@ -12,16 +12,27 @@ import * as store from './store.js';
 const heartRow = (left, broke) => h('span', { class: 'hearts', role: 'img', 'aria-label': `${left} von ${HEARTS} Herzen` },
   Array.from({ length: HEARTS }, (_, i) => h('span', { class: i < left ? '' : broke && i === left ? 'gone broke' : 'gone', 'aria-hidden': 'true' }, i < left ? '♥' : '♡')));
 
-// Der Gast am Tisch. fallen: vom Stuhl gekippt, Vovó fächelt ihm Luft zu.
+// Je Schauplatz eine Funktion. stage(served): Bild unter der Sprechblase, served ist das Bild der Handlung.
+// fall(): das letzte Herz ist weg. end(face): Bild auf der Ergebnisseite, nach fall().
+// air: nur am Tisch, haengt am Gesicht der Figur.
+
+// Am Ende ohne Herzen: der gefallene Gast neben dem Gesicht der Figur.
+const fainted = (guest, ...face) => h('div', { class: 'table fainted', 'aria-hidden': 'true' }, guest, h('span', { class: 'face' }, ...face));
+
+// Der Gast am Tisch. fall: vom Stuhl gekippt, Vovo faechelt ihm Luft zu.
 const seat = () => {
   const guest = h('span', { class: 'guest' }, '🧑');
   const el = h('span', { class: 'seat' }, guest, h('span', {}, '🪑'));
+  const air = h('span', { class: 'air', 'aria-hidden': 'true' });
   return {
-    el,
+    air,
+    stage: (served) => h('div', { class: 'table', 'aria-hidden': 'true' }, el, h('div', { class: 'top' }, h('span', {}, '🍽️'), served)),
     fall() {
       guest.textContent = '😵';
       el.classList.add('fallen');
+      air.textContent = '💨';
     },
+    end: (face) => fainted(el, face, air),
   };
 };
 
@@ -30,14 +41,39 @@ const shopper = () => {
   const guest = h('span', {}, '🧑');
   const el = h('span', { class: 'shopper' }, guest);
   return {
-    el,
+    stage: (served) => h('div', { class: 'counter', 'aria-hidden': 'true' }, h('div', { class: 'goods' }, served), el),
     fall() {
       guest.textContent = '😵';
       // Drei Reihen, die unterste faellt zuerst.
       el.append(h('span', { class: 'heap' }, [2, 4, 6].map((n, row) => h('span', { style: `--i:${2 - row}` }, '🥖'.repeat(n)))));
     },
+    end: (face) => fainted(el, face),
   };
 };
+
+// Der Gast im Bus. fall: kein Halt mehr, der Bus faehrt bis zur Endstation zu den Kuehen.
+const rider = () => {
+  const guest = h('span', {}, '🧑');
+  const cows = h('span', { class: 'cows', hidden: true }, '🚏🐄🐄');
+  const aboard = h('div', { class: 'aboard' }, guest);
+  const el = h('div', { class: 'road', 'aria-hidden': 'true' },
+    h('div', { class: 'bus' }, h('div', { class: 'panes' }, Array.from({ length: 4 }, () => h('i'))), aboard),
+    cows);
+  return {
+    stage(served) {
+      aboard.append(served);
+      return el;
+    },
+    fall() {
+      guest.textContent = '😵';
+      cows.hidden = false;
+      el.classList.add('fallen');
+    },
+    end: () => el,
+  };
+};
+
+const PLACES = { table: seat, counter: shopper, bus: rider };
 
 // Was die Figur bringt. Mehrere Stueck liegen als Haufen da, Abgewogenes ist so gross wie die Menge.
 const dish = (icon, { drawn, more, size }) => h('span', { class: drawn > 1 ? 'dish pile many' : 'dish', style: size && `font-size:${size}rem` },
@@ -54,7 +90,6 @@ const listenTo = (sentence, after) => {
 // Liefert { node, leave }. leave bricht laufende Anfragen ab, danach wird nichts mehr gezeichnet oder gespeichert.
 export function sceneView({ scene, home, busy }) {
   const { view } = scene;
-  const person = view.counter ? shopper : seat;
   const node = h('div', { class: 'esstisch' });
   const abort = new AbortController();
   const { signal } = abort;
@@ -122,21 +157,18 @@ export function sceneView({ scene, home, busy }) {
     }, 'link');
     translate.setAttribute('aria-expanded', 'false');
     const voice = h('p', { class: 'translation' });
-    const guest = person();
+    const place = PLACES[view.place]();
     const served = h('span', { class: 'served' });
-    const air = h('span', { class: 'air', 'aria-hidden': 'true' });
     const outcome = h('div', { class: 'outcome', 'aria-live': 'polite' });
     const picture = h('section', { class: 'scene' },
       h('div', { class: 'granny' },
-        h('span', { class: 'face', 'aria-hidden': 'true' }, view.face, air),
+        h('span', { class: 'face', 'aria-hidden': 'true' }, view.face, place.air),
         h('div', { class: 'bubble' },
           h('p', {}, pt('strong', need.says)),
           german,
           h('div', { class: 'tools' }, listenTo(need.says, () => { voice.textContent = speechProblem(); }), translate),
           voice)),
-      view.counter
-        ? h('div', { class: 'counter', 'aria-hidden': 'true' }, h('div', { class: 'goods' }, served), guest.el)
-        : h('div', { class: 'table', 'aria-hidden': 'true' }, guest.el, h('div', { class: 'top' }, h('span', {}, '🍽️'), served)),
+      place.stage(served),
       outcome);
 
     // ---------- Eingabe ----------
@@ -222,10 +254,7 @@ export function sceneView({ scene, home, busy }) {
         solution.replaceChildren(h('p', { class: 'muted' }, 'Dein Satz wird geprüft…'));
       } else {
         hearts.replaceChildren(heartRow(game.hearts, true));
-        if (!game.hearts) {
-          guest.fall();
-          if (!view.counter) air.textContent = '💨';
-        }
+        if (!game.hearts) place.fall();
       }
       unlock();
       input.focus({ preventScroll: true }); // Nach einem Treffer heisst die Eingabetaste "Weiter".
@@ -269,12 +298,11 @@ export function sceneView({ scene, home, busy }) {
     const list = h('ul', { class: 'errors' });
     listed = () => list.replaceChildren(...turns.map(entry));
     listed();
-    const guest = person();
-    if (!won) guest.fall();
+    const place = PLACES[view.place]();
+    if (!won) place.fall();
     const again = button('Nochmal spielen', start, 'primary');
     draw(h('section', { class: 'panel center result' },
-      won ? cheer() : h('div', { class: 'table fainted', 'aria-hidden': 'true' },
-        guest.el, h('span', { class: 'face' }, view.face, view.counter ? null : h('span', { class: 'air' }, '💨'))),
+      won ? cheer() : place.end(view.face),
       h('h2', {}, won ? view.won : view.lost),
       h('p', {}, won
         ? `${view.who} hat alle ${game.total} Wünsche verstanden. Übrige Herzen: ${game.hearts} von ${HEARTS}.`

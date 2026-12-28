@@ -310,6 +310,17 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .pile b { margin-left: .4rem; font-size: 1rem; }
 .shopper { display: inline-flex; flex-direction: column; align-items: center; font-size: 2.2rem; line-height: 1.15; }
 .heap { display: flex; flex-direction: column; align-items: center; margin-top: -.5em; font-size: .75em; line-height: .7; white-space: nowrap; }
+/* Bus: Fenster, darunter der Gast, auf der Strasse. An der Endstation ist sie gruen. */
+.road { display: flex; justify-content: center; align-items: flex-end; gap: .5rem; margin-top: .6rem; overflow: hidden; border-bottom: .25rem solid var(--muted); }
+.road.fallen { border-color: var(--l3); }
+.bus { position: relative; flex: 1; min-width: 0; max-width: 18rem; margin-bottom: .5rem; padding: .35rem .5rem 0; border: .2rem solid var(--back); border-bottom-width: .9rem; border-radius: 1rem 1.6rem .5rem .5rem; }
+.bus::before, .bus::after { content: ""; position: absolute; bottom: -1.4rem; left: 1rem; width: 1.2rem; height: 1.2rem; border: .35rem solid var(--muted); border-radius: 50%; background: var(--panel); }
+.bus::after { right: 1rem; left: auto; }
+.panes { display: flex; gap: .35rem; }
+.panes i { flex: 1; height: 1.1rem; border: 1px solid var(--accent-line); border-radius: .3rem .3rem .15rem .15rem; background: var(--accent-soft); }
+.aboard { display: flex; justify-content: center; align-items: flex-end; gap: 1.2rem; min-height: 3.6rem; font-size: 2.2rem; line-height: 1.15; }
+.cows { font-size: 1.8rem; line-height: 1.15; white-space: nowrap; }
+.result .road { margin-bottom: .6rem; }
 
 /* Abschluss einer Runde */
 .cheer { position: relative; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; margin: .4rem auto .8rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 2rem; }
@@ -366,6 +377,9 @@ main.enter .meter span { animation: grow .7s .1s ease-out backwards; }
 .seat.fallen .guest { animation: topple .7s cubic-bezier(.5, 0, .7, 1.4) backwards; }
 .air:not(:empty) { animation: wiggle .5s .7s 4; }
 .heap span { animation: drop .4s ease-in backwards; animation-delay: calc(var(--i) * 150ms); }
+.road.fallen .bus { animation: drive .8s ease-out backwards; }
+.road.fallen .cows { animation: pop .45s .7s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes drive { from { transform: translateX(-110%); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-3rem); } }
 @keyframes serve { from { opacity: 0; transform: translateX(3rem); } }
 @keyframes broke { 30% { transform: scale(1.7) rotate(-15deg); color: var(--wrong); } 60% { transform: scale(.8) rotate(12deg); } }

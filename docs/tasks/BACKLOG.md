@@ -20,8 +20,8 @@
 | PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | du hast "Sätze dazu anlegen lassen" mit deinem Konto ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer lässt Sätze anlegen und meldet, ob sie natürlich klingen |
 | PT-17 | Merkbilder: verrückte Bilder als Eselsbrücke | - | Normale Fotos zeigen nur das Ding, helfen aber nicht, sich das portugiesische Wort zu merken. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Mit etwa zehn Wörtern ausprobieren, vorher Weg und Kosten der Bilder klären |
 | PT-18 | Bessere Bilder für Verben: Zeichnungen von ARASAAC | - | Zu Wörtern wie "levar" gab es kein passendes Foto, die Karte zeigte nur ein Emoji. Das hilft beim Merken nicht. | du hast den Assistenten Karten mit Verben anlegen lassen | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer lässt Verben anlegen und meldet, ob die Bilder passen |
-| PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
-| PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | PT-19 fertig | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Nutzer entscheidet, ob die Szene gebaut wird |
+| PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
+| PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -881,7 +881,7 @@ verloren. Oder stopp nach 15 Runden.
 
 **Größe:** mittel.
 
-**Stand 2026-12-28: gebaut.**
+**Stand 2026-12-28: erledigt.** Rückmeldung des Nutzers: "Macht Spaß".
 - **Messung zuerst:** Mit den 20 vorab festgelegten Sätzen stimmten 20 Handlungen samt Menge, Ziel 18. Mit zwölf Proben dazu waren es dreimal
   32 von 32, zuletzt am fertigen Stand. Wiederholen: `node tools/szene_messen.mjs baeckerei`. Der Esstisch lag wieder bei 32 von 32, seine Anfrage
   ist unverändert.
@@ -918,3 +918,19 @@ Oder stopp nach 15 Runden.
 **Größtes Risiko:** Mehrere Fragen klingen ähnlich, z. B. Preis und Ziel. Das Modell kann sie verwechseln, deshalb zuerst messen.
 
 **Größe:** klein bis mittel, wenn PT-19 fertig ist.
+
+**Stand 2026-12-28: gebaut.**
+- **Messung zuerst:** Mit den 20 vorab festgelegten Sätzen stimmten zweimal 19 Handlungen, Ziel 18. Fehlgriff war "Eu quero subir". Danach bekam die
+  Anweisung den Hinweis, dass subir hier einsteigen heißt. Mit zwölf Proben dazu waren es zweimal 32 von 32, zuletzt am fertigen Stand.
+  Wiederholen: `node tools/szene_messen.mjs bus`.
+- **Nicht gewertet:** Zwei gleichzeitige Durchläufe stießen ans Anfragelimit von ChatGPT, einer fiel mitten in einen Ausfall. Messungen deshalb
+  einzeln starten.
+- **Satzprüfung:** Sie lehnte übliche Sätze wie "Vai pro centro?" ab. `check` nennt dem Modell jetzt die üblichen Formen, zuletzt 31 von 32 Urteile richtig.
+  Einige Testsätze stehen seitdem fast wörtlich im Hinweis, die Zahl ist also kein unabhängiger Beleg.
+- **Abweichung vom Plan:** Fahrerin statt Fahrer, damit die gemessene Anweisung für alle Szenen gleich bleibt.
+- **Bekannte Schwäche:** "Bei ihr kam an" ist bei Fragen selten auf Portugiesisch statt auf Deutsch.
+- **Geprüft:** alle Tests, dazu gewonnen (375 Pixel, hell) und verloren (1200 Pixel, dunkel) mit echtem Modell und getrenntem Lernstand. Esstisch und
+  Bäckerei mit nachgestelltem Modell angespielt und verloren.
+- **Ungeprüft:** echtes Handy, Vorlesen, Screenreader, reduzierte Bewegung.
+
+Ausgeführt von: Claude Code, claude-sonnet-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: gut, keine Nachbesserung. Anweisung an das Modell, Szenendaten und Messung: claude-opus-5-6.

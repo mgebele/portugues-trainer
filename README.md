@@ -213,17 +213,18 @@ nichts, "Ergebnis kopieren" liefert die Liste als Text.
 
 ## Überlebens-Spiel
 
-Nur mit dem Programm auf dem PC und angemeldet. Zwei Szenen: "Am Esstisch" bedient dich Vovó, "In der Bäckerei" eine
-Verkäuferin. Du hast nacheinander fünf Bedürfnisse und drei Herzen. Du schreibst einen Satz und wirst beim Wort genommen.
+Nur mit dem Programm auf dem PC und angemeldet. Drei Szenen: "Am Esstisch" bedient dich Vovó, "In der Bäckerei" eine
+Verkäuferin, "Im Bus" hilft dir die Busfahrerin. Du hast nacheinander fünf Bedürfnisse und drei Herzen. Du schreibst
+einen Satz und wirst beim Wort genommen.
 In der Bäckerei zählt auch die Menge: Wer 40 Brötchen sagt, bekommt 40 Brötchen.
 
 - Bringt sie das Richtige, geht es weiter und du siehst das Urteil zu deinem Satz. Sonst siehst du, was bei ihr ankam,
   verlierst ein Herz und versuchst es noch einmal. Grammatikfehler kosten kein Herz.
-- Ohne Herzen kippst du vom Stuhl oder verschwindest unter Brötchen. Am Ende steht je Bedürfnis dein Satz mit der
-  Verbesserung.
+- Ohne Herzen kippst du vom Stuhl, verschwindest unter Brötchen oder landest an der Endstation bei den Kühen. Am Ende
+  steht je Bedürfnis dein Satz mit der Verbesserung.
 - Die geprüften Sätze kommen in den Lernstand wie bei "Ganze Sätze". Level und Termine bleiben, das Spiel selbst wird
   nicht gespeichert.
-- `node tools/szene_messen.mjs esstisch` (oder `baeckerei`) misst mit dem echten Modell, ob die Figur den Lerner beim
+- `node tools/szene_messen.mjs esstisch` (oder `baeckerei`, `bus`) misst mit dem echten Modell, ob die Figur den Lerner beim
   Wort nimmt, ohne etwas zu speichern.
 
 ## Gemeinsamer Lernstand
