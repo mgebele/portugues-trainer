@@ -1,6 +1,6 @@
 // Ganze Saetze ueben: Situationen holen, Saetze pruefen lassen, Antworten des Modells absichern, Runde fuehren.
 // Ohne DOM. ask({ instructions, input, tools }, signal) liefert die Ausgabe des Modells als Liste, wie in agent.js.
-import { NAMESPACE } from './agent.js';
+import { array, askTool, boolean, list, need, object, string, text } from './ask.js';
 import { nextQueue } from './learn.js';
 
 export const COUNT = 5; // Situationen je Runde
@@ -15,12 +15,6 @@ export const plain = (text) => String(text)
   .replace(/\s+/g, ' ')
   .trim();
 export const sameSentence = (a, b) => plain(a) === plain(b);
-
-// Schema fuer das Modell: wie in agent.js sind alle Felder Pflicht.
-const object = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
-const array = (items) => ({ type: 'array', items });
-const string = { type: 'string' };
-const boolean = { type: 'boolean' };
 
 const SITUATIONS = {
   name: 'situations',
@@ -71,38 +65,11 @@ Felder:
 - tip: ein kurzer Merktipp auf Deutsch, auch bei einem richtigen Satz.
 Erklärungen auf Deutsch, kurz, ohne Markdown. Kein Feld bleibt leer.`;
 
-function need(ok) {
-  if (!ok) throw new Error('Antwort passt nicht');
-}
-const text = (value, max = MAX_ANSWER) => {
-  need(typeof value === 'string' && value.trim() && value.length <= max);
-  return value.trim();
-};
-const list = (value) => {
-  need(Array.isArray(value));
-  return value;
-};
-
-// Das Modell kann alles schicken: erst pruefen. Fehlt der Aufruf oder passt er nicht, wird einmal neu gefragt.
-// Netzfehler und Abbruch gehen direkt weiter.
-async function askTool(ask, instructions, data, tool, read, signal) {
-  const request = { instructions, input: [{ role: 'user', content: JSON.stringify(data) }], tools: [tool] };
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const output = await ask(request, signal);
-    signal?.throwIfAborted();
-    const call = output.find((item) => item.type === 'function_call' && item.name === tool.name && (item.namespace ?? NAMESPACE) === NAMESPACE);
-    try {
-      return read(JSON.parse(call.arguments));
-    } catch { /* noch einmal */ }
-  }
-  throw new Error('ChatGPT hat keine brauchbare Antwort gegeben. Bitte versuche es noch einmal.');
-}
-
 function readSituations({ situations }) {
   need(list(situations).length >= COUNT);
   return situations.slice(0, COUNT).map(({ task, words }) => {
     need(list(words).length >= 2);
-    return { task: text(task), words: words.slice(0, 5).map(({ pt, de }) => ({ pt: text(pt), de: text(de) })) };
+    return { task: text(task, MAX_ANSWER), words: words.slice(0, 5).map(({ pt, de }) => ({ pt: text(pt, MAX_ANSWER), de: text(de, MAX_ANSWER) })) };
   });
 }
 

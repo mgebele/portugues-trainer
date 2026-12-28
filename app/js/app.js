@@ -20,6 +20,7 @@ let redraw = null;
 // Raeumt die offene Ansicht auf, wenn eine andere kommt, z. B. um laufende Anfragen abzubrechen.
 let leave = null;
 let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
+let tutor = null; // Tagesplan, Notizen, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
 
 const show = (...nodes) => {
   leave?.();
@@ -119,6 +120,7 @@ function showHome() {
   show(
     shared?.notice ? h('p', { class: 'problem' }, shared.notice) : null,
     shared?.offer ? offerPanel() : null,
+    tutor?.today,
     h('div', { class: 'quick' }, button('Neues Wort', tried(quickAdd), 'primary')),
     assistant ? h('section', { class: 'panel' },
       h('h2', {}, 'Ganze Sätze'),
@@ -133,6 +135,7 @@ function showHome() {
       class: 'row',
       onsubmit: tried(async (e) => { e.preventDefault(); const g = await run('addGroup', { name: newGroup.value }); showGroup(g.id); }),
     }, newGroup, h('button', {}, 'Anlegen')),
+    tutor?.notes,
     h('footer', {},
       h('p', { class: 'muted' }, !shared ? 'Dein Lernstand liegt nur auf diesem Gerät.'
         : shared.local ? 'Dein Lernstand liegt auf diesem PC. Verbundene Geräte nutzen denselben.' : 'Dein Lernstand liegt auf deinem PC.'),
@@ -140,6 +143,7 @@ function showHome() {
         shared?.local ? button('Handy verbinden', tried(showDevices), 'link') : null),
       fileInput));
   redraw = showHome;
+  tutor?.check();
 }
 
 // Im Alltag gelernte Woerter landen ohne Umweg in der Gruppe "Alltag".
@@ -204,9 +208,10 @@ async function restore(file) {
 
 // ---------- Lernen ----------
 
-function startSession(title, cards) {
+// plan: Zeitpunkt des Tagesplans, wenn die Runde aus ihm kommt.
+function startSession(title, cards, plan) {
   const queue = cards.map((c) => c.id).sort(() => Math.random() - 0.5);
-  showCard({ title, queue, total: queue.length });
+  showCard({ title, queue, total: queue.length, plan, answers: [] });
 }
 
 function showCard(session) {
@@ -214,11 +219,15 @@ function showCard(session) {
   const queue = session.queue.filter((id) => state.cards.some((c) => c.id === id));
   session = { ...session, queue, total: session.total - session.queue.length + queue.length };
   if (!session.queue.length) {
+    // Die Auswertung kommt nach und steht unter dem Knopf, damit er nicht wegspringt.
+    const review = session.answers.some((a) => !a.correct) ? tutor?.review(session.answers) : null;
     show(h('section', { class: 'panel center' },
       h('h2', {}, 'Geschafft'),
       h('p', {}, `Alle ${session.total} Karten richtig.`),
-      button('Zur Übersicht', showHome, 'primary')));
+      button('Zur Übersicht', showHome, 'primary'),
+      review));
     redraw = () => {}; // Runde vorbei, eine neue darf beginnen
+    if (session.plan && session.total) run('finishPlan', { t: session.plan }).then(() => tutor?.check(), console.warn);
     return;
   }
   const card = state.cards.find((c) => c.id === session.queue[0]);
@@ -250,6 +259,7 @@ function showCard(session) {
       submit.disabled = false;
     }
     const { pt, de } = result.card;
+    session.answers.push({ pt, de, answer: input.value, correct: result.correct });
     submit.textContent = 'Weiter';
     input.readOnly = true;
     solution.className = `solution ${result.correct ? 'right' : 'wrong'}`;
@@ -260,16 +270,23 @@ function showCard(session) {
       speechProblem() ? h('p', { class: 'muted' }, speechProblem()) : null,
       creditNode(card.media?.credit),
     ].filter(Boolean));
+    // Die Erklaerung kommt nach. Unter "Weiter", damit der Knopf bleibt, wo er ist. Wer weitergeht, bricht sie ab.
+    const explanation = !result.correct && form.isConnected ? tutor?.explain(result.card, input.value) : null;
+    if (explanation) {
+      form.append(explanation.node);
+      leave = explanation.stop;
+    }
     root.scrollTo(0, root.scrollHeight); // "Weiter" soll neben dem Chat sichtbar sein; ohne Chat scrollt root nicht
     speak(pt);
   }
 
+  const form = h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), hint, input, solution, submit);
   show(
     h('div', { class: 'bar' },
       button('Beenden', showHome, 'link'),
       h('span', { class: 'muted' }, `${session.title} · ${session.total - session.queue.length} von ${session.total}`)),
     h('progress', { max: session.total, value: session.total - session.queue.length }),
-    h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), hint, input, solution, submit));
+    form);
   input.focus();
 }
 
@@ -513,6 +530,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 
 // Zeichnet neu, was sich geaendert haben kann.
 function refresh() {
+  tutor?.check(); // Tagesplan und Notizen zeichnen sich selbst, auch wenn sonst Halbgetipptes stehen bleibt.
   // Halb Getipptes nicht wegwerfen.
   if (!redraw || [...root.querySelectorAll('input:not([type=file])')].some((i) => i.value)) return;
   const top = root.scrollTop;
@@ -564,7 +582,9 @@ async function startShared({ local }) {
 
   // Zurueck auf der Seite: zeigen, was inzwischen am anderen Geraet passiert ist.
   const comeBack = async () => {
-    if (!document.hidden && await store.sync().catch(console.warn)) refresh();
+    if (document.hidden) return;
+    if (await store.sync().catch(console.warn)) refresh();
+    else tutor?.check(); // vielleicht ist inzwischen ein neuer Tag
   };
   document.addEventListener('visibilitychange', comeBack);
   window.addEventListener('focus', comeBack);
@@ -573,9 +593,19 @@ async function startShared({ local }) {
 // Der Assistent erscheint nur, wenn die App vom lokalen Programm (tools/coach) kommt.
 async function startChat({ local }) {
   const { createChat } = await import('./chat.js');
+  const { createTutor } = await import('./tutor-view.js');
+  let chat;
+  tutor = createTutor({
+    getState: () => state,
+    update: store.update,
+    sync: store.sync,
+    startPlan: (plan, cardIds) => startSession(plan.title, state.cards.filter((c) => cardIds.includes(c.id)), plan.t),
+    startSentences: tried(() => startSentences()),
+    order: (text) => chat.order(text),
+  });
   const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
   if (fromLogin) history.replaceState(null, '', './');
-  createChat({
+  chat = createChat({
     getState: () => state,
     update: store.update,
     sync: store.sync,
@@ -584,6 +614,7 @@ async function startChat({ local }) {
     startSentences: tried(startSentences),
     isBusy: () => !redraw,
     refresh,
+    statusChanged: () => tutor.check(),
   }, { open: fromLogin, local });
   assistant = true;
   refresh(); // die Startseite bekommt den Bereich "Ganze Saetze"
