@@ -16,6 +16,7 @@
 | PT-12 | ChatGPT steuert die App: Foto im Chat, Lernakte, Termine | PT-4 | Der Assistent kann im Chat keine Fotos sehen, merkt sich nur 20 kurze Notizen und darf nicht bestimmen, wann ein Wort wieder drankommt. Der Nutzer will ihn im Mittelpunkt der ganzen App. | du hast Foto im Chat, Lernakte und Termine ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel bis groß | Nutzer probiert die drei Funktionen mit seinem Konto aus |
 | PT-13 | Memory und neues Aussehen | - | Die App ist nützlich, macht aber noch wenig Spaß und sieht schlicht aus. Wer gern übt, bleibt dran. | - | OFFEN | freigegeben am 28.12.2026 | mittel | Bauen, danach Abnahme durch den Planer |
 | PT-14 | Einstufung mit Lernplan durch ChatGPT | PT-4 | Die App weiß nicht, was der Lerner schon kann und wofür er lernt. Ohne das bleibt jeder Plan geraten. | PT-13 fertig | OFFEN | freigegeben am 28.12.2026 | mittel | Nach PT-13 bauen, danach Abnahme durch den Planer |
+| PT-15 | Großer Vorrat an Wörtern, Sätzen und Dialogen | - | Die App startet mit nur 40 Karten. Wer mehr lernen will, muss Wörter selbst anlegen oder erzeugen lassen. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Entscheiden, ob das Batch-Guthaben dafür genutzt wird |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -622,3 +623,21 @@ Assistenten. Oder stopp nach 20 Runden.
 **Darf selbst entscheiden:** Namen, Aufteilung, Wortlaut, Gestaltung im neuen Stil aus PT-13.
 
 **Größtes Risiko:** Das günstige Modell schätzt falsch ein. Deshalb ist das Niveau änderbar und als Schätzung benannt.
+
+### PT-15: Großer Vorrat an Wörtern, Sätzen und Dialogen
+
+Vorschlag vom 2026-12-28, auf Wunsch des Nutzers nur als Idee notiert. Von: Claude Code, Modell Claude Opus 5.6
+(claude-opus-5-6).
+
+**Idee:** Verfallendes Guthaben für die Claude-API einmalig nutzen und Lerninhalte auf Vorrat erzeugen: rund 1.500 Wörter
+von A1 bis B1 mit Beispielsätzen, dazu Alltagsszenen und kurze Dialoge für Besuche bei den Schwiegereltern. Brasilianisches
+Portugiesisch, nach Themen und Niveau geordnet.
+
+**Einschätzung (Empfehlung, keine Entscheidung):** Geschätzt 5 bis 10 USD, noch nicht nachgerechnet. Danach laufen die
+Inhalte ohne weitere Kosten. Größtes Risiko: falsche oder unnatürliche Sätze. Deshalb erst 50 Wörter als Probe erzeugen und
+von jemandem prüfen lassen, der brasilianisches Portugiesisch spricht.
+
+**Offen:** Karten zeigen heute ein Bild oder Emoji. Woher das bei 1.500 Wörtern kommt, ist nicht geklärt. PT-14 (Einstufung)
+könnte die Auswahl nach Niveau übernehmen.
+
+**Größe:** mittel. **Vor dem Start:** Ja des Nutzers, Aufgabe genauer planen und Fragenprobe.
