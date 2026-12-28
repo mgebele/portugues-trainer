@@ -309,8 +309,7 @@ body:not(.has-chat):has(.memory) > header, body:not(.has-chat):has(.memory) > ma
 .pile.many { font-size: 1.4rem; }
 .pile b { margin-left: .4rem; font-size: 1rem; }
 .shopper { display: inline-flex; flex-direction: column; align-items: center; font-size: 2.2rem; line-height: 1.15; }
-.heap { display: flex; flex-wrap: wrap; justify-content: center; width: 5em; margin-top: -.7em; line-height: .65; }
-.heap span { display: inline-block; }
+.heap { display: flex; flex-direction: column; align-items: center; margin-top: -.5em; font-size: .75em; line-height: .7; white-space: nowrap; }
 
 /* Abschluss einer Runde */
 .cheer { position: relative; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; margin: .4rem auto .8rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 2rem; }
@@ -366,7 +365,7 @@ main.enter .meter span { animation: grow .7s .1s ease-out backwards; }
 .hearts .broke { animation: broke .6s ease-out; }
 .seat.fallen .guest { animation: topple .7s cubic-bezier(.5, 0, .7, 1.4) backwards; }
 .air:not(:empty) { animation: wiggle .5s .7s 4; }
-.heap span { animation: drop .4s ease-in backwards; animation-delay: calc(var(--i) * 50ms); }
+.heap span { animation: drop .4s ease-in backwards; animation-delay: calc(var(--i) * 150ms); }
 @keyframes drop { from { opacity: 0; transform: translateY(-3rem); } }
 @keyframes serve { from { opacity: 0; transform: translateX(3rem); } }
 @keyframes broke { 30% { transform: scale(1.7) rotate(-15deg); color: var(--wrong); } 60% { transform: scale(.8) rotate(12deg); } }

@@ -33,7 +33,8 @@ const shopper = () => {
     el,
     fall() {
       guest.textContent = '😵';
-      el.append(h('span', { class: 'heap' }, Array.from({ length: 14 }, (_, i) => h('span', { style: `--i:${i}` }, '🥖'))));
+      // Drei Reihen, die unterste faellt zuerst.
+      el.append(h('span', { class: 'heap' }, [2, 4, 6].map((n, row) => h('span', { style: `--i:${2 - row}` }, '🥖'.repeat(n)))));
     },
   };
 };
