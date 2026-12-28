@@ -1,11 +1,16 @@
 // Testversion des Coachs mit Stimme (Gemini Live) und Gesicht (Simli). Getrennt vom Trainer, nur an diesem PC.
 // Start: siehe README.md in diesem Ordner. Die Schluessel bleiben hier, die Seite bekommt nur kurzlebige Zugaenge.
 import { createServer } from 'node:http';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import path from 'node:path';
 
 const PORT = 8770;
-export const MINUTES = 5; // je Gespraech, damit die Gratis-Minuten reichen
+export const MINUTES = 5; // je Gespraech, damit die Gratis-Minuten beim Gesicht reichen
+// Nutzerentscheidung 2026-12-28: hoechstens 2 USD Guthaben. Aus einem echten Gespraech hochgerechnet kosten volle
+// 5 Minuten rund 0,25 USD, weil Gemini den Verlauf bei jeder Antwort neu berechnet. Gezaehlt wird hier, nicht bei Google.
+export const MAX_TALKS = 7;
 const FACE = '14c60d62-6ebf-424d-b626-1f4f91c33b04'; // Anna, fertige Figur von Simli
 const FILES = { '/': ['index.html', 'text/html'], '/mikro.js': ['mikro.js', 'text/javascript'] };
 
@@ -39,12 +44,27 @@ async function post(fetch, what, url, headers, body) {
 }
 
 // env: GEMINI_GRATIS_KEY, SIMLI_API_KEY (ohne ihn nur Stimme). script: die gebuendelte Seite.
-export function createTest({ env = process.env, fetch = globalThis.fetch, now = Date.now, script = '' } = {}) {
+export function createTest({ env = process.env, fetch = globalThis.fetch, dir = path.join(homedir(), '.portugues-trainer'), now = Date.now, script = '' } = {}) {
+  // Zaehlt vor der Anfrage. Ist die Datei beschaedigt, wird nichts gestartet, sonst finge die Zaehlung von vorn an.
+  function reserve() {
+    const file = path.join(dir, 'coach-test.json');
+    let talks = 0;
+    try {
+      ({ talks } = JSON.parse(readFileSync(file, 'utf8')));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw new Problem(`Der Zähler ${file} ist nicht lesbar. Es wurde nichts gestartet.`);
+    }
+    if (!Number.isInteger(talks) || talks < 0) throw new Problem(`Der Zähler ${file} ist beschädigt. Es wurde nichts gestartet.`);
+    if (talks >= MAX_TALKS) throw new Problem(`Die ${MAX_TALKS} Testgespräche sind verbraucht. Damit bleibt der Test unter 2 USD.`);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(file, JSON.stringify({ talks: talks + 1 }));
+    return MAX_TALKS - talks - 1;
+  }
+
   async function begin() {
     const key = env.GEMINI_GRATIS_KEY;
     if (!key) throw new Problem('Es fehlt GEMINI_GRATIS_KEY. Wie du ihn anlegst, steht in tools/gesicht/README.md.');
-    // Nur Gratis-Minuten: Steht derselbe Schluessel noch unter einem anderen Namen, gehoert er vermutlich zu einem Projekt mit Guthaben.
-    if (Object.entries(env).some(([name, value]) => name !== 'GEMINI_GRATIS_KEY' && value === key)) throw new Problem('Dieser Schlüssel wird schon anderswo benutzt und kann Geld kosten. Der Test braucht einen eigenen aus einem Projekt ohne Abrechnung.');
+    const left = reserve();
     const at = (minutes) => new Date(now() + minutes * 60_000).toISOString();
     const voice = await post(fetch, 'Gemini', 'https://generativelanguage.googleapis.com/v1beta/auth_tokens', { 'x-goog-api-key': key },
       { uses: 1, newSessionExpireTime: at(2), expireTime: at(MINUTES + 3) });
@@ -53,7 +73,7 @@ export function createTest({ env = process.env, fetch = globalThis.fetch, now = 
       ? await post(fetch, 'Simli', 'https://api.simli.ai/compose/token', { 'x-simli-api-key': env.SIMLI_API_KEY },
         { faceId: FACE, apiVersion: 'v2', handleSilence: true, maxSessionLength: MINUTES * 60 + 30, maxIdleTime: 120 })
       : null;
-    return { voice: voice.name, face: face?.session_token ?? null, setup: SETUP, minutes: MINUTES };
+    return { voice: voice.name, face: face?.session_token ?? null, setup: SETUP, minutes: MINUTES, left };
   }
 
   return createServer(async (req, res) => {

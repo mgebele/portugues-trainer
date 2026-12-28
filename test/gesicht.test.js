@@ -1,20 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTest, MINUTES } from '../tools/gesicht/server.mjs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createTest, MAX_TALKS, MINUTES } from '../tools/gesicht/server.mjs';
 import { createDownsampler, fromBase64, loudness, toBase64 } from '../tools/gesicht/ton.js';
 
 const KEYS = { GEMINI_GRATIS_KEY: 'gratis-geheim', SIMLI_API_KEY: 'simli-geheim' };
 
 async function setup(t, env, answers = {}) {
   const calls = [];
+  const dir = answers.dir ?? await mkdtemp(path.join(tmpdir(), 'gesicht-'));
   const fetchStub = async (url, options) => {
     calls.push({ url, headers: options.headers, body: JSON.parse(options.body) });
     const [status, body] = url.includes('simli') ? answers.simli ?? [200, { session_token: 'gesicht-1' }] : answers.gemini ?? [200, { name: 'auth_tokens/1' }];
     return new Response(JSON.stringify(body), { status });
   };
-  const server = createTest({ env, fetch: fetchStub, now: () => 0 });
+  const server = createTest({ env, fetch: fetchStub, dir, now: () => 0 });
   await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
-  t.after(() => server.close());
+  t.after(async () => { server.close(); await rm(dir, { recursive: true, force: true }); });
   const base = `http://127.0.0.1:${server.address().port}`;
   const begin = (origin = base) => fetch(`${base}/start`, { method: 'POST', headers: { origin } });
   return { base, begin, calls };
@@ -47,10 +51,18 @@ test('Ohne Simli-Schlüssel nur Stimme, ohne Gemini-Schlüssel eine klare Meldun
   assert.equal(none.calls.length, 0);
 });
 
-test('Ein Schlüssel, der schon unter anderem Namen dasteht, wird nicht benutzt', async (t) => {
-  const { begin, calls } = await setup(t, { ...KEYS, ANDERER_KEY: KEYS.GEMINI_GRATIS_KEY });
-  assert.match((await (await begin()).json()).error, /Geld kosten/);
-  assert.equal(calls.length, 0);
+test('Nach der Höchstzahl an Gesprächen ist Schluss, auch nach einem Neustart und bei beschädigtem Zähler', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'gesicht-'));
+  const first = await setup(t, KEYS, { dir });
+  assert.equal((await (await first.begin()).json()).left, MAX_TALKS - 1);
+  for (let i = 1; i < MAX_TALKS; i += 1) assert.equal((await first.begin()).status, 200);
+  const again = await setup(t, KEYS, { dir });
+  assert.match((await (await again.begin()).json()).error, /verbraucht/);
+  await writeFile(path.join(dir, 'coach-test.json'), '{"talks":');
+  assert.match((await (await again.begin()).json()).error, /nicht lesbar/);
+  await writeFile(path.join(dir, 'coach-test.json'), '{}');
+  assert.match((await (await again.begin()).json()).error, /beschädigt/);
+  assert.equal(again.calls.length, 0);
 });
 
 test('Eine Absage des Dienstes kommt mit Grund an', async (t) => {

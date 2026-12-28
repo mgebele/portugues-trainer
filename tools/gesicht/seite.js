@@ -162,6 +162,7 @@ async function begin() {
         ready = true;
         const timer = setTimeout(() => call.end(`Die ${access.minutes} Minuten für ein Gespräch sind um.`), access.minutes * 60_000);
         keep(() => clearTimeout(timer));
+        $('left').textContent = `Noch ${access.left} Testgespräche übrig.`;
         status(access.face ? 'Ana hört zu. Sprich einfach los.' : 'Ana hört zu, nur mit Stimme. Für das Gesicht fehlt SIMLI_API_KEY.');
         socket.send(JSON.stringify({ realtimeInput: { text: 'Begrüße mich kurz auf Portugiesisch und stell mir eine einfache Frage.' } }));
       }
