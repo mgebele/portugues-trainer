@@ -20,6 +20,7 @@ export async function createFace({ token, video, audio, keep, lost }) {
   try {
     await client.start();
   } catch (error) {
+    await client.stop(); // zwischen zwei Versuchen beendet, oeffnet Simli sonst noch eine Verbindung
     throw new Error(String(error?.message ?? error));
   }
   if (stopped) { // Simli versucht es zwischendurch neu und merkt das Beenden nicht

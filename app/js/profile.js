@@ -13,7 +13,7 @@ export const LEVEL_TEXT = {
 export const levelName = (level) => (level === 'A0' ? 'Noch nichts' : level);
 export const MINUTES = [5, 10, 20, 30];
 export const MAX_FREE = 200; // Zeichen je Freitext
-export const PLAN_DAYS = 28; // vier Wochen
+const PLAN_DAYS = 28; // vier Wochen
 const ROUND = { 5: 8, 10: 12 }; // groesste Tagesrunde je Minuten
 
 // Die Antworten auf die Fragen, geprueft. why ist Pflicht, who freiwillig.

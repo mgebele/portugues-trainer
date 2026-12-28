@@ -24,11 +24,12 @@ let shared = null;
 let redraw = null;
 // Raeumt die offene Ansicht auf, wenn eine andere kommt, z. B. um laufende Anfragen abzubrechen.
 let leave = null;
-let assistant = false; // Der Chat ist da, dann gibt es auch die Satzuebung.
+let assistant = false; // Der Chat ist da, dann gibt es auch Satzuebung und Ueberlebens-Spiel.
 let tutor = null; // Tagesplan, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
 let photoEntry = null; // "Foto wird Karte" (photo-view.js), nur mit dem Assistenten und angemeldet sichtbar.
 let order = null; // Auftrag an den Assistenten, siehe chat.js.
 let signedIn = false; // bei ChatGPT angemeldet, erst dann nimmt der Assistent Auftraege an
+let drawnOn = ''; // Tag, an dem die Ansicht gezeichnet wurde: Ueber Nacht werden Karten faellig.
 let quiet = false; // Die Ansicht wird nur neu gezeichnet, nicht neu geoeffnet: dann ohne Einblenden.
 
 // Zeichnet, ohne dass die Seite noch einmal einblendet.
@@ -47,6 +48,8 @@ const show = (...nodes) => {
   redraw = null;
   root.classList.toggle('enter', !quiet);
   root.replaceChildren(...nodes.flat().filter(Boolean));
+  if (document.activeElement === document.body) root.focus({ preventScroll: true }); // sonst beginnt die Tabtaste ganz oben
+  drawnOn = day(Date.now());
   window.scrollTo(0, 0);
   root.scrollTo(0, 0); // neben dem Chat scrollt nur dieser Bereich
 };
@@ -187,7 +190,7 @@ function showHome() {
       h('div', { class: 'row' }, button('Sätze üben', tried(() => startSentences()), 'primary'))) : null,
     mistakes.length ? h('section', { class: 'panel' },
       h('h2', {}, 'Meine Fehler'),
-      h('p', { class: 'muted' }, mistakes.slice(0, 5).map((c) => c.pt).join(', ')),
+      h('p', { class: 'muted', lang: 'pt-BR' }, mistakes.slice(0, 5).map((c) => c.pt).join(', ')),
       h('div', { class: 'row' }, button('Fehler üben', () => startSession('Meine Fehler', mistakes)))) : null,
     h('form', {
       class: 'row',
@@ -227,7 +230,6 @@ function showRecord() {
   redraw = showRecord;
 }
 
-// picked: ein schon gewaehltes Foto fuer die neue Karte.
 // Wie viel Alltagssprache die Karten abdecken, siehe coverage.js.
 function showProgress() {
   show(
@@ -241,6 +243,7 @@ function showProgress() {
   redraw = showProgress;
 }
 
+// picked: ein schon gewaehltes Foto fuer die neue Karte.
 async function quickAdd(picked = null, word = '') {
   const group = findEveryday(state) ?? await store.update(everydayGroup);
   showForm(group.id, null, '', picked, word);
@@ -330,7 +333,7 @@ function showCard(session) {
   let result = null;
 
   const input = h('input', {
-    class: 'answer', placeholder: 'Auf Portugiesisch', 'aria-label': 'Antwort auf Portugiesisch',
+    class: 'answer', placeholder: 'Auf Portugiesisch', 'aria-label': 'Antwort auf Portugiesisch', lang: 'pt-BR',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
   });
   const submit = h('button', { class: 'primary' }, 'Prüfen');
@@ -378,7 +381,7 @@ function showCard(session) {
 
   const form = h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), hint, input, solution, submit);
   const done = session.total - session.queue.length;
-  const progress = h('progress', { max: session.total, value: session.shown ?? done });
+  const progress = h('progress', { max: session.total, value: session.shown ?? done, 'aria-label': 'Fortschritt der Runde' });
   session.shown = done;
   show(
     h('div', { class: 'bar' },
@@ -481,7 +484,7 @@ function showGroup(groupId) {
     h('ul', { class: 'list' }, cards.map((card) => h('li', {},
       h('button', { type: 'button', onclick: () => showForm(groupId, card) },
         mediaNode(card.media),
-        h('span', {}, h('strong', {}, card.pt), h('small', {}, card.de)),
+        h('span', {}, h('strong', { lang: 'pt-BR' }, card.pt), h('small', {}, card.de)),
         h('span', { class: 'term' }, h('small', {}, card.level < MASTERED ? `Level ${card.level}` : 'Sitzt'), h('small', {}, term(card))))))),
     button('Gruppe löschen', tried(async () => {
       if (!confirm(`Gruppe "${group.name}" mit ${cards.length} Karten löschen? Das kann man nicht rückgängig machen.`)) return;
@@ -497,7 +500,10 @@ async function shrink(file, max = 1000) {
   const image = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(image.width, image.height));
   const canvas = h('canvas', { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
-  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff'; // Durchsichtiges wuerde in JPEG sonst schwarz
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
   const small = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
   return small && small.size < file.size ? small : file;
 }
@@ -633,6 +639,13 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
         file = null;
       }
       const fields = { id: card?.id, groupId: group.value, pt: pt.value, de: de.value, media, hint: hint.checked };
+      // Zweites Speichern nach einem Konflikt: Was der Nutzer nicht angefasst hat, bleibt, wie es inzwischen ist.
+      const current = card && base.cards.find((c) => c.id === card.id);
+      if (current && current !== card) {
+        if (fields.groupId === card.groupId) fields.groupId = current.groupId;
+        if (fields.media === card.media) fields.media = current.media;
+        for (const key of ['pt', 'de', 'hint']) if (fields[key] === card[key]) fields[key] = current[key];
+      }
       if (!card) await run('saveCard', fields);
       else {
         let left = await edit(base, 'saveCard', fields);
@@ -718,13 +731,16 @@ const failed = (error) => show(h('p', { class: 'problem' }, `Die App kann nicht 
 
 async function start() {
   const access = await coachAvailable();
-  if (access?.gone && (await store.own.peek()).moved) {
-    // Diese Seite kam aus dem Speicher des Browsers. Mit der alten Reserve weiterzulernen, gaebe zwei Staende.
-    throw new Error('Dein Lernstand liegt beim Programm auf diesem PC, und das läuft gerade nicht. Bitte starte es.');
+  const onPc = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (access?.gone && (!onPc || (await store.own.peek()).moved)) {
+    // Diese Seite kam aus dem Speicher des Browsers. Mit eigenen Karten weiterzulernen, gaebe zwei Staende.
+    throw new Error(onPc ? 'Dein Lernstand liegt beim Programm auf diesem PC, und das läuft gerade nicht. Bitte starte es.'
+      : 'Dein Lernstand liegt auf deinem PC, und der ist gerade nicht erreichbar. Läuft dort das Programm, und bist du im selben Netz?');
   }
   if (access?.local === undefined) {
     store.use(store.own, await store.own.load());
-    return showHome();
+    showHome();
+    return watch();
   }
   if (!access.paired) {
     const { pairView } = await import('./devices.js');
@@ -755,11 +771,15 @@ async function startShared({ local }) {
       h('div', { class: 'row' }, button('Neu laden', () => location.reload(), 'primary'),
         button('Neu beginnen', tried(async () => { begin(await moveIn({ shared: backend, own: store.own, state: reserve })); resolve(); }))))));
   }
+  watch();
+}
 
-  // Zurueck auf der Seite: zeigen, was inzwischen am anderen Geraet passiert ist.
+// Zurueck auf der Seite: zeigen, was inzwischen am anderen Geraet, auf einer zweiten Seite oder ueber Nacht passiert ist.
+function watch() {
   const comeBack = async () => {
     if (document.hidden) return;
-    if (await store.sync().catch(console.warn)) refresh();
+    const changed = await store.sync().catch(console.warn);
+    if (changed || drawnOn !== day(Date.now())) refresh();
     else tutor?.check(); // vielleicht ist inzwischen ein neuer Tag
   };
   document.addEventListener('visibilitychange', comeBack);
@@ -808,7 +828,7 @@ async function startChat({ local }) {
   }, { open: fromLogin, local });
   order = (text) => chat.order(text);
   assistant = true;
-  refresh(); // die Startseite bekommt den Bereich "Ganze Saetze"
+  refresh(); // die Startseite bekommt "Ganze Saetze" und das Ueberlebens-Spiel
 }
 
 start().catch(failed);

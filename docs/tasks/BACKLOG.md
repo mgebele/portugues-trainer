@@ -23,6 +23,10 @@
 | PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
 | PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | du hast ein Gespräch in der App geführt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | mittel | Nutzer redet mit Ana und prüft die Auswertung |
+| PT-22 | Startseite aufräumen | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Der Nutzer entscheidet |
+| PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
+| PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | VORSCHLAG | wartet auf Freigabe | klein | Der Nutzer entscheidet |
+| PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | VORSCHLAG | wartet auf Freigabe | klein | Der Nutzer entscheidet |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -437,7 +441,7 @@ Level, Fälligkeit und richtig oder falsch bleiben bei `learn.js`.
 - **Geprüft:** 106 Tests. Im Browser mit nachgestelltem Modell: neue Karte, andere Deutung, Rückgängig, Wort schon
   vorhanden, nichts erkannt, Fehler, Abbruch, schmal und breit. Beim Modell kam ein Bild ohne die Ortsangabe an.
 - **Offen:** Trefferquote des echten Modells, echtes Handy, echte HEIC-Fotos.
-- **Bekannte Schwächen:** Der Vergleich übersieht Artikel und Akzente, "avô" und "avó" gelten als dasselbe Wort.
+- **Bekannte Schwächen:** Fehlt der Artikel oder jeder Akzent, gilt das Wort weiter als dasselbe. "avô" und "avó" sind seit 29.12.2026 zwei.
   Übernimmt eine vorhandene Karte das Foto, ist ihr altes Bild ersetzt. Für die Karte selbst kann das Originalfoto samt
   Ortsangabe auf dem PC liegen, wie schon bisher bei eigenen Fotos.
 
@@ -978,7 +982,7 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 
 **Größtes Risiko:** Ana überhört Fehler, und die Mitschrift glättet sie. Deshalb wird das gemessen und nicht versprochen.
 
-**Result (2026-12-29):** Gebaut. `node --test`: 217 Tests grün.
+**Result (2026-12-29):** Gebaut. `node --test`: 237 Tests grün, zusammen mit der Durchsicht des Repos.
 - Echte Gespräche in der App mit Stimme von Google und Gesicht von Simli: Verbesserungen, Mitschrift, Auswertung und Kartenvorschläge erscheinen. Der
   Lerner war eine Computerstimme, ChatGPT nachgestellt. Offen: die Auswertung mit dem echten ChatGPT-Konto und ein volles Gespräch über 5 Minuten.
 - Fehler bemerken: Mit der fertigen Anweisung verbesserte Ana in zwei Läufen je 4 von 6 falschen Sätzen, davon als Text angezeigt 4 und 3. In
@@ -987,4 +991,60 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 - Ohne `BLOCKING` schwieg Ana nach jeder Verbesserung. Die Grenze für das Gedächtnis senkte in einem Vergleich den teuren Tonanteil auf etwa ein Sechstel.
 - Kosten: gut 0,4 USD für alle Messungen, dazu wenige Gratis-Minuten bei Simli. Kurze Gespräche in der App kosteten etwa 0,01 USD.
 
-Ausgeführt von: Claude Code, claude-opus-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: mittel, sieben Befunde der Abnahme nachgebessert
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: mittel, neun Befunde der Abnahme nachgebessert
+
+### PT-22: Startseite aufräumen
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
+
+**Befund:** gemessen bei 375 Pixel Breite mit Assistent: 2497 Pixel hoch, 10 Bereiche, 24 Knöpfe, davon 10 grün. Die erste
+Kartengruppe beginnt bei 1174 Pixel.
+
+**Idee:** "Heute" zuerst, dann die Gruppen, dann ein Bereich "Spielen und üben" (Memory, Überlebens-Spiel, ganze Sätze).
+Fortschritt und Lernakte zusammen. Grün nur für den wichtigsten Knopf.
+
+**Nutzen:** Man sieht sofort, was heute dran ist. **Aufwand:** klein bis mittel. **Größtes Risiko:** Gewohntes liegt woanders.
+Erst nach PT-21 bauen, beide ändern die Startseite.
+
+### PT-23: Portugiesisch von einer Muttersprachlerin prüfen lassen
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
+
+**Nutzen:** Der Nutzer lernt, was in seiner Familie wirklich gesagt wird. **Aufwand:** etwa zehn Minuten Durchsicht.
+**Größtes Risiko:** Regionen unterscheiden sich, die Antwort gilt dann für eine Region.
+
+**Zu klären:**
+
+- Brötchen: pão francês, pão de sal oder cacetinho?
+- "o mercado": Supermarkt oder Markt? Der Wochenmarkt ist "a feira".
+- "Chegamos ao centro" oder "Chegamos no centro"?
+- "Prazer em conhecer", "Estou satisfeito": sagt man das so am Familientisch?
+- "Chega, obrigado!": zu schroff?
+- "Quanto deu?" für den Fahrpreis im Bus: üblich?
+- "Não bebo café" oder "Não tomo café"?
+- In der Familie "tu" oder "você"?
+- "Senta, meu bem!" und "Prontinho, está tudo aqui!": klingt das natürlich?
+
+### PT-24: Hinweis bei verwechselten Wörtern
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
+
+**Idee:** Die Antwort bleibt richtig. Ist sie mit ihren Akzenten genau ein anderes Wort aus den eigenen Karten, steht
+darunter zum Beispiel "Achtung: avó heißt Oma". Eine Antwort ganz ohne Akzente bekommt keinen Hinweis.
+
+**Nutzen:** Verwechslungen fallen auf, Tippen ohne Akzente bleibt erlaubt. **Aufwand:** klein. **Größtes Risiko:** gering.
+
+### PT-25: Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme
+
+Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
+
+**Idee:** Vier kleine Schritte, einzeln machbar:
+
+- Der Assistent fragt einmal, bevor er viele vorhandene Karten oder Termine auf einmal ändert.
+- GitHub prüft jeden Pull Request mit allen Tests, nicht erst nach der Übernahme. Schreibrechte bekommt nur der Schritt,
+  der veröffentlicht.
+- Ein verbundenes Gerät muss sich nach 90 Tagen ohne Nutzung neu verbinden.
+- Die Seite erlaubt dem Browser nur eigene Skripte.
+
+**Nutzen:** Ein Missverständnis oder ein Fehler im Code trifft den Lernstand seltener. "Rückgängig" gibt es schon.
+**Aufwand:** klein. **Größtes Risiko:** Zu viele Rückfragen nerven, deshalb nur ab einer festen Zahl von Karten.

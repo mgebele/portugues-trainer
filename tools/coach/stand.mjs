@@ -1,10 +1,12 @@
 // Gemeinsamer Lernstand fuer PC und Handy samt eigenen Fotos, als Dateien auf dem PC.
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { access, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { createQueue, readJsonFile, writeSafely } from './datei.mjs';
 import { CoachError } from './fehler.mjs';
 
+const DAILY = /^sicherung-tag-\d{4}-\d{2}-\d{2}\.json$/;
+const DAYS_KEPT = 14;
 const MEDIA_ID = /^[a-z0-9-]{1,40}$/;
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isState = (state) => isObject(state) && ['groups', 'cards', 'log'].every((list) => Array.isArray(state[list]) && state[list].every(isObject));
@@ -28,6 +30,17 @@ export function createStand({ dir, now }) {
   const file = path.join(dir, 'stand.json');
   const inTurn = createQueue(); // Lesen und Schreiben nie gleichzeitig
   const backupFile = () => path.join(dir, `sicherung-${new Date(now()).toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0, 4)}.json`);
+
+  // Einmal am Tag der Stand vor der ersten Aenderung, ohne dass ein Geraet darum bittet. Nur diese Kopien werden aufgeraeumt.
+  async function backupDaily(old) {
+    const today = new Date(now());
+    const day = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+    const target = path.join(dir, `sicherung-tag-${day}.json`);
+    if (await access(target).then(() => true, () => false)) return;
+    await writeSafely(target, JSON.stringify(old));
+    const outdated = (await readdir(dir)).filter((name) => DAILY.test(name)).sort().slice(0, -DAYS_KEPT);
+    await Promise.all(outdated.map((name) => rm(path.join(dir, name), { force: true }).catch(() => {})));
+  }
 
   const read = async () => await readJsonFile(
     file,
@@ -62,6 +75,7 @@ export function createStand({ dir, now }) {
       const next = { app: 'portugues-trainer', version: randomUUID(), state };
       // Vor dem Ersetzen den alten Stand sichern, beim ersten Umzug den mitgebrachten.
       if (backup || !old.state) await writeSafely(backupFile(), JSON.stringify(old.state ? old : next));
+      if (old.state) await backupDaily(old);
       await writeSafely(file, JSON.stringify(next));
       return { version: next.version };
     }),

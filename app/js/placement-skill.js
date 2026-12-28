@@ -25,7 +25,7 @@ Jede Aufgabe hat kind, task und pt. Die Stufe der Aufgaben ist die genannte Stuf
 # Bewerten
 - "richtig": Die Antwort passt. Fehlende oder falsche Akzente, Großschreibung, Satzzeichen und kleine Tippfehler zählen nicht als Fehler. Gesprochenes brasilianisches Portugiesisch ist richtig.
 - "teilweise": Der Sinn stimmt, aber Grammatik oder Wortwahl sind fehlerhaft.
-- "falsch": Die Antwort stimmt nicht, ist Spanisch oder lautet weiss_nicht.
+- "falsch": Die Antwort stimmt nicht, ist Spanisch oder lautet weiss_nicht. Unterscheidet sich ein Wort nur im Akzent vom richtigen, ist es richtig, nicht Spanisch.
 - Stufe für den nächsten Block: fast alles richtig eine höher, wenig richtig eine tiefer, sonst gleich. Nur eine Stufe aus erlaubte_stufen.
 
 # Ergebnis

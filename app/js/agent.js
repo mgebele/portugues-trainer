@@ -2,7 +2,7 @@
 // Ohne DOM. Alles laeuft auf einer Kopie des Lernstands; erst ein fertiger Auftrag kommt in den echten Stand.
 import { commands, topicOf } from './commands.js';
 import { applyChanges, diff, invert } from './changes.js';
-import { day, isDue, normalize } from './learn.js';
+import { day, isDue, sameWord } from './learn.js';
 
 export { day };
 
@@ -11,6 +11,7 @@ export const MAX_STEPS = 24; // Anfragen an das Modell je Auftrag
 export const MAX_CARDS = 40; // angelegte und geaenderte Karten je Auftrag
 const MAX_TERMS = 40; // Bildbegriffe je Suche
 const MAX_TEXT = 300; // Zeichen je Textfeld
+const MAX_READ = 200; // Antworten, Saetze, Spiele oder Fehler je Abfrage: Mehr sprengt die Anfrage
 const MAX_HISTORY = 12; // Nachrichten aus frueheren Auftraegen
 const PHOTO = 'foto'; // image in saveCard: das Foto aus dem Gespraech
 const HELD = { type: 'image', photo: true }; // steht an seiner Stelle, bis es beim Speichern abgelegt wird
@@ -74,6 +75,9 @@ function find(list, id, name) {
   return item;
 }
 
+// Fuer Rueckfragen zaehlt, was der Nutzer kennt: der Stand vor dem Auftrag, nicht eine Umbenennung aus diesem Auftrag.
+const known = (job, list, item) => job.before[list]?.find((i) => i.id === item.id) ?? item;
+
 // yes: Aufschrift des Knopfs, der zustimmt.
 async function confirmed(job, id, question, yes = 'Löschen') {
   if (!job.refused.has(id) && await job.confirm(question, yes)) return;
@@ -83,6 +87,7 @@ async function confirmed(job, id, question, yes = 'Löschen') {
 }
 
 const { media, ...cardParams } = commands.saveCard.params;
+const capped = ({ limit, ...args }) => (limit ? { ...args, limit: Math.min(limit, MAX_READ) } : args);
 
 // Werkzeuge: Beschreibung und Parameter kommen von den commands, soweit es sie dort gibt.
 // step ist die Zeile, die der Nutzer waehrenddessen sieht. submitAnswer fehlt mit Absicht.
@@ -98,27 +103,27 @@ export const tools = {
   getMistakes: {
     ...commands.getMistakes,
     step: () => 'Liest deine Fehler',
-    run: ({ draft }, args) => commands.getMistakes.run(draft, args),
+    run: ({ draft }, args) => commands.getMistakes.run(draft, capped(args)),
   },
   getAnswers: {
     ...commands.getAnswers,
     step: () => 'Liest deine letzten Antworten',
-    run: ({ draft }, args) => commands.getAnswers.run(draft, args).map((entry) => ({ ...entry, t: time(entry.t) })),
+    run: ({ draft }, args) => commands.getAnswers.run(draft, capped(args)).map((entry) => ({ ...entry, t: time(entry.t) })),
   },
   getSentences: {
     ...commands.getSentences,
     step: () => 'Liest deine Sätze',
-    run: ({ draft }, args) => commands.getSentences.run(draft, args).map((entry) => ({ ...entry, t: time(entry.t) })),
+    run: ({ draft }, args) => commands.getSentences.run(draft, capped(args)).map((entry) => ({ ...entry, t: time(entry.t) })),
   },
   getGames: {
     ...commands.getGames,
     step: () => 'Liest deine Memory-Spiele',
-    run: ({ draft }, args) => commands.getGames.run(draft, args).map((game) => ({ ...game, t: time(game.t) })),
+    run: ({ draft }, args) => commands.getGames.run(draft, capped(args)).map((game) => ({ ...game, t: time(game.t) })),
   },
   getTalks: {
     ...commands.getTalks,
     step: () => 'Liest deine Gespräche mit Ana',
-    run: ({ draft }, args) => commands.getTalks.run(draft, args).map(({ t, lines, corrections, summary }) => ({
+    run: ({ draft }, args) => commands.getTalks.run(draft, capped(args)).map(({ t, lines, corrections, summary }) => ({
       t: time(t),
       mitschrift: lines.map(({ who, text }) => `${who === 'ana' ? 'Ana' : 'Nutzer'}: ${text}`),
       verbesserungen: corrections.map(({ said, right, why }) => ({ gesagt: said, richtig: right, warum: why })),
@@ -162,7 +167,7 @@ export const tools = {
     ...commands.removeNote,
     step: () => 'Möchte einen Eintrag der Lernakte löschen',
     run: async (job, { id }) => {
-      const note = find(job.draft.notes ?? [], id, 'Eintrag');
+      const note = known(job, 'notes', find(job.draft.notes ?? [], id, 'Eintrag'));
       await confirmed(job, id, `Eintrag "${note.text}" aus der Lernakte löschen?`);
       commands.removeNote.run(job.draft, { id });
       return { ok: true };
@@ -204,14 +209,14 @@ export const tools = {
     },
   },
   saveCard: {
-    description: `${commands.saveCard.description} image ist eine id aus searchImages oder searchDrawings oder "${PHOTO}" (das Foto aus dem Gespraech), emoji ein einzelnes Emoji. Neue Karten brauchen eines von beiden. Was beim Aendern null ist, bleibt wie es war.`,
+    description: `${commands.saveCard.description} image ist eine id aus searchImages oder searchDrawings oder "${PHOTO}" (das Foto aus dem Gespraech), emoji ein einzelnes Emoji. Neue Karten brauchen eines von beiden. Beim Aendern gibst du groupId, pt und de immer an. Sind image, emoji oder hint null, bleiben sie, wie sie waren.`,
     params: { ...cardParams, image: 'string?', emoji: 'string?' },
     step: ({ id, pt, de }) => `${id ? 'Ändert' : 'Karte'}: ${pt} - ${de}`,
     run: (job, { image, emoji, ...fields }) => {
       const { draft } = job;
       if (job.written >= MAX_CARDS) throw new Error(`Mehr als ${MAX_CARDS} Karten je Auftrag gehen nicht`);
       const old = fields.id ? find(draft.cards, fields.id, 'Karte') : null;
-      const same = draft.cards.find((c) => c.id !== fields.id && c.groupId === fields.groupId && normalize(c.pt) === normalize(fields.pt));
+      const same = draft.cards.find((c) => c.id !== fields.id && c.groupId === fields.groupId && sameWord(c.pt, fields.pt));
       if (same) throw new Error(`Diese Karte gibt es in der Gruppe schon: ${same.id}`);
       const held = image === PHOTO;
       if (held && !job.photo) throw new Error('Im Gespräch ist kein Foto');
@@ -231,7 +236,7 @@ export const tools = {
     ...commands.removeCard,
     step: () => 'Möchte eine Karte löschen',
     run: async (job, { id }) => {
-      const card = find(job.draft.cards, id, 'Karte');
+      const card = known(job, 'cards', find(job.draft.cards, id, 'Karte'));
       await confirmed(job, id, `Karte "${card.pt}" (${card.de}) löschen?`);
       commands.removeCard.run(job.draft, { id });
       return { ok: true };
@@ -241,7 +246,7 @@ export const tools = {
     ...commands.removeGroup,
     step: () => 'Möchte eine Gruppe löschen',
     run: async (job, { groupId }) => {
-      const group = find(job.draft.groups, groupId, 'Gruppe');
+      const group = known(job, 'groups', find(job.draft.groups, groupId, 'Gruppe'));
       const count = job.draft.cards.filter((c) => c.groupId === groupId).length;
       await confirmed(job, groupId, `Gruppe "${group.name}" mit ${count} Karten löschen?`);
       commands.removeGroup.run(job.draft, { groupId });
@@ -314,7 +319,7 @@ function readArgs(params, raw) {
     const { ok, optional } = typeOf(param);
     const value = args[key];
     if (optional && (value == null || value === '')) continue;
-    if (!ok(value)) throw new Error(`Parameter ${key} fehlt oder ist ungültig (${param})`);
+    if (!ok(value)) throw new Error(`Parameter ${key} fehlt oder ist ungültig (${param}${param.startsWith('string') ? `, höchstens ${MAX_TEXT} Zeichen` : ''})`);
     clean[key] = value;
   }
   return clean;
@@ -340,8 +345,8 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
 
   async function execute(job, call) {
     try {
-      const known = Object.hasOwn(tools, call.name) && (call.namespace ?? NAMESPACE) === NAMESPACE;
-      if (!known) throw new Error(`Unbekanntes Werkzeug: ${call.name}`);
+      const exists = Object.hasOwn(tools, call.name) && (call.namespace ?? NAMESPACE) === NAMESPACE;
+      if (!exists) throw new Error(`Unbekanntes Werkzeug: ${call.name}`);
       const tool = tools[call.name];
       const args = readArgs(tool.params, call.arguments);
       onStep(tool.step(args));
@@ -371,7 +376,7 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
         role: 'user',
         content: attached ? [...(text ? [{ type: 'input_text', text }] : []), { type: 'input_image', image_url: attached.url, detail: 'auto' }] : text,
       };
-      const job = { draft: structuredClone(before), images: new Map(), refused: new Set(), written: 0, session: null, sentences: null, placement: false, photo, findImages, findDrawings, confirm, signal };
+      const job = { before, draft: structuredClone(before), images: new Map(), refused: new Set(), written: 0, session: null, sentences: null, placement: false, photo, findImages, findDrawings, confirm, signal };
       const input = [...earlier, message];
       const request = { instructions: instructions(), tools: toolList() };
       let answer = null;

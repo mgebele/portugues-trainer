@@ -1,5 +1,5 @@
 // Regeln fuer das Memory. Ohne DOM und ohne Zeitgeber, der Zufall kommt von aussen. Level und Termine aendert hier nichts.
-import { normalize } from './learn.js';
+import { wordSet } from './learn.js';
 
 export const SIZES = [12, 20, 40];
 export const MIN_CARDS = 4;
@@ -12,12 +12,12 @@ const picture = (media) => (media?.type === 'emoji' ? media.text : media?.url ??
 
 // Karten, die mitspielen koennen: mit Bild, Emoji oder Video, jedes Wort und jedes Bild nur einmal.
 export function playable(cards) {
-  const words = new Set();
+  const words = wordSet();
   const pictures = new Set();
   return cards.filter((card) => {
-    const [word, image] = [normalize(card.pt), picture(card.media)];
-    if (!image || words.has(word) || pictures.has(image)) return false;
-    words.add(word);
+    const image = picture(card.media);
+    if (!image || pictures.has(image) || words.has(card.pt)) return false;
+    words.add(card.pt);
     pictures.add(image);
     return true;
   });

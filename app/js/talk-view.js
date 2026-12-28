@@ -78,6 +78,7 @@ export function talkView({ getState, run, review, order, home, busy }) {
     busy(true);
     const started = Date.now();
     const id = crypto.randomUUID();
+    let ended = false;
     const transcript = createTranscript();
     const video = h('video', { autoplay: true, playsInline: true, hidden: true });
     const audio = h('audio', { autoplay: true });
@@ -95,7 +96,7 @@ export function talkView({ getState, run, review, order, home, busy }) {
       setup: talkSetup(getState(), words, started),
       async start() {
         const access = await callCoach('ana-start');
-        if (!talking) unused(access); // inzwischen beendet
+        if (ended) unused(access); // inzwischen beendet
         return access;
       },
       on: {
@@ -116,7 +117,10 @@ export function talkView({ getState, run, review, order, home, busy }) {
           const correction = transcript.correct(args);
           if (correction) corrections.replaceChildren(correctionNode(correction)); // nur die letzte, alle stehen am Ende
         },
-        over: (result) => finish(result, id, transcript, words, started),
+        over: (result) => {
+          ended = true;
+          finish(result, id, transcript, words, started);
+        },
       },
     });
   }

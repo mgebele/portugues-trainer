@@ -153,6 +153,17 @@ test('Ungueltige Parameter, unbekannte Werkzeuge und fremde Bilder aendern nicht
   assert.equal(seen.questions.length, 0);
 });
 
+test('Loeschfrage nennt den Namen vor dem Auftrag, auch wenn der Auftrag vorher umbenennt', async () => {
+  const rounds = [[
+    call('saveCard', { id: 'a', groupId: 'g', pt: 'teste', de: 'leere Testkarte', hint: null, image: null, emoji: null }),
+    call('removeCard', { id: 'a' }),
+  ], [message('ok')]];
+  const { agent, state, seen } = setup(rounds, { confirm: async () => false });
+  await agent.send('x');
+  assert.deepEqual(seen.questions, ['Karte "a maçã" (der Apfel) löschen?']);
+  assert.equal(state.cards.length, 2);
+});
+
 test('Loeschen nur nach Ja, je Fall eine Frage', async () => {
   const rounds = [[call('removeCard', { id: 'a' }), call('removeCard', { id: 'b' }), call('removeCard', { id: 'a' })], [message('ok')]];
   const { agent, state, seen, results } = setup(rounds, { confirm: async (question) => question.includes('pão') });
