@@ -102,7 +102,7 @@ function groupPanel(group) {
   const sitting = cards.every((c) => c.level === MASTERED);
   let status = 'Noch keine Karten';
   if (due.length) status = `${due.length} Karten fällig (${due[0].level < MASTERED ? `Level ${due[0].level}` : 'Wiederholung'})`;
-  else if (waiting.length) status = `${sitting && cards.length ? 'Alle Karten sitzen. ' : ''}Weiter am ${new Date(Math.min(...waiting)).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  else if (waiting.length) status = `${sitting ? 'Alle Karten sitzen. ' : ''}Weiter am ${new Date(Math.min(...waiting)).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
   else if (cards.length) status = 'Alle Karten sitzen';
 
   return h('section', { class: 'panel' },
