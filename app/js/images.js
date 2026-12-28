@@ -1,4 +1,4 @@
-// Freie Bilder und GIFs von Wikipedia und Wikimedia Commons, immer mit Bildnachweis. Ohne DOM.
+// Freie Bilder: Fotos und GIFs von Wikipedia und Wikimedia Commons, Zeichnungen von ARASAAC. Immer mit Bildnachweis. Ohne DOM.
 const COMMONS = 'commons.wikimedia.org';
 const INFO = { prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '500', iiextmetadatafilter: 'Artist|LicenseShortName' };
 const PER_TERM = 3;
@@ -36,15 +36,62 @@ const commonsSearch = (term, limit) => ({
 });
 const inOrder = (pages) => pages.filter((page) => page.imageinfo).sort((a, b) => a.index - b.index);
 
-// Fuer das Formular: zuerst das Leitbild des deutschen Wikipedia-Artikels
-// (meist der beste Treffer), danach die Suche auf Wikimedia Commons.
-export async function searchImages(term) {
+// Zeichnungen von ARASAAC, gemacht zum Verstaendigen: stark bei Verben, Familie und Zeit, wo Fotos fehlen.
+// Die Lizenz erlaubt nur nicht kommerzielle Nutzung.
+const DRAWINGS = 'https://static.arasaac.org';
+const ARTICLE = /^(o|a|os|as|um|uma) (?=\S)/i;
+
+async function drawingsOf(lang, word, signal) {
+  const response = await fetch(`https://api.arasaac.org/api/pictograms/${lang}/bestsearch/${encodeURIComponent(word)}`, { signal });
+  if (response.status === 404) return []; // kein Treffer
+  if (!response.ok) throw new Error(`Suche antwortet mit ${response.status}`);
+  return (await response.json()).filter((p) => Number.isInteger(p._id) && !p.sex && !p.violence).slice(0, PER_TERM).map((p) => ({
+    title: [...new Set(p.keywords.map((k) => k.keyword).filter(Boolean))].slice(0, 5).join(', '),
+    about: '',
+    media: {
+      type: 'image',
+      url: `${DRAWINGS}/pictograms/${p._id}/${p._id}_500.png`,
+      credit: { author: 'Sergio Palao / ARASAAC (Regierung von Aragón)', license: 'CC BY-NC-SA', source: `https://arasaac.org/pictograms/en/${p._id}` },
+    },
+  }));
+}
+
+// "obrigado / obrigada" sucht nach der ersten Form, Artikel und Satzzeichen stoeren.
+const plainWord = (pt) => pt.split('/')[0].replace(/[?!.,]/g, '').trim().replace(ARTICLE, '');
+
+// Fuer den Agenten: brasilianische Woerter. Liefert je Wort { term, images: [{ title, about, media }] }.
+export async function findDrawings(words, signal) {
+  const results = [];
+  for (let i = 0; i < words.length; i += 5) { // hoechstens fuenf Anfragen gleichzeitig
+    results.push(...await Promise.all(words.slice(i, i + 5).map(async (term) => {
+      const word = plainWord(term);
+      return { term, images: word ? await drawingsOf('br', word, signal) : [] };
+    })));
+  }
+  return results;
+}
+
+// Fuer das Formular. Dinge (mit Artikel) zeigen zuerst Fotos, alles andere zuerst Zeichnungen.
+// Faellt eine der beiden Quellen aus, zaehlt die andere.
+export async function searchImages(term, pt = '') {
+  const word = plainWord(pt);
+  const [photos, drawings] = await Promise.allSettled([searchPhotos(term), word ? drawingsOf('br', word) : []]);
+  const found = (result) => (result.status === 'fulfilled' ? result.value : []);
+  if (photos.status === 'rejected' && !found(drawings).length) throw photos.reason;
+  const both = [found(photos), found(drawings).map((d) => d.media)];
+  if (!ARTICLE.test(pt.trim())) return both.reverse().flat();
+  return [...both[0].slice(0, 3), ...both[1], ...both[0].slice(3)];
+}
+
+// Zuerst das Leitbild des deutschen Wikipedia-Artikels (meist der beste Treffer), danach die Suche auf Wikimedia Commons.
+async function searchPhotos(term) {
   const [article] = await wiki('de.wikipedia.org', { titles: term, redirects: '1', prop: 'pageimages', piprop: 'name', pilicense: 'free' });
   const lead = article?.pageimage ? await wiki(COMMONS, { titles: `File:${article.pageimage}`, ...INFO }) : [];
   const found = await wiki(COMMONS, commonsSearch(term, 8));
   return [...lead.filter((page) => page.imageinfo), ...inOrder(found)].map(toMedia);
 }
 
+export const isDrawing = (url) => URL.canParse(url ?? '') && new URL(url).origin === DRAWINGS;
 export const isWikimedia = (url) => URL.canParse(url ?? '') && /^https:\/\/(upload|thumb)\.wikimedia\.org$/.test(new URL(url).origin);
 
 // Fuer den Agenten: viele englische Begriffe auf einmal. Die Leitbilder der Artikel kommen mit wenigen Anfragen

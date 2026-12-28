@@ -19,6 +19,7 @@
 | PT-15 | Großer Vorrat an Wörtern, Sätzen und Dialogen | - | Die App startet mit nur 40 Karten. Wer mehr lernen will, muss Wörter selbst anlegen oder erzeugen lassen. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Entscheiden, ob das Batch-Guthaben dafür genutzt wird |
 | PT-16 | Wie viel Alltagssprache kannst du schon? Häufige Wörter und Abdeckung | - | Die Karten sind bisher nach Gefühl gewählt. Die häufigsten Wörter Brasiliens fehlen fast alle, und der Nutzer sieht nicht, wie weit er ist. | du hast "Sätze dazu anlegen lassen" mit deinem Konto ausprobiert | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | mittel | Nutzer lässt Sätze anlegen und meldet, ob sie natürlich klingen |
 | PT-17 | Merkbilder: verrückte Bilder als Eselsbrücke | - | Normale Fotos zeigen nur das Ding, helfen aber nicht, sich das portugiesische Wort zu merken. | du willst damit starten | PAUSIERT (Idee für später) | - | mittel | Mit etwa zehn Wörtern ausprobieren, vorher Weg und Kosten der Bilder klären |
+| PT-18 | Bessere Bilder für Verben: Zeichnungen von ARASAAC | - | Zu Wörtern wie "levar" gab es kein passendes Foto, die Karte zeigte nur ein Emoji. Das hilft beim Merken nicht. | du hast den Assistenten Karten mit Verben anlegen lassen | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer lässt Verben anlegen und meldet, ob die Bilder passen |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -807,3 +808,25 @@ offline da sind?
 
 **Größe:** mittel. **Größtes Risiko:** Schlechte Eselsbrücken verwirren oder prägen eine falsche Aussprache ein. Deshalb
 wählt der Nutzer aus, und die richtige Aussprache ist immer mit dabei.
+
+### PT-18: Bessere Bilder für Verben: Zeichnungen von ARASAAC
+
+Auftrag des Nutzers vom 2026-12-28: "Zeichnungen einbauen, 16 Karten umstellen, noch keine GIF-Suche". Geplant von:
+Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6).
+
+**Ziel:** Verben, Familie und Zeitwörter bekommen ein Bild, das die Bedeutung zeigt. Fotos bleiben für Dinge.
+
+**Goal:** Fertig, wenn
+- das Formular bei Wörtern ohne Artikel zuerst Zeichnungen zeigt, bei Wörtern mit Artikel zuerst Fotos,
+- der Assistent Zeichnungen über `searchDrawings` findet und auf Karten setzt,
+- jede Zeichnung Urheber, Lizenz und Quelle zeigt, im dunklen Modus lesbar ist und offline aus dem Speicher kommt,
+- der Ausfall einer Bildquelle die andere nicht stört,
+- `node --test` grün ist.
+
+**Schon entschieden:** ARASAAC, Suche in brasilianischem Portugiesisch, Lizenz CC BY-NC-SA. Nur nicht kommerziell: Bei
+einem Verkauf der App müssten die Zeichnungen raus. Probe am 2026-12-28: Treffer für 16 von 23 Karten mit Emoji.
+
+**Nicht Teil der Aufgabe:** GIFs. Tenor ist für fremde Apps abgeschaltet, GIPHY braucht einen Schlüssel und ist ungetestet.
+Eigene GIFs und kurze Videos kann man schon hochladen.
+
+**Bekannte Schwächen:** "chegar" ist auch als Zeichnung unklar. Für ganze Sätze gibt es meist nichts, dort bleibt ein Emoji.

@@ -13,7 +13,7 @@ import { gameCards, memoryPanel, memoryView } from './memory-view.js';
 import { recordView } from './record-view.js';
 import { planOver } from './profile.js';
 import { orderText, progressView, summary } from './progress-view.js';
-import { isWikimedia, searchImages, wiki } from './images.js';
+import { isDrawing, isWikimedia, searchImages, wiki } from './images.js';
 
 const root = document.querySelector('main');
 
@@ -94,11 +94,11 @@ function mediaNode(media, alt = '') {
       el.dispatchEvent(new Event('error'));
     });
   } else {
-    // Wikimedia erlaubt CORS; so kann der Service Worker die Bilder sauber zwischenspeichern.
-    if (isWikimedia(media.url)) el.crossOrigin = 'anonymous';
+    // Wikimedia und ARASAAC erlauben CORS; so kann der Service Worker die Bilder sauber zwischenspeichern.
+    if (isWikimedia(media.url) || isDrawing(media.url)) el.crossOrigin = 'anonymous';
     el.src = media.url;
   }
-  return h('div', { class: 'media' }, el);
+  return h('div', { class: isDrawing(media.url) ? 'media drawing' : 'media' }, el);
 }
 
 function creditNode(credit) {
@@ -578,10 +578,10 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
     if (!term) { message.textContent = 'Erst ein Wort eintragen.'; return; }
     message.textContent = 'Suche…';
     try {
-      const found = await searchImages(term);
+      const found = await searchImages(term, pt.value);
       message.textContent = found.length ? '' : 'Nichts gefunden.';
       results.replaceChildren(...found.map((m) => h('button', { type: 'button', onclick: () => choose(m) },
-        h('img', { src: m.url, alt: 'Vorschlag', crossOrigin: 'anonymous' }))));
+        h('img', { src: m.url, alt: 'Vorschlag', crossOrigin: 'anonymous', class: isDrawing(m.url) ? 'drawing' : '' }))));
     } catch (error) {
       message.textContent = `Suche ging nicht: ${error.message}`;
     }

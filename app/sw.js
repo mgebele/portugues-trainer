@@ -1,5 +1,5 @@
 // Offline: App-Dateien immer frisch aus dem Netz (sonst aus dem Speicher),
-// einmal geladene Wikimedia-Bilder direkt aus dem Speicher.
+// einmal geladene Bilder von Wikimedia und ARASAAC direkt aus dem Speicher.
 const CACHE = 'portugues-v1';
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png',
   'js/app.js', 'js/commands.js', 'js/learn.js', 'js/store.js', 'js/speech.js', 'js/seed.js', 'js/dictionary.js', 'js/coach.js',
@@ -14,7 +14,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  const image = /^https:\/\/(upload|thumb)\.wikimedia\.org$/.test(url.origin);
+  const image = /^https:\/\/((upload|thumb)\.wikimedia|static\.arasaac)\.org$/.test(url.origin);
   // Das lokale Programm und seine Anmeldung laufen immer am Speicher vorbei.
   if (url.origin === self.location.origin && /^\/(coach|auth)\//.test(url.pathname)) return;
   if (request.method !== 'GET' || (!image && url.origin !== self.location.origin)) return;

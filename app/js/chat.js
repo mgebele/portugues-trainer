@@ -2,7 +2,7 @@
 import { button, h } from './dom.js';
 import { createAgent } from './agent.js';
 import { callCoach } from './coach.js';
-import { findImages } from './images.js';
+import { findDrawings, findImages } from './images.js';
 import { forModel, picker } from './photo-view.js';
 
 const TIPS = 'Sieh dir meine Fehler, meine letzten Antworten und meine geübten Sätze an. Erkläre die wichtigsten Fehler mit einer Merkhilfe, gib mir 2 bis 4 Tipps und nenne 5 bis 10 Karten, die ich morgen üben sollte.';
@@ -57,7 +57,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       model = result.model;
       return result.output;
     },
-    findImages, confirm, getState: app.getState, update: app.update, storePhoto: app.storePhoto,
+    findImages, findDrawings, confirm, getState: app.getState, update: app.update, storePhoto: app.storePhoto,
     onStep: (text) => {
       const list = log.querySelector('.steps:last-child') ?? add(h('ul', { class: 'steps', 'aria-live': 'off' }));
       list.append(h('li', {}, text));
@@ -221,7 +221,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       try { await callCoach('logout'); } catch (error) { return refresh(error.message); }
       refresh();
     }, 'link'));
-  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern. Machst du die Einstufung, gehen deine Angaben, die Antworten im Kurztest und deine portugiesischen Wörter an OpenAI. Dein Profil daraus (wofür du lernst, Niveau, Lernplan) geht danach bei Tagesplan, Auswertung, Sätzen und im Chat mit.');
+  const privacy = () => h('p', { class: 'muted' }, 'Deine Nachrichten, Karten, Antworten, Sätze, Memory-Spiele und die Lernakte gehen an OpenAI, Suchbegriffe für Bilder an Wikimedia und ARASAAC. Von deinen Bildern nur ein Foto, das du im Chat anhängst oder über "Foto wird Karte" wählst: verkleinert und ohne Aufnahmeort. Ein Foto im Chat geht bei Rückfragen erneut mit, bis ein neues kommt oder es aus dem Verlauf fällt. Bist du angemeldet, gehen Karten, Antworten, Sätze, Memory-Fehlgriffe und Lernakte auch von selbst an OpenAI: beim ersten Öffnen am Tag und nach Fehlern. Machst du die Einstufung, gehen deine Angaben, die Antworten im Kurztest und deine portugiesischen Wörter an OpenAI. Dein Profil daraus (wofür du lernst, Niveau, Lernplan) geht danach bei Tagesplan, Auswertung, Sätzen und im Chat mit.');
 
   function showComposer() {
     const hadFocus = foot.contains(document.activeElement);

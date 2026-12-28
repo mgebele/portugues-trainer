@@ -58,10 +58,17 @@ Beim Anlegen einer Karte reicht ein Wort, die App schlägt das andere vor. Quell
 deutschen Wiktionary (CC BY-SA). Für Redewendungen und seltenere Wörter gibt es oft keinen Eintrag.
 Das gesuchte Wort geht dabei an Wiktionary.
 
+## Woher die Bilder kommen
+
+- Fotos: Wikipedia und Wikimedia Commons, mit Urheber und Lizenz am Bild.
+- Zeichnungen: [ARASAAC](https://arasaac.org), Urheber Sergio Palao, Eigentum der Regierung von Aragón, Lizenz CC BY-NC-SA.
+  Sie helfen bei Verben, Familie und Zeit. **Nur nicht kommerziell:** Würde die App je verkauft, müssten sie raus.
+
 ## Wörter aus dem Alltag
 
 "Neues Wort" auf der Startseite legt die Karte in der Gruppe "Alltag" an. Das Bild kommt von der Kamera oder aus den
-freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia).
+freien Bildern, die die App vorschlägt, sobald beide Wörter da sind (der deutsche Begriff geht dabei an Wikimedia,
+das portugiesische Wort an ARASAAC). Bei Wörtern mit Artikel stehen Fotos vorn, bei allen anderen Zeichnungen.
 Eigene Fotos werden verkleinert und bleiben auf dem Gerät, mit dem Programm auf dem PC liegen sie dort. Die zwei
 Ausnahmen sind "Foto wird Karte" und ein Foto, das man im Chat anhängt (siehe unten).
 
@@ -154,7 +161,7 @@ Ohne dieses Programm gibt es keinen Chat, sonst ist alles gleich.
   Fälligkeit, Fehler, Antworten, Sätze, Memory-Spiele, die Lernakte und das Profil aus der Einstufung samt Antworten im
   Kurztest. Von den eigenen Bildern nur ein Foto, das man im
   Chat anhängt (höchstens 1024 Pixel, bei Rückfragen geht es erneut mit) oder über "Foto wird Karte" auswählt (höchstens 768 Pixel),
-  beides neu gezeichnet und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia.
+  beides neu gezeichnet und ohne Aufnahmeort. Suchbegriffe für Bilder gehen an Wikimedia und ARASAAC.
   Die Anfragen nutzen das Kontingent des ChatGPT-Abos.
 - **Auch von selbst:** Sobald man angemeldet ist, gehen beim ersten Öffnen am Tag (Tagesplan), nach falschen Antworten
   (Erklärung) und nach einer Runde mit Fehlern (Auswertung) Karten, Antworten, Sätze, Memory-Fehlgriffe, Lernakte und
@@ -255,7 +262,7 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/devices.js` | Handy verbinden: Code eingeben, Geräte verwalten |
 | `app/js/speech.js` | Aussprache |
 | `app/js/dictionary.js` | Wortvorschläge aus Wiktionary |
-| `app/js/images.js` | freie Bilder von Wikimedia |
+| `app/js/images.js` | freie Bilder von Wikimedia, Zeichnungen von ARASAAC |
 | `app/js/app.js`, `dom.js` | Oberfläche |
 | `app/js/memory.js` | Memory: Regeln ohne Oberfläche und Zeitgeber |
 | `app/js/memory-view.js` | Memory: Bereich auf der Startseite und Spiel |
