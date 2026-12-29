@@ -41,5 +41,6 @@ test('Offline-Speicher: jede Datei gibt es, und alles, was die App beim Start la
   };
   visit('app.js');
   visit('placement-view.js'); // laedt erst auf Wunsch, geht aber auch offline
+  for (const [, name] of read('index.html').matchAll(/src="js\/([\w-]+\.js)"/g)) needed.add(name);
   for (const name of needed) assert.ok(shell.includes(`js/${name}`), `js/${name} fehlt in sw.js`);
 });

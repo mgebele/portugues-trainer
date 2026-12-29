@@ -286,3 +286,56 @@ test('Zeichnung: Das Modell sieht id und Titel, die Karte bekommt das Bild', asy
   assert.equal(state.cards.at(-1).media.url, picture('zeichnung-levar').url);
   assert.ok(!JSON.stringify(seen.requests.at(-1).input).includes('wikimedia'));
 });
+
+// 12 vorhandene Karten, der Auftrag setzt bei count davon den Termin und legt eine neue an.
+const many = () => ({ ...base(), log: [], cards: Array.from({ length: 12 }, (_, i) => ({ id: `k${i}`, groupId: 'g', pt: `palavra ${i}`, de: `Wort ${i}`, media: null, hint: false, level: 2, due: 5 })) });
+const tomorrow = () => new Date(Date.now() + 24 * 60 * 60_000).toLocaleDateString('sv-SE');
+const reschedule = (count) => [[
+  call('setDue', { cardIds: many().cards.slice(0, count).map((c) => c.id), day: tomorrow() }),
+  call('saveCard', { id: null, groupId: 'g', pt: 'o sol', de: 'die Sonne', hint: null, image: null, emoji: '☀️' }),
+], [message('Alles verschoben.')]];
+
+test('Viele vorhandene Karten aendern: eine Rueckfrage mit Zahl, bis 10 keine', async () => {
+  const few = setup(reschedule(10), { state: many() });
+  await few.agent.send('x');
+  assert.deepEqual(few.seen.questions, []);
+  assert.ok(few.state.cards[0].due > 5);
+
+  const yes = setup(reschedule(11), { state: many() });
+  const result = await yes.agent.send('x');
+  assert.deepEqual(yes.seen.questions, ['11 vorhandene Karten ändern? Termin bei 11. Zum Beispiel: palavra 0, palavra 1, palavra 2.']);
+  assert.equal(result.text, 'Alles verschoben.');
+  assert.equal(yes.state.cards.filter((c) => c.due > 5).length, 11);
+  assert.equal(await yes.agent.undo(result.changes), 0);
+  assert.deepEqual(yes.state, many());
+});
+
+test('Nein bei vielen Aenderungen: vorhandene Karten bleiben, Neues entsteht, die Antwort stimmt', async () => {
+  const { agent, state } = setup(reschedule(12), { state: many(), confirm: async () => false });
+  const { text } = await agent.send('x');
+  assert.deepEqual(state.cards.slice(0, 12), many().cards);
+  assert.equal(state.cards.at(-1).pt, 'o sol');
+  assert.equal(text, 'Deine 12 vorhandenen Karten bleiben, wie sie sind. Den Rest habe ich übernommen.');
+});
+
+test('Stopp waehrend der Rueckfrage aendert nichts', async () => {
+  const abort = new AbortController();
+  const { agent, state, seen } = setup(reschedule(12), { state: many(), confirm: async () => { abort.abort(); return false; } });
+  await assert.rejects(agent.send('x', abort.signal), { name: 'AbortError' });
+  assert.equal(seen.saved, 0);
+  assert.deepEqual(state, many());
+});
+
+test('Nein beim Verschieben, Ja beim Loeschen der alten Gruppe: Die Antwort behauptet nicht, der Rest sei uebernommen', async () => {
+  const { agent, state } = setup([
+    [call('addGroup', { name: 'Neu' })],
+    ([{ id }]) => many().cards.map((c) => call('saveCard', { id: c.id, groupId: id, pt: c.pt, de: c.de, hint: null, image: null, emoji: null })),
+    [call('removeGroup', { groupId: 'g' })],
+    [message('Alles verschoben.')],
+  ], { state: many(), confirm: async (question) => question.startsWith('Gruppe') });
+  const { text, skipped } = await agent.send('x');
+  assert.deepEqual(state.cards, many().cards);
+  assert.ok(state.groups.some((g) => g.id === 'g'));
+  assert.equal(skipped, 1);
+  assert.equal(text, 'Deine 12 vorhandenen Karten bleiben, wie sie sind. Vom Rest ging nicht alles.');
+});

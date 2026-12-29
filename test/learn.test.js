@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isCorrect, afterAnswer, newCards, sameWord, sessionCards, nextQueue, MASTERED } from '../app/js/learn.js';
+import { isCorrect, afterAnswer, newCards, sameWord, sessionCards, nextQueue, MASTERED, mixedUp } from '../app/js/learn.js';
 import { commands } from '../app/js/commands.js';
 
 const at = (day, hour = 10) => new Date(2027, 0, day, hour).getTime();
@@ -91,4 +91,16 @@ test('Aendern behaelt den Lernstand, leere Felder werden abgelehnt', () => {
 test('Die Kurzform "/a" gilt nur bei Karten mit zwei Formen', () => {
   assert.equal(isCorrect('obrigado / obrigada', 'obrigado/a'), true);
   assert.equal(isCorrect('a casa', 'casa/o'), false);
+});
+
+test('Verwechselt: nur mit Akzenten und nur, wenn es genau ein anderes Wort der eigenen Karten ist', () => {
+  const grandpa = { id: 'o', pt: 'o avô' };
+  const cards = [grandpa, { id: 'a', pt: 'a avó' }, { id: 'p', pt: 'o pão' }, { id: 'l', pt: 'o país / a nação' }];
+  for (const answer of ['avó', 'a avó', 'A AVÓ!', 'a avo\u0301']) {
+    assert.equal(isCorrect(grandpa.pt, answer), true);
+    assert.equal(mixedUp(cards, grandpa, answer)?.id, 'a', answer);
+  }
+  for (const answer of ['avo', 'o avo', 'avô', 'o avô', 'avõ']) assert.equal(mixedUp(cards, grandpa, answer), undefined, answer);
+  assert.equal(mixedUp([grandpa], grandpa, 'avó'), undefined); // keine Karte dazu
+  assert.equal(mixedUp(cards, { id: 'x', pt: 'o avô / a avó' }, 'avó'), undefined); // beide Formen gelten
 });

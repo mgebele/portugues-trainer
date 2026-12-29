@@ -6,10 +6,12 @@ import { createQueue, readJsonFile, writeSafely } from './datei.mjs';
 import { CoachError } from './fehler.mjs';
 
 const CODE_MINUTES = 10;
+const DAY = 24 * 60 * 60_000;
+const UNUSED_DAYS = 90; // so lange ohne Nutzung, dann braucht das Geraet einen neuen Code
 const MAX_TRIES = 5; // je Code und fuer alle Geraete zusammen; einen neuen Code gibt es nur am PC
 
 const sha256 = (text) => createHash('sha256').update(text).digest();
-const isDevice = (d) => typeof d?.id === 'string' && typeof d.name === 'string' && Number.isFinite(d.added) && /^[0-9a-f]{64}$/.test(d.hash);
+const isDevice = (d) => typeof d?.id === 'string' && typeof d.name === 'string' && Number.isFinite(d.added) && (d.seen === undefined || Number.isFinite(d.seen)) && /^[0-9a-f]{64}$/.test(d.hash);
 
 // Nur zum Wiedererkennen in der Liste. Das Genauere steht vorn: Android nennt auch Linux, fast alle nennen Safari.
 const SYSTEMS = { iPhone: 'iPhone', iPad: 'iPad', Android: 'Android', Windows: 'Windows', Macintosh: 'Mac', Linux: 'Linux' };
@@ -22,7 +24,7 @@ function deviceName(userAgent = '') {
 export function createDevices({ dir, now }) {
   const file = path.join(dir, 'geraete.json');
   const inTurn = createQueue();
-  let devices = null; // [{ id, name, added, hash }]
+  let devices = null; // [{ id, name, added, seen, hash }], seen: zuletzt benutzt, auf einen Tag genau
   let loading = null;
   let code = null; // { text, expires, left }
 
@@ -38,6 +40,10 @@ export function createDevices({ dir, now }) {
     await writeSafely(file, JSON.stringify(next, null, 2));
     devices = next;
   }
+  const lastUse = (d) => d.seen ?? d.added; // Geraete von frueher haben noch kein seen
+  const stale = (d) => Math.abs(now() - lastUse(d)) >= DAY; // abs: Eine Zeit in der Zukunft (Uhr ging vor) wird berichtigt
+  const valid = (d) => now() - lastUse(d) < UNUSED_DAYS * DAY;
+
   const currentCode = () => {
     if (code && code.expires <= now()) code = null;
     return code && { text: code.text, expires: code.expires };
@@ -51,7 +57,7 @@ export function createDevices({ dir, now }) {
     },
 
     async list() {
-      return (await load()).map(({ id, name, added }) => ({ id, name, added }));
+      return (await load()).filter(valid).map(({ id, name, added }) => ({ id, name, added }));
     },
 
     // Liefert den Zugang fuer das neue Geraet. Er wird nur dieses eine Mal herausgegeben.
@@ -68,16 +74,25 @@ export function createDevices({ dir, now }) {
       code = null;
       const token = randomBytes(32).toString('base64url');
       const device = { id: randomUUID(), name: deviceName(userAgent), added: now(), hash: sha256(token).toString('hex') };
-      await inTurn(() => save([...devices, device]));
+      await inTurn(() => save([...devices.filter(valid), device]));
       return token;
     },
 
     async isPaired(token) {
       if (!/^[\w-]{43}$/.test(token ?? '')) return false;
       const hash = sha256(token);
-      let found = false;
-      for (const device of await load()) found = timingSafeEqual(Buffer.from(device.hash, 'hex'), hash) || found;
-      return found;
+      let found = null;
+      for (const device of await load()) if (timingSafeEqual(Buffer.from(device.hash, 'hex'), hash)) found = device;
+      if (!found || !valid(found)) return false;
+      if (stale(found)) {
+        // Scheitert das Merken, bleibt das Geraet trotzdem verbunden. Der naechste Zugriff versucht es wieder.
+        // In der Warteschlange neu ansehen: Eine gleichzeitige Anfrage kann es schon gemerkt haben.
+        await inTurn(async () => {
+          if (devices.some((d) => d.id === found.id && stale(d))) await save(devices.map((d) => (d.id === found.id ? { ...d, seen: now() } : d)));
+        })
+          .catch((error) => console.error(`Nutzung nicht gemerkt: ${error.code ?? error.name}`));
+      }
+      return true;
     },
 
     async remove(id) {

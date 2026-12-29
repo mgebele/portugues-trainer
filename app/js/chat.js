@@ -65,7 +65,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     },
   });
 
-  // Rueckfrage vor dem Loeschen und bevor sich ein Eintrag des Nutzers aendert. Die Frage stellt die App, nicht das Modell.
+  // Rueckfrage vor dem Loeschen, vor vielen Aenderungen und bevor sich ein Eintrag des Nutzers aendert. Die Frage stellt die App, nicht das Modell.
   function confirm(question, label) {
     const { signal } = running;
     setStatus('fragt etwas');

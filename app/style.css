@@ -101,6 +101,7 @@ progress::-moz-progress-bar { background: var(--l3); border-radius: 1rem; }
 .answer { text-align: center; font-size: 1.3rem; }
 .solution:empty { display: none; }
 .solution { text-align: center; }
+.mixed { font-weight: 600; }
 .verdict { font-weight: 700; }
 .right .verdict { color: var(--right); }
 .wrong .verdict { color: var(--wrong); }

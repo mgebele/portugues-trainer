@@ -9,6 +9,7 @@ export { day };
 export const NAMESPACE = 'trainer';
 export const MAX_STEPS = 24; // Anfragen an das Modell je Auftrag
 export const MAX_CARDS = 40; // angelegte und geaenderte Karten je Auftrag
+const MANY = 10; // Aendert ein Auftrag mehr vorhandene Karten, fragt die App vorher einmal
 const MAX_TERMS = 40; // Bildbegriffe je Suche
 const MAX_TEXT = 300; // Zeichen je Textfeld
 const MAX_READ = 200; // Antworten, Saetze, Spiele oder Fehler je Abfrage: Mehr sprengt die Anfrage
@@ -84,6 +85,14 @@ async function confirmed(job, id, question, yes = 'Löschen') {
   job.refused.add(id);
   job.signal.throwIfAborted();
   throw new Error(`Der Nutzer möchte das nicht ${yes.toLowerCase()}. Frage nicht noch einmal.`);
+}
+
+// Was sich aendert und an welchen Karten, damit der Nutzer weiss, wozu er ja sagt.
+function examples(edited) {
+  const differs = (fields) => edited.filter(({ before, after }) => fields.some((f) => JSON.stringify(before[f]) !== JSON.stringify(after[f]))).length;
+  const parts = [['Termin', ['due', 'rise']], ['Wörter', ['pt', 'de']], ['Gruppe', ['groupId']], ['Bild', ['media']], ['Hinweis', ['hint']]]
+    .map(([name, fields]) => [name, differs(fields)]).filter(([, count]) => count).map(([name, count]) => `${name} bei ${count}`);
+  return `${parts.join(', ')}. Zum Beispiel: ${edited.slice(0, 3).map((c) => c.before.pt).join(', ')}.`;
 }
 
 const { media, ...cardParams } = commands.saveCard.params;
@@ -394,7 +403,18 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
         }
       }
 
-      const changes = diff(before, job.draft);
+      let changes = diff(before, job.draft);
+      // Die App zaehlt selbst und fragt erst am Ende, einmal fuer alles. Neues legt ein Nein nicht still.
+      const edited = changes.filter((c) => c.list === 'cards' && c.before && c.after);
+      let refused = false;
+      if (edited.length > MANY) {
+        const agreed = await confirm(`${edited.length} vorhandene Karten ändern? ${examples(edited)}`, 'Ändern');
+        signal.throwIfAborted();
+        if (!agreed) {
+          changes = changes.filter((c) => !edited.includes(c));
+          refused = true;
+        }
+      }
       // Erst jetzt steht fest, dass eine Karte das Foto bekommt. Vor dem Lernstand, damit keine Karte ins Leere zeigt.
       const wanting = changes.filter((c) => c.after?.media?.photo);
       if (wanting.length) {
@@ -405,6 +425,11 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
         for (const change of wanting) change.after.media = photo.media;
       }
       const skipped = changes.length ? await commit(changes) : 0;
+      // Der Text des Modells beschreibt den ganzen Auftrag und stimmt nach einem Nein nicht mehr.
+      if (refused) {
+        const rest = skipped ? ' Vom Rest ging nicht alles.' : ' Den Rest habe ich übernommen.';
+        answer = `Deine ${edited.length} vorhandenen Karten bleiben, wie sie sind.${changes.length ? rest : ''}`;
+      }
       answer ||= changes.length || job.session || job.sentences || job.placement ? 'Erledigt.' : 'Dazu kam keine Antwort. Bitte anders fragen.';
       // Fuer spaetere Auftraege genuegen Frage und Antwort. Den Stand liest der Agent jedes Mal frisch.
       history = [...earlier, message, { role: 'assistant', phase: 'final_answer', content: answer }].slice(-MAX_HISTORY);
