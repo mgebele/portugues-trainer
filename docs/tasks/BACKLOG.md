@@ -27,7 +27,7 @@
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
 | PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
 | PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
-| PT-26 | Klare Bilder: Stammbaum für Familie, Bildfolgen für Verben | PT-18 | Bei "irmã", "primo" und "levar" erkennt man auf dem Bild nicht, was gemeint ist. Ein unklares Bild lenkt beim Lernen ab, statt zu helfen. | - | VORSCHLAG (alle 64 Bilder geprüft, 17 zu tauschen) | wartet auf Freigabe | mittel | Nutzer gibt die neuen Bilder frei |
+| PT-26 | Klare Bilder: Stammbaum für Familie, Bildfolgen für Verben | PT-18 | Bei "irmã", "primo" und "levar" erkennt man auf dem Bild nicht, was gemeint ist. Ein unklares Bild lenkt beim Lernen ab, statt zu helfen. | - | VORSCHLAG (12 von 17 Bildern getauscht, 5 offen) | wartet auf Freigabe | mittel | Nutzer entscheidet über Zeichnungen für primo, sogro, sogra, levar, com licença |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -1167,6 +1167,16 @@ in der Runde immer dabei (eigene Änderung vom 2026-12-29). Im Memory steht das 
 | o marido | der Ehemann | ARASAAC 8111 | unklar | Bräutigam (auch: Ehemann) | Stammbaum |
 
 Klar: o pão, a cadeira, amanhã, o ovo, a colher, a manga, a mesa, o arroz, por favor, o queijo, está muito gostoso, a faca, os pais, a rua, a maçã, a casa, boa noite, o prato, o aeroporto, o garfo, o filho, a loja, o domingo, prazer em conhecer, o mercado, a cama, o banheiro, o carro, o café, o frango, a banana, o feijão, o peixe, hoje, a água, obrigado / obrigada, onde fica o banheiro?, a filha, a laranja, a estação, o ônibus, o leite, o abacaxi, o cachorro, a carne, a família, a toalha.
+
+**Tausch vom 2026-12-29 (vom Nutzer freigegeben, "Deine Empfehlung"):** Der Nutzer bekam für 14 Wörter je zwei freie Fotos zur Wahl.
+12 Karten haben jetzt ein neues Foto: bom dia, estou satisfeito, tudo bem?, a viagem, a cidade, a chave, o endereço, visitar, chegar,
+a irmã, o marido, a esposa. Getauscht über `saveCard` mit Sicherung vorher. Level, Termin, Gruppe und Texte sind gleich geblieben.
+- irmã, marido, esposa: Foto mit Ring um die gesuchte Person und "Du" an der anderen. Sie liegen als eigene Fotos auf dem PC
+  (`pt26-irma`, `pt26-marido`, `pt26-esposa`), der Bildnachweis nennt "bearbeitet".
+- Offen: primo, sogro, sogra (kein klares freies Foto gefunden, Empfehlung Stammbaum), levar (Empfehlung Bildfolge), com licença.
+- Noch nicht gemacht: die zweite Blindprüfung der neuen Fotos. Die Klarheit ist bisher nur die Einschätzung des Planers.
+- Die Startkarten in `app/js/seed.js` sind unverändert, neue Geräte ohne Abgleich zeigen dort die alten Bilder.
+- Von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
 
 - **Sagt das Gegenteil:** "bom dia" wirkt wie Abend, "estou satisfeito" wie Hunger. Diese beiden zuerst tauschen.
 - **Grenze der Prüfung:** Geprüft hat ein Modell (Claude Opus), einmal. Es kannte aus seinem Startkontext die Klage des Nutzers
