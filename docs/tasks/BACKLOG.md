@@ -1007,7 +1007,31 @@ Kartengruppe beginnt bei 1174 Pixel.
 Fortschritt und Lernakte zusammen. Grün nur für den wichtigsten Knopf.
 
 **Nutzen:** Man sieht sofort, was heute dran ist. **Aufwand:** klein bis mittel. **Größtes Risiko:** Gewohntes liegt woanders.
-Erst nach PT-21 bauen, beide ändern die Startseite.
+PT-21 ist fertig, der Weg ist frei.
+
+**Plan 2026-12-29** (Claude Code, Modell Claude Opus 5.6, claude-opus-5-6), mit Entwurf im Gespräch, noch nicht freigegeben. Neu gemessen
+bei 375 Pixel mit Assistent und Ana: Die erste Gruppe beginnt jetzt bei 1372 Pixel.
+
+Reihenfolge der neuen Startseite:
+1. **Heute:** Tagesplan mit "Los", dem einzigen grünen Knopf. Ohne Assistent oder Plan steht hier die erste Gruppe mit fälligen
+   Karten. Einstufung und Hinweise zum Lernstand bleiben direkt darunter, nur solange sie nötig sind.
+2. **Neues Wort** und **Foto** nebeneinander, grau.
+3. **Meine Gruppen:** eine Zeile je Gruppe mit Status, schmalem Balken und "Lernen" oder "Üben". Der Name öffnet die Karten.
+   Die Zahlen je Level stehen auf der Seite der Gruppe. Am Ende "Neue Gruppe".
+4. **Spielen und üben:** Kacheln für Memory, Überlebens-Spiel, Ana, ganze Sätze, Fehler. Die Auswahl der Kartenzahl und der
+   Szene kommt erst nach der Kachel.
+5. **Fortschritt und Lernakte:** eine Kachel, eine gemeinsame Seite.
+6. Sichern, Wiederherstellen, Handy verbinden wie bisher.
+
+**Dateien:** `app/js/app.js`, `memory-view.js`, `progress-view.js`, `record-view.js`, `app/style.css`, Tests, README.
+**Nicht-Ziele:** Lernregeln, Tagesplan, Spiele und Chat bleiben gleich. Keine gespeicherten Daten ändern sich.
+
+**Goal:** Fertig, wenn bei 375 Pixel mit zwei Gruppen und allen Funktionen die erste Gruppe vor 500 Pixel beginnt, die Seite höchstens
+1400 Pixel hoch ist und genau ein Knopf grün ist, jede heutige Funktion mit höchstens zwei Klicks erreichbar bleibt, die Seite auch ohne
+Assistent und in Hell und Dunkel stimmt und `node --test` grün ist, oder stopp nach 15 Runden.
+
+**Größe:** mittel. **Schon entschieden:** nichts, der Nutzer gibt den Entwurf erst frei.
+**Darf selbst entscheiden:** Abstände, Symbole, Beschriftung der Kacheln.
 
 ### PT-23: Portugiesisch von einer Muttersprachlerin prüfen lassen
 
