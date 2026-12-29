@@ -428,8 +428,6 @@ function showCard(session) {
   });
   const submit = h('button', { class: 'primary' }, 'Prüfen');
   const solution = h('div', { class: 'solution', 'aria-live': 'polite' });
-  const hint = card.hint ? h('p', { class: 'hint' }, card.de)
-    : button('Deutsch zeigen', (e) => e.target.replaceWith(h('p', { class: 'hint' }, card.de)), 'link');
 
   async function check(e) {
     e.preventDefault();
@@ -471,7 +469,7 @@ function showCard(session) {
     speak(pt);
   }
 
-  const form = h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), hint, input, solution, submit);
+  const form = h('form', { class: 'card', onsubmit: check }, mediaNode(card.media), h('p', { class: 'hint' }, card.de), input, solution, submit);
   const done = session.total - session.queue.length;
   const progress = h('progress', { max: session.total, value: session.shown ?? done, 'aria-label': 'Fortschritt der Runde' });
   session.shown = done;
@@ -627,7 +625,6 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
   const de = h('input', { value: card?.de ?? '', required: true, lang: 'de' });
   const group = h('select', {}, state.groups.map((g) => h('option', { value: g.id }, g.name)));
   group.value = card?.groupId ?? groupId;
-  const hint = h('input', { type: 'checkbox', checked: card?.hint ?? false });
   // Naechster Termin. Ein vergangener zeigt heute, leer heisst: keiner gesetzt.
   const planned = card?.due ? day(Math.max(card.due, Date.now())) : '';
   const term = card ? h('input', { type: 'date', value: planned, min: day(Date.now()), max: day(startOfDayIn(Date.now(), 365)) }) : null;
@@ -738,7 +735,7 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
         media = await storeMedia(media.type, file);
         file = null;
       }
-      const fields = { id: card?.id, groupId: group.value, pt: pt.value, de: de.value, media, hint: hint.checked };
+      const fields = { id: card?.id, groupId: group.value, pt: pt.value, de: de.value, media, hint: card?.hint };
       // Zweites Speichern nach einem Konflikt: Was der Nutzer nicht angefasst hat, bleibt, wie es inzwischen ist.
       const current = card && base.cards.find((c) => c.id === card.id);
       if (current && current !== card) {
@@ -784,7 +781,6 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
       results,
       h('label', {}, 'Foto, GIF oder kurzes Video vom Gerät', upload),
       h('label', {}, 'Oder Link zu einem Bild', link),
-      h('label', { class: 'check' }, hint, 'Deutsch schon vor der Antwort zeigen'),
       h('div', { class: 'row' },
         h('button', { class: 'primary', value: 'save' }, 'Speichern'),
         card ? null : h('button', { value: 'another' }, 'Speichern und nächste')),
