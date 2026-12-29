@@ -1,6 +1,6 @@
 // Ansicht "Fortschritt" zu coverage.js. Alles von aussen kommt als Parameter herein.
 import { coverage, curve, nextWords } from './coverage.js';
-import { button, date, h } from './dom.js';
+import { button, date, h, svg } from './dom.js';
 
 // Unter 1 % zwei Stellen: Ein einzelnes Dingwort soll nicht als 0 % erscheinen.
 const percent = (share) => `${(100 * share).toLocaleString('de-DE', { maximumFractionDigits: share < 0.01 ? 2 : 1 })} %`;
@@ -14,14 +14,6 @@ export const orderText = (words) => `Lege aus diesen häufigen Wörtern neue Kar
   + 'Jede Karte bekommt den deutschen Hinweis (hint: true) und ein Emoji. '
   + 'Alle kommen in die Gruppe "Häufige Wörter": Gibt es sie schon, nimm sie, sonst lege sie an.\n'
   + `Wörter: ${words.join(', ')}`;
-
-// h() aus dom.js kann kein SVG: eigener Namensraum.
-function svg(tag, attributes, ...children) {
-  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
-  el.append(...children);
-  return el;
-}
 
 // Treppe: Ein Wert gilt bis zum naechsten Tag mit Antworten.
 function chart(points) {
