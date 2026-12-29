@@ -258,7 +258,7 @@ Am Handy fehlt ohne `https` das Mikrofon.
 - **Verlass dich nicht auf jede Verbesserung:** Im Test mit einer Computerstimme verbesserte Ana 4 von 6 eingebauten Fehlern, richtige Sätze ließ sie in Ruhe. Einmal war
   ihre Verbesserung selbst falsch ("vou" statt "fui" nach "ontem"). Manche Fehler hört
   die Spracherkennung nicht. Eine Note für die Aussprache gibt es deshalb nicht.
-- **An Google gehen** deine Stimme, die gewählten Wörter samt falscher Eingaben, bis zu sechs Einträge der Lernakte (ohne "Sonstiges") und das Profil (Niveau, wofür und warum du lernst, laufende Lernwoche). **An Simli** geht Anas Stimme.
+- **An Google gehen** deine Stimme, die gewählten Wörter samt falscher Eingaben, bis zu sechs Einträge der Lernakte (ohne "Sonstiges") und das Profil (Niveau, wofür und warum du lernst, laufende Lernwoche). Im Gratis-Tarif darf Google das zur Verbesserung seiner Produkte nutzen. **An Simli** geht Anas Stimme.
   **An OpenAI** gehen danach zur Auswertung die Mitschrift, die Karten, die ganze Lernakte und das Profil.
 
 Einrichten, einmalig:

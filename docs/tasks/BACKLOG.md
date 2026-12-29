@@ -984,6 +984,12 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 
 **Abschluss (29.12.2026):** Der Nutzer hat nach dem Einbau "Passt so" gemeldet.
 
+**Entscheidung des Nutzers (29.12.2026):** Ana läuft mit einem Google-Schlüssel im Gratis-Tarif. Google bestätigte den Tarif, und eine kurze gesprochene
+Antwort kam an. Ein ganzes Gespräch damit ist noch nicht getestet, das Tageslimit ist unbekannt. Ist es erreicht, nicht auf einen bezahlten Schlüssel
+wechseln, sondern den Nutzer fragen. Die Grenze von 10 Gesprächen und 3 USD bleibt in der App, der angezeigte Betrag ist dann nur gerechnet.
+
+**Rest:** Der Zweig `claude/coach-gesicht-test` ist die erste Testversion. Ihr Inhalt ist hier überholt. Löschen nur mit Ja des Nutzers.
+
 **Result (2026-12-29):** Gebaut. `node --test`: 237 Tests grün, zusammen mit der Durchsicht des Repos.
 - Echte Gespräche in der App mit Stimme von Google und Gesicht von Simli: Verbesserungen, Mitschrift, Auswertung und Kartenvorschläge erscheinen. Der
   Lerner war eine Computerstimme, ChatGPT nachgestellt. Offen: die Auswertung mit dem echten ChatGPT-Konto und ein volles Gespräch über 5 Minuten.
