@@ -292,9 +292,11 @@ export function createChat(app, { open = false, local = true } = {}) {
     close: closeIfNarrow,
     // Der Knopf in der Leiste. Breit steht der Chat schon rechts, dann geht es zum Reden oder ins Eingabefeld.
     toggle() {
-      if (!wide.matches) setOpen(!box.classList.contains('open'));
-      else if (app.talk) app.talk();
-      else input.focus();
+      if (!wide.matches) {
+        setOpen(!box.classList.contains('open'));
+        if (box.classList.contains('open')) closer.focus(); // Escape wirkt nur im Chat
+      } else if (app.talk) app.talk();
+      else (input.isConnected ? input : foot.querySelector('button'))?.focus(); // ohne Anmeldung gibt es kein Eingabefeld
     },
     // Auftrag von ausserhalb, z. B. vorgeschlagene Karten. false: Es laeuft noch einer.
     order(text) {

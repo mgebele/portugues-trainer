@@ -258,7 +258,10 @@ function showPlay() {
     h('ul', { class: 'rows' },
       h('li', {}, h('button', { type: 'button', class: 'plain', onclick: showProgress },
         h('span', { class: 'pic', 'aria-hidden': 'true' }, icon('chart')),
-        h('span', { class: 'text' }, h('strong', {}, 'Fortschritt und Lernakte'), h('small', {}, summary(state.cards))), icon('open'))),
+        h('span', { class: 'text' }, h('strong', {}, 'Fortschritt'), h('small', {}, summary(state.cards))), icon('open'))),
+      h('li', {}, h('button', { type: 'button', class: 'plain', onclick: showRecord },
+        h('span', { class: 'pic', 'aria-hidden': 'true' }, icon('pen')),
+        h('span', { class: 'text' }, h('strong', {}, 'Lernakte'), h('small', {}, 'Fehler, Ziele und Lernplan')), icon('open'))),
       shared?.local ? h('li', {}, h('button', { type: 'button', class: 'plain', onclick: tried(showDevices) },
         h('span', { class: 'pic', 'aria-hidden': 'true' }, icon('phone')),
         h('span', { class: 'text' }, h('strong', {}, 'Handy verbinden'), h('small', {}, 'Adresse, Code und Geräte')), icon('open'))) : null,
@@ -917,6 +920,8 @@ async function startChat({ local }) {
     },
     changed: refresh,
   });
+  // Zeichnet refresh() gerade nicht neu, weil schon jemand tippt, gehoert "Heute" trotzdem auf die Seite.
+  if (plainToday?.isConnected) plainToday.before(tutor.today);
   const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
   if (fromLogin) history.replaceState(null, '', './');
   chat = createChat({

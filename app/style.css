@@ -7,7 +7,7 @@
   --right: #0a7356; --wrong: #b3362b; --wrong-soft: #fdeeec; --focus: #0a7a5c; --field: #87938e;
   --back: #0a7a5c; --back-mark: #9fe1cb;
   --l1: #dbe4e0; --l2: #9fe1cb; --l3: #45ae8f; --l4: #0a7a5c;
-  --hero: linear-gradient(140deg, #0b8463, #065340); --hero-text: #ffffff; --hero-quiet: #dcf5ec;
+  --hero: linear-gradient(140deg, #0a7c5d, #065340); --hero-text: #ffffff; --hero-quiet: #f0fcf7;
   --hero-button: #ffffff; --on-hero-button: #065340;
   --violet: #ece8fd; --on-violet: #5b3fc4; --orange: #ffeeda; --on-orange: #a1500a; --blue: #e1f0fd; --on-blue: #12609e; --rose: #fde7ec; --on-rose: #b02a50;
   --glass: rgb(255 255 255 / .86); --float: 0 0 0 1px rgb(16 40 30 / .06), 0 10px 30px -8px rgb(16 40 30 / .28);
@@ -142,7 +142,7 @@ html:has(.with-tabs), .with-tabs > main { scroll-padding-bottom: 6rem; }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .1rem; height: 100%; padding: .55rem 0 .4rem; border: 0; background: none; color: var(--muted); font-size: .75rem; line-height: 1.2; }
 .tab .icon { width: 1.6rem; height: 1.6rem; }
 .tab .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab[aria-current], .tab[aria-expanded="true"] { color: var(--accent-text); }
+.tab[aria-current] { color: var(--accent-text); }
 .tab-assistant { position: relative; }
 .tab-assistant .pic, .avatar { display: grid; place-items: center; border-radius: 50%; background: var(--hero); color: #fff; }
 .tab-assistant .pic { position: absolute; bottom: 1.55rem; width: 3.7rem; height: 3.7rem; box-shadow: 0 0 0 4px var(--bg), 0 8px 18px -6px rgb(6 83 64 / .7); transition: transform .15s; }
@@ -151,7 +151,11 @@ html:has(.with-tabs), .with-tabs > main { scroll-padding-bottom: 6rem; }
 .avatar { width: 2.2rem; height: 2.2rem; }
 /* Der Assistent arbeitet: Der Ring laeuft um. */
 .tab.working .pic::after { content: ""; position: absolute; inset: -4px; border: 3px solid transparent; border-top-color: var(--l3); border-radius: 50%; animation: turn 1s linear infinite; }
-@media (max-width: 43.99rem) { #tabs:has([aria-expanded="true"]) [aria-current]:not([aria-expanded="true"]) { color: var(--muted); } }
+/* Schmal deckt der offene Chat die Seite ab, dann ist er die Seite. Breit steht er immer da. */
+@media (max-width: 43.99rem) {
+  #tabs [aria-expanded="true"] { color: var(--accent-text); }
+  #tabs:has([aria-expanded="true"]) [aria-current]:not([aria-expanded="true"]) { color: var(--muted); }
+}
 body:has(.talk .ana) #tabs { display: none; }
 @media (hover: hover) { .tab:hover { color: var(--text); } .tab-assistant:hover .pic { transform: translateY(-2px); } }
 
@@ -236,6 +240,14 @@ label.check { flex-direction: row; align-items: center; gap: .6rem; }
 #chat.open { display: flex; position: fixed; inset: 0; z-index: 1; }
 .with-tabs #chat.open { padding-bottom: 5.8rem; }
 .with-tabs .chat-open { display: none; }
+/* Beim Reden fehlt die Leiste. Der Chat bleibt oben erreichbar, er kann etwas fragen. */
+@media (max-width: 43.99rem) { body:has(.talk .ana) .chat-open { display: revert; } }
+body:has(.talk .ana) #chat.open { padding-bottom: 0; }
+/* Niedriges Fenster: Der Platz gehoert dem Verlauf, zurueck geht es ueber "Schliessen". */
+@media (max-width: 43.99rem) and (max-height: 30rem) {
+  body:has(#chat.open) #tabs { display: none; }
+  .with-tabs #chat.open { padding-bottom: 0; }
+}
 .chat-open { margin-left: auto; padding-block: .2rem; line-height: 1.15; }
 .chat-open small { display: block; color: var(--muted); font-size: .7rem; }
 .chat-head { display: flex; align-items: center; gap: .7rem; min-height: 3.4rem; padding: 0 1rem; }

@@ -1043,10 +1043,13 @@ moderneres Aussehen (Freigabe und Wunsch des Nutzers, 2026-12-29).
 ist (sonst 672). Kräftig grün ist nur "Los".
 
 - **Abweichungen:** Am PC führt die Mitte direkt zu Ana, weil der Chat dort schon rechts steht. In einer Runde steht der Assistent
-  oben in der Kopfzeile. Fortschritt und Lernakte sind ein Eintrag mit zwei Reitern.
+  oben in der Kopfzeile. Fortschritt und Lernakte sind zwei Einträge auf einer Seite mit zwei Reitern.
 - **Nicht geprüft:** echtes Handy mit Tastatur, iPhone, Safari, Firefox.
 
-ABNAHME-22
+- **Abnahme:** fünf kleine Fehler gefunden und behoben ("Heute" fehlte bei hängender Abfrage und beim Tippen, Kontrast, Escape, Chat beim
+  Reden mit Ana, zwei grüne Knöpfe in der Leiste). Jede Korrektur einzeln im Browser geprüft, nicht noch einmal vom zweiten Agenten.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking niedrig; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: mittel, fünf kleine Fehler nachgebessert
 
 ### PT-23: Portugiesisch von einer Muttersprachlerin prüfen lassen
 

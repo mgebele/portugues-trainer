@@ -71,7 +71,8 @@ export function createTutor(app) {
   async function check() {
     draw();
     if (!today.isConnected) return;
-    signedIn = await callCoach('status').then((s) => Boolean(s.signedIn && s.plan), () => false);
+    // Haengt die Abfrage, geht es weiter wie ohne Anmeldung. Sonst fehlte "Heute" ganz.
+    signedIn = await callCoach('status', {}, AbortSignal.timeout(10_000)).then((s) => Boolean(s.signedIn && s.plan), () => false);
     asked = true;
     draw();
     if (signedIn && today.isConnected) await planner.open();

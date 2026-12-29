@@ -88,7 +88,7 @@ Ausnahmen sind "Foto wird Karte" und ein Foto, das man im Chat anhängt (siehe u
 
 ## Lernakte
 
-Unter "Üben" bei "Fortschritt und Lernakte", auch ohne Assistenten. Oben die Zahlen aus dem Protokoll (Antworten, Anteil richtig, Karten je
+Unter "Üben", auch ohne Assistenten. Oben die Zahlen aus dem Protokoll (Antworten, Anteil richtig, Karten je
 Level, häufigste Fehler), darunter Einträge nach den Themen Fehler, Fortschritt, Alltag, Ziele und Sonstiges. Man kann sie
 hinzufügen, ändern und löschen. Sie liegen im Lernstand (`notes`), also auch in der Sicherung und auf beiden Geräten.
 Höchstens 60 Einträge zu je 300 Zeichen. Ist sie voll, fällt der älteste Eintrag des Assistenten weg, nie einer des
