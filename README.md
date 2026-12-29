@@ -32,6 +32,7 @@ laufen durch dieselben Tests, ohne Veröffentlichung.
 - **Termin ändern:** Beim Bearbeiten einer Karte steht "Nächster Termin" (heute bis in 365 Tagen), auch ohne Assistent.
   Das Level bleibt. Vorziehen beschleunigt nichts: Richtig vor dem Termin der festen Regel, behält die Karte ihr Level und
   kommt an diesem Termin wieder.
+- In der Runde stehen Bild und deutsches Wort immer zusammen da, gesucht ist das portugiesische.
 - Akzente, Artikel, Großschreibung und Satzzeichen sind egal. Trifft die Antwort mit ihren Akzenten genau ein anderes
   Wort der eigenen Karten ("avó" statt "avô"), gilt sie als richtig, und die App weist darauf hin.
 
