@@ -22,7 +22,7 @@
 | PT-18 | Bessere Bilder für Verben: Zeichnungen von ARASAAC | - | Zu Wörtern wie "levar" gab es kein passendes Foto, die Karte zeigte nur ein Emoji. Das hilft beim Merken nicht. | du hast den Assistenten Karten mit Verben anlegen lassen | OFFEN (gebaut, Test mit echtem Modell offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer lässt Verben anlegen und meldet, ob die Bilder passen |
 | PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
-| PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | du hast ein Gespräch in der App geführt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | mittel | Nutzer redet mit Ana und prüft die Auswertung |
+| PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | - | ERLEDIGT (29.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-22 | Startseite aufräumen | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Der Nutzer entscheidet |
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
 | PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
@@ -981,6 +981,8 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 **Darf selbst entscheiden:** Texte, Aussehen im vorhandenen Stil, Aufteilung der Module, Zahl der gespeicherten Gespräche.
 
 **Größtes Risiko:** Ana überhört Fehler, und die Mitschrift glättet sie. Deshalb wird das gemessen und nicht versprochen.
+
+**Abschluss (29.12.2026):** Der Nutzer hat nach dem Einbau "Passt so" gemeldet.
 
 **Result (2026-12-29):** Gebaut. `node --test`: 237 Tests grün, zusammen mit der Durchsicht des Repos.
 - Echte Gespräche in der App mit Stimme von Google und Gesicht von Simli: Verbesserungen, Mitschrift, Auswertung und Kartenvorschläge erscheinen. Der
