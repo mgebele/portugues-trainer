@@ -27,7 +27,7 @@
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
 | PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
 | PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
-| PT-26 | Klare Bilder: Stammbaum für Familie, Bildfolgen für Verben | PT-18 | Bei "irmã", "primo" und "levar" erkennt man auf dem Bild nicht, was gemeint ist. Ein unklares Bild lenkt beim Lernen ab, statt zu helfen. | - | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer gibt den Start frei |
+| PT-26 | Klare Bilder: Stammbaum für Familie, Bildfolgen für Verben | PT-18 | Bei "irmã", "primo" und "levar" erkennt man auf dem Bild nicht, was gemeint ist. Ein unklares Bild lenkt beim Lernen ab, statt zu helfen. | - | VORSCHLAG (alle 64 Bilder geprüft, 17 zu tauschen) | wartet auf Freigabe | mittel | Nutzer gibt die neuen Bilder frei |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -1131,8 +1131,6 @@ in der Runde immer dabei (eigene Änderung vom 2026-12-29). Im Memory steht das 
 - "a filha", "o filho": Pfeil auf ein Kind. Verständlich, aber derselbe Stil wie bei der Schwester.
 - "levar" (6139): Mann trägt einen Ball. Das zeigt "tragen", nicht "mitnehmen". "chegar" (11708) ist ebenso unklar.
 - "o sogro", "a sogra": nur die Emojis für alter Mann und alte Frau.
-- Verdacht nur nach dem Dateinamen, noch nicht angesehen: "a viagem" (Tunnel), "a cidade" (Gemälde), "o endereço",
-  "bom dia" (Strand), "boa noite", "prazer em conhecer".
 
 **Lösung:**
 1. **Familie:** eigene Zeichnungen aus einer Vorlage. Immer derselbe kleine Stammbaum, "Du" (eu) immer an derselben Stelle und
@@ -1144,8 +1142,38 @@ in der Runde immer dabei (eigene Änderung vom 2026-12-29). Im Memory steht das 
    chegar, visitar.
 3. **Übrige unklare Karten:** besseres freies Foto, GIF oder Video von Wikimedia Commons, sonst eine Zeichnung, sonst Emoji.
 
+**Ergebnis der Blindprüfung vom 2026-12-29 (vom Nutzer freigegeben, nur geprüft, nichts gezeichnet oder getauscht):**
+47 klar, 9 unklar, 8 falsch. Die Spalte "Vorschlag" ist eine Empfehlung.
+
+| Karte | Deutsch | Bild | Urteil | Erste Antwort | Vorschlag |
+|---|---|---|---|---|---|
+| chegar | ankommen | ARASAAC 11708 | falsch | ansprechen | Bildfolge |
+| bom dia | Guten Morgen | Foto | falsch | Guten Abend | Foto oder Zeichnung: Aufstehen, Frühstück |
+| a viagem | die Reise | Foto | falsch | Stau | Foto: Koffer, Reisende |
+| a sogra | die Schwiegermutter | Emoji | falsch | Oma | Stammbaum |
+| o sogro | der Schwiegervater | Emoji | falsch | Opa | Stammbaum |
+| tudo bem? | Alles gut? | Emoji | falsch | Hallo | Zeichnung suchen, sonst bleibt Emoji |
+| com licença | Entschuldigung, darf ich? | Emoji | falsch | Tür | Zeichnung suchen, sonst bleibt Emoji |
+| estou satisfeito / estou satisfeita | Ich bin satt (Mann / Frau) | Emoji | falsch | Guten Appetit (auch: Ich habe Hunger) | Zeichnung: leerer Teller, Hand auf dem Bauch |
+| levar | mitnehmen | ARASAAC 6139 | unklar | tragen (auch: bringen) | Bildfolge |
+| visitar | besuchen | ARASAAC 4772 | unklar | Tür öffnen (auch: besuchen) | Bildfolge |
+| o endereço | die Adresse | Foto | unklar | Hausnummer | Foto: Brief oder Umschlag mit Anschrift |
+| a cidade | die Stadt | Foto | unklar | Straße (auch: Stadt) | Foto: Stadt von oben |
+| a chave | der Schlüssel | Foto | unklar | Schloss (auch: Schlüssel) | Foto: nur ein Schlüssel |
+| o primo | der Cousin | ARASAAC 30340 | unklar | Freund (auch: Cousin) | Stammbaum |
+| a esposa | die Ehefrau | ARASAAC 8110 | unklar | Braut (auch: Ehefrau) | Stammbaum |
+| a irmã | die Schwester | ARASAAC 2422 | unklar | Tochter (auch: Schwester) | Stammbaum |
+| o marido | der Ehemann | ARASAAC 8111 | unklar | Bräutigam (auch: Ehemann) | Stammbaum |
+
+Klar: o pão, a cadeira, amanhã, o ovo, a colher, a manga, a mesa, o arroz, por favor, o queijo, está muito gostoso, a faca, os pais, a rua, a maçã, a casa, boa noite, o prato, o aeroporto, o garfo, o filho, a loja, o domingo, prazer em conhecer, o mercado, a cama, o banheiro, o carro, o café, o frango, a banana, o feijão, o peixe, hoje, a água, obrigado / obrigada, onde fica o banheiro?, a filha, a laranja, a estação, o ônibus, o leite, o abacaxi, o cachorro, a carne, a família, a toalha.
+
+- **Sagt das Gegenteil:** "bom dia" wirkt wie Abend, "estou satisfeito" wie Hunger. Diese beiden zuerst tauschen.
+- **Grenze der Prüfung:** Geprüft hat ein Modell (Claude Opus), einmal. Es kannte aus seinem Startkontext die Klage des Nutzers
+  über Schwester, Cousin, Tochter und levar. Ohne das wäre "Cousin" nach eigener Aussage wohl nicht gefallen. "a filha" gilt nach der
+  Regel als klar, ist aber ebenso beeinflusst. Die zweite Blindprüfung braucht deshalb einen Prüfer ohne dieses Gespräch und ohne Repo-Wissen.
+
 **Goal:** Fertig, wenn
-- alle 64 Karten blind geprüft sind: Ein frischer Agent sieht nur das Bild, ohne Wort und Dateinamen, und nennt die Bedeutung.
+- (erledigt am 2026-12-29) alle 64 Karten blind geprüft sind: Ein frischer Agent sieht nur das Bild, ohne Wort und Dateinamen, und nennt die Bedeutung.
   Beim Stammbaum kennt er nur die Regel "Du bist die Person mit der Farbe X, gesucht ist die hervorgehobene". Ergebnis je Karte
   als Tabelle in diesem Abschnitt. "klar": die erste Antwort nennt das deutsche Wort oder ein Synonym. "unklar": es steht nur unter
   mehreren Antworten. Sonst "falsch". Der Prüfer bekommt neutrale Dateinamen und nur den Hinweis "Ding, Person, Tätigkeit oder Satz",
@@ -1174,7 +1202,7 @@ in der Runde immer dabei (eigene Änderung vom 2026-12-29). Im Memory steht das 
   in Claude Code. Für das Guthaben passt PT-15 (Wortvorrat) besser. Höhe und Verfallsdatum sind nicht geprüft.
 
 **Festlegungen für den Bau (aus der Fragenprobe):**
-- **Kartenliste:** `~/.portugues-trainer/stand.json` nur lesen. Erster Schritt: Wörter und Bilder als Tabelle hier eintragen.
+- **Kartenliste:** `~/.portugues-trainer/stand.json` nur lesen. Die Tabelle oben zeigt den Stand vom 2026-12-29.
 - **Stammbaum:** "Du" ist eine neutrale Figur ohne erkennbares Geschlecht. Alle anderen sind klar Mann oder Frau, Junge oder Mädchen.
   marido und esposa stehen neben "Du". sogro und sogra sind die Eltern dieses Partners, cunhado und cunhada seine Geschwister.
   tio und tia sind Geschwister eines Elternteils, primo und prima deren Kinder. Bei pais und família sind mehrere Personen hervorgehoben.
