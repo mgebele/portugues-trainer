@@ -27,6 +27,7 @@
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
 | PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
 | PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
+| PT-26 | Klare Bilder: Stammbaum für Familie, Bildfolgen für Verben | PT-18 | Bei "irmã", "primo" und "levar" erkennt man auf dem Bild nicht, was gemeint ist. Ein unklares Bild lenkt beim Lernen ab, statt zu helfen. | - | VORSCHLAG | wartet auf Freigabe | mittel | Nutzer gibt den Start frei |
 
 ### PT-1: ChatGPT als Sprachcoach: erster Test am PC
 
@@ -1115,3 +1116,88 @@ Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29
 
 Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: mittel, drei kleine Korrekturen nach der Abnahme (Antworttext nach Nein, doppeltes
 Schreiben, falsche Uhr), mit Tests, ohne zweite Abnahme.
+
+### PT-26: Klare Bilder: Stammbaum für Familie, Bildfolgen für Verben
+
+Auftrag des Nutzers vom 2026-12-29: Aufgabe anlegen, um klarere Bilder zu finden, gern mehrere Bilder je Wort, GIFs oder kurze
+Videos. Der Bau ist noch nicht freigegeben. Geplant von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
+
+**Ziel und Nutzen:** Wer Bild und deutsches Wort sieht, versteht sofort, warum dieses Bild dazugehört. Das deutsche Wort steht
+in der Runde immer dabei (eigene Änderung vom 2026-12-29). Im Memory steht das Bild weiter allein, dort muss es ohne Wort klar sein.
+
+**Befund (64 Karten des Nutzers am 2026-12-29: 41 Fotos, 16 Zeichnungen von ARASAAC, 7 Emojis; die 16 Zeichnungen angesehen):**
+- "a irmã" (Zeichnung 2422): Erwachsener mit zwei Kindern, Pfeil auf das Mädchen. ARASAAC nutzt dasselbe Bild für "filha".
+- "o primo" (30340): zwei graue Familien, Pfeil auf einen Jungen. Es fehlt, wessen Cousin er ist.
+- "a filha", "o filho": Pfeil auf ein Kind. Verständlich, aber derselbe Stil wie bei der Schwester.
+- "levar" (6139): Mann trägt einen Ball. Das zeigt "tragen", nicht "mitnehmen". "chegar" (11708) ist ebenso unklar.
+- "o sogro", "a sogra": nur die Emojis für alter Mann und alte Frau.
+- Verdacht nur nach dem Dateinamen, noch nicht angesehen: "a viagem" (Tunnel), "a cidade" (Gemälde), "o endereço",
+  "bom dia" (Strand), "boa noite", "prazer em conhecer".
+
+**Lösung:**
+1. **Familie:** eigene Zeichnungen aus einer Vorlage. Immer derselbe kleine Stammbaum, "Du" (eu) immer an derselben Stelle und
+   in derselben Farbe, die gesuchte Person kräftig hervorgehoben, alle anderen blass, Linien zeigen die Verwandtschaft.
+   Wörter: pai, mãe, pais, irmão, irmã, filho, filha, marido, esposa, avô, avó, tio, tia, primo, prima, sogro, sogra,
+   cunhado, cunhada, família.
+2. **Verben:** eine Bildfolge aus zwei bis drei Schritten in einem Bild (vorher, dabei, nachher) oder eine kurze Endlosbewegung.
+   Beispiel "levar": Person nimmt zu Hause eine Tasche, geht los, kommt mit der Tasche bei Freunden an. Mindestens levar,
+   chegar, visitar.
+3. **Übrige unklare Karten:** besseres freies Foto, GIF oder Video von Wikimedia Commons, sonst eine Zeichnung, sonst Emoji.
+
+**Goal:** Fertig, wenn
+- alle 64 Karten blind geprüft sind: Ein frischer Agent sieht nur das Bild, ohne Wort und Dateinamen, und nennt die Bedeutung.
+  Beim Stammbaum kennt er nur die Regel "Du bist die Person mit der Farbe X, gesucht ist die hervorgehobene". Ergebnis je Karte
+  als Tabelle in diesem Abschnitt. "klar": die erste Antwort nennt das deutsche Wort oder ein Synonym. "unklar": es steht nur unter
+  mehreren Antworten. Sonst "falsch". Der Prüfer bekommt neutrale Dateinamen und nur den Hinweis "Ding, Person, Tätigkeit oder Satz",
+- jede Karte mit "unklar" oder "falsch" ein neues Bild hat oder als "bleibt Emoji" mit Grund in der Tabelle steht,
+- in einer zweiten Blindprüfung durch einen anderen frischen Agenten irmã, primo, filha und levar klar sind und von den übrigen
+  neuen Bildern mindestens 9 von 10. Höchstens drei Zeichenversuche je Bild, danach mit Befund in die Tabelle,
+- neue Karten mit diesen Wörtern die eigenen Bilder zuerst vorgeschlagen bekommen, im Formular und beim Assistenten,
+- die Bilder hell, dunkel, im Memory (kleine Kachel), am Handy (375 Pixel breit) und offline zu sehen sind,
+- der Nutzer eine Übersicht alt gegen neu gesehen und dem Tausch auf seinen Karten zugestimmt hat,
+- `node --test` grün ist. Sonst stopp nach 15 Runden.
+
+**Größe:** mittel. Zuerst nur irmã, primo, filha, levar bauen und blind prüfen. Erst wenn das klappt, der Rest.
+
+**Betroffene Dateien:** neuer Ordner `app/bilder/` (SVG), `app/js/images.js` (eigene Bilder zuerst finden), `app/js/app.js` und
+`app/style.css` (Darstellung), `app/js/agent.js`
+(Hinweis zur Bildsuche), `app/sw.js` (offline), `tools/coach/server.mjs` (kennt den Dateityp SVG noch nicht), `tools/make_seed.mjs` und `app/js/seed.js` (sogro, sogra), `test/images.test.js`, `README.md`.
+
+**Schon entschieden:**
+- Eigene Zeichnungen als SVG-Dateien, die zur App gehören. Grund: kostenlos, einheitlich, scharf, offline, keine Lizenzfrage,
+  und SVG kann sich bewegen. Hochladen geht nicht, das Programm auf dem PC lehnt SVG aus Sicherheitsgründen ab.
+- "Mehrere Bilder zu einem Wort" heißt Bildfolge in einem Bild. So bleiben Karten, Sicherung und Abgleich unverändert.
+- Bewegung läuft höchstens etwa vier Sekunden je Durchlauf und steht still, wenn das Gerät "Bewegung reduzieren" meldet. Das
+  Standbild muss allein verständlich sein. In die Bilder kommt kein portugiesisches Wort, sonst verrät es die Antwort ("Du" ist erlaubt).
+- Claude erzeugt laut [Anthropic](https://platform.claude.com/docs/en/build-with-claude/vision) keine Bilder oder Fotos. Das
+  verfallende Claude-Guthaben kann nur beim Prüfen und beim Zeichnen von SVG helfen, und das geht ohne Extrakosten
+  in Claude Code. Für das Guthaben passt PT-15 (Wortvorrat) besser. Höhe und Verfallsdatum sind nicht geprüft.
+
+**Festlegungen für den Bau (aus der Fragenprobe):**
+- **Kartenliste:** `~/.portugues-trainer/stand.json` nur lesen. Erster Schritt: Wörter und Bilder als Tabelle hier eintragen.
+- **Stammbaum:** "Du" ist eine neutrale Figur ohne erkennbares Geschlecht. Alle anderen sind klar Mann oder Frau, Junge oder Mädchen.
+  marido und esposa stehen neben "Du". sogro und sogra sind die Eltern dieses Partners, cunhado und cunhada seine Geschwister.
+  tio und tia sind Geschwister eines Elternteils, primo und prima deren Kinder. Bei pais und família sind mehrere Personen hervorgehoben.
+- **Zuordnung:** nur über das portugiesische Wort ohne Artikel (`plainWord`). Im Assistenten liefert `searchDrawings` das eigene
+  Bild als ersten Treffer, im Formular `searchImages`, auch bei Wörtern mit Artikel.
+- **Darstellung:** Adresse relativ speichern (`./bilder/irma.svg`). Eigene Bilder verhalten sich wie Zeichnungen: weißer Grund,
+  nie beschnitten. `isDrawing` kennt bisher nur ARASAAC.
+- **Offline:** alle SVG in `SHELL` in `app/sw.js`. Ein Test vergleicht Ordner und Liste.
+- **Startkarten:** Nur sogro und sogra wechseln vom Emoji zum eigenen Bild. Alle anderen Startbilder bleiben gleich, auch wenn
+  `tools/make_seed.mjs` neu lädt.
+
+**Darf selbst entscheiden:** Farben, Zeichenstil, Dateinamen, Form der Vorlage, Bildfolge oder Bewegung je Verb, Auswahl freier
+Fotos mit Bildnachweis, Aufbau der Übersicht.
+
+**Nur mit Ja des Nutzers:**
+- Tausch der Bilder auf seinen Karten. Danach über den vorhandenen Befehl `saveCard`, mit Sicherung vorher. Level, Termin,
+  Gruppe und Texte bleiben. `~/.portugues-trainer/stand.json` nie von Hand ändern.
+- Bilder mit Gemini erzeugen. Laut Suche am 2026-12-29 etwa 0,04 bis 0,07 USD je Bild, nicht im Gratis-Tarif. Nur, falls eigene Zeichnungen
+  nicht reichen.
+- Neue Konten oder Schlüssel für Videodienste. Pexels vergibt laut eigener Seite derzeit wohl keine neuen Schlüssel, GIPHY braucht
+  einen (siehe PT-18).
+
+**Gehört nicht dazu:** Merkbilder als Eselsbrücke (PT-17), neue Karten, neue Spielregeln im Memory, ein neues Feld für mehrere Bilder.
+
+**Größtes Risiko:** Die Zeichnungen wirken unbeholfen oder sind für Menschen weniger klar als für ein Modell. Deshalb erst vier
+Wörter und vor dem Tausch der Blick des Nutzers auf die Übersicht.
