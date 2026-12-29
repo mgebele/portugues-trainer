@@ -406,12 +406,13 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
       let changes = diff(before, job.draft);
       // Die App zaehlt selbst und fragt erst am Ende, einmal fuer alles. Neues legt ein Nein nicht still.
       const edited = changes.filter((c) => c.list === 'cards' && c.before && c.after);
+      let refused = false;
       if (edited.length > MANY) {
         const agreed = await confirm(`${edited.length} vorhandene Karten ändern? ${examples(edited)}`, 'Ändern');
         signal.throwIfAborted();
         if (!agreed) {
           changes = changes.filter((c) => !edited.includes(c));
-          answer = `Deine ${edited.length} vorhandenen Karten bleiben, wie sie sind.${changes.length ? ' Den Rest habe ich übernommen.' : ''}`;
+          refused = true;
         }
       }
       // Erst jetzt steht fest, dass eine Karte das Foto bekommt. Vor dem Lernstand, damit keine Karte ins Leere zeigt.
@@ -424,6 +425,11 @@ export function createAgent({ ask, findImages, findDrawings, getState, update, c
         for (const change of wanting) change.after.media = photo.media;
       }
       const skipped = changes.length ? await commit(changes) : 0;
+      // Der Text des Modells beschreibt den ganzen Auftrag und stimmt nach einem Nein nicht mehr.
+      if (refused) {
+        const rest = skipped ? ' Vom Rest ging nicht alles.' : ' Den Rest habe ich übernommen.';
+        answer = `Deine ${edited.length} vorhandenen Karten bleiben, wie sie sind.${changes.length ? rest : ''}`;
+      }
       answer ||= changes.length || job.session || job.sentences || job.placement ? 'Erledigt.' : 'Dazu kam keine Antwort. Bitte anders fragen.';
       // Fuer spaetere Auftraege genuegen Frage und Antwort. Den Stand liest der Agent jedes Mal frisch.
       history = [...earlier, message, { role: 'assistant', phase: 'final_answer', content: answer }].slice(-MAX_HISTORY);

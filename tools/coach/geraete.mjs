@@ -41,6 +41,7 @@ export function createDevices({ dir, now }) {
     devices = next;
   }
   const lastUse = (d) => d.seen ?? d.added; // Geraete von frueher haben noch kein seen
+  const stale = (d) => Math.abs(now() - lastUse(d)) >= DAY; // abs: Eine Zeit in der Zukunft (Uhr ging vor) wird berichtigt
   const valid = (d) => now() - lastUse(d) < UNUSED_DAYS * DAY;
 
   const currentCode = () => {
@@ -83,9 +84,12 @@ export function createDevices({ dir, now }) {
       let found = null;
       for (const device of await load()) if (timingSafeEqual(Buffer.from(device.hash, 'hex'), hash)) found = device;
       if (!found || !valid(found)) return false;
-      if (now() - lastUse(found) >= DAY) {
+      if (stale(found)) {
         // Scheitert das Merken, bleibt das Geraet trotzdem verbunden. Der naechste Zugriff versucht es wieder.
-        await inTurn(() => save(devices.map((d) => (d.id === found.id ? { ...d, seen: now() } : d))))
+        // In der Warteschlange neu ansehen: Eine gleichzeitige Anfrage kann es schon gemerkt haben.
+        await inTurn(async () => {
+          if (devices.some((d) => d.id === found.id && stale(d))) await save(devices.map((d) => (d.id === found.id ? { ...d, seen: now() } : d)));
+        })
           .catch((error) => console.error(`Nutzung nicht gemerkt: ${error.code ?? error.name}`));
       }
       return true;

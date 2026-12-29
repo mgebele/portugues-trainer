@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { watch } from 'node:fs';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -536,4 +538,33 @@ test('Laesst sich die Nutzung nicht merken, bleibt das Geraet verbunden', async 
   t.after(() => rm(dir, { force: true }));
   clock.now += 2 * 24 * 60 * 60_000;
   assert.deepEqual((await phone.post('access')).json(), { local: false, paired: true });
+});
+
+test('Die Nutzung wird je Tag einmal gemerkt, auch bei gleichzeitigen Anfragen und nach einer falschen Uhr', async (t) => {
+  const { phone, pair, clock, dir } = await setup(t);
+  const DAY = 24 * 60 * 60_000;
+  await pair();
+  const token = phone.jar.cookie.split('=')[1];
+  const file = path.join(dir, 'geraete.json');
+  const { devices } = createCoach({ dir, now: () => clock.now, homeAddress: HOME });
+  clock.now += 2 * DAY;
+  await devices.isPaired(token);
+  await writeFile(file, 'unberuehrt');
+  await Promise.all(Array.from({ length: 20 }, () => devices.isPaired(token)));
+  assert.equal(await readFile(file, 'utf8'), 'unberuehrt');
+
+  // Mehrere zugleich nach einem Tag: Nur die erste schreibt, die anderen sehen ihren Eintrag.
+  let reads = 0;
+  const counted = createCoach({ dir, now: () => clock.now, homeAddress: HOME }).devices;
+  await writeFile(file, JSON.stringify([{ id: 'x', name: 'Handy', added: clock.now - 5 * DAY, hash: createHash('sha256').update(token).digest('hex') }]));
+  const watcher = watch(dir, (event, name) => { if (name?.startsWith('geraete.json') && event === 'rename') reads += 1; });
+  assert.ok((await Promise.all(Array.from({ length: 20 }, () => counted.isPaired(token)))).every(Boolean));
+  await new Promise((resolve) => { setTimeout(resolve, 200); });
+  watcher.close();
+  assert.ok(reads <= 4, `${reads} Dateiereignisse`);
+
+  // Uhr ging 79 Tage vor und wird gestellt: Die naechste Nutzung berichtigt den Wert.
+  clock.now -= 79 * DAY;
+  assert.equal(await counted.isPaired(token), true);
+  assert.equal(JSON.parse(await readFile(file, 'utf8'))[0].seen, clock.now);
 });

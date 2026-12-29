@@ -1037,7 +1037,7 @@ darunter zum Beispiel "Achtung: avó heißt Oma". Eine Antwort ganz ohne Akzente
 
 **Stand 2026-12-29:** Gebaut. Der Hinweis nennt nur Wörter, zu denen es eine eigene Karte gibt.
 
-ABNAHME-24
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: gut, keine Nachbesserung.
 
 ### PT-25: Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme
 
@@ -1063,4 +1063,5 @@ Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29
 - **Geräte:** Die 90 Tage zählen ab der letzten Nutzung, auf einen Tag genau.
 - **Tests bei Pull Requests:** sichtbar, aber nicht erzwungen. `main` hat keinen Branch-Schutz.
 
-ABNAHME-25
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking unbekannt; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: mittel, drei kleine Korrekturen nach der Abnahme (Antworttext nach Nein, doppeltes
+Schreiben, falsche Uhr), mit Tests, ohne zweite Abnahme.

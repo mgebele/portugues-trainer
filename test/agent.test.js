@@ -325,3 +325,17 @@ test('Stopp waehrend der Rueckfrage aendert nichts', async () => {
   assert.equal(seen.saved, 0);
   assert.deepEqual(state, many());
 });
+
+test('Nein beim Verschieben, Ja beim Loeschen der alten Gruppe: Die Antwort behauptet nicht, der Rest sei uebernommen', async () => {
+  const { agent, state } = setup([
+    [call('addGroup', { name: 'Neu' })],
+    ([{ id }]) => many().cards.map((c) => call('saveCard', { id: c.id, groupId: id, pt: c.pt, de: c.de, hint: null, image: null, emoji: null })),
+    [call('removeGroup', { groupId: 'g' })],
+    [message('Alles verschoben.')],
+  ], { state: many(), confirm: async (question) => question.startsWith('Gruppe') });
+  const { text, skipped } = await agent.send('x');
+  assert.deepEqual(state.cards, many().cards);
+  assert.ok(state.groups.some((g) => g.id === 'g'));
+  assert.equal(skipped, 1);
+  assert.equal(text, 'Deine 12 vorhandenen Karten bleiben, wie sie sind. Vom Rest ging nicht alles.');
+});
