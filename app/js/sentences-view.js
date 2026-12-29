@@ -1,7 +1,7 @@
 // Oberflaeche zu sentences.js und satztest.js. Wird erst geladen, wenn jemand Saetze ueben will.
 import { ask, needSignIn } from './coach.js';
 import { commands } from './commands.js';
-import { button, cheer, h } from './dom.js';
+import { backButton, button, cheer, h } from './dom.js';
 import { expectation, headline, outcome, reportText, runTest } from './satztest.js';
 import { checkSentence, createRound, makeSituations, MAX_ANSWER, plain, sameSentence } from './sentences.js';
 import { speak, speechProblem } from './speech.js';
@@ -39,7 +39,7 @@ export function sentencesView({ topic, home, busy }) {
 
   async function load() {
     busy(true);
-    draw(h('div', { class: 'bar' }, button('Zurück', home, 'link')),
+    draw(h('div', { class: 'bar' }, backButton(home)),
       h('p', { class: 'muted center', role: 'status' }, 'Denkt sich fünf Situationen aus…'));
     try {
       await needSignIn(signal);
@@ -218,7 +218,7 @@ export function testView({ home }) {
   }
 
   const node = h('div', {},
-    h('div', { class: 'bar' }, button('Zurück', home, 'link')),
+    h('div', { class: 'bar' }, backButton(home)),
     h('section', { class: 'panel' },
       h('h2', {}, 'Satztest'),
       h('p', {}, '20 vorbereitete Sätze, 10 richtig und 10 mit Fehler, geprüft wie in der Übung. Nutzt das Kontingent deines ChatGPT-Abos.'),

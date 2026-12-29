@@ -23,7 +23,7 @@
 | PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
 | PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | - | ERLEDIGT (29.12.2026) | freigegeben am 28.12.2026 | mittel | - |
-| PT-22 | Startseite aufräumen, Leiste unten mit Ana | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | VORSCHLAG | wartet auf Freigabe | mittel | Der Nutzer entscheidet |
+| PT-22 | Startseite aufräumen, Leiste unten mit Ana | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | mittel | Nutzer probiert Leiste und Tastatur am Handy aus |
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
 | PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
 | PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
@@ -1035,8 +1035,21 @@ gleich. Keine gespeicherten Daten ändern sich. Reden am Handy gehört nicht daz
 am unteren Rand des iPhones), jede heutige Funktion mit höchstens drei Klicks erreichbar bleibt, ein laufender Auftrag beim Umschalten
 weiterläuft, alles auch ohne Assistent und in Hell und Dunkel stimmt und `node --test` grün ist, oder stopp nach 15 Runden.
 
-**Größe:** mittel. **Schon entschieden:** Leiste unten, Ana in der Mitte, links Vokabeln (Wunsch des Nutzers).
+**Größe:** mittel. **Schon entschieden:** Leiste unten, links Vokabeln. Die Mitte heißt "Assistent" und bekommt ein Icon, die ganze App ein
+moderneres Aussehen (Freigabe und Wunsch des Nutzers, 2026-12-29).
 **Darf selbst entscheiden:** Abstände, Symbole, Beschriftungen.
+
+**Stand 2026-12-29:** Gebaut. Gemessen bei 375 Pixel: Die erste Gruppe beginnt bei 486 statt 1372 Pixel, solange die Einstufung gemacht
+ist (sonst 672). Kräftig grün ist nur "Los".
+
+- **Abweichungen:** Am PC führt die Mitte direkt zu Ana, weil der Chat dort schon rechts steht. In einer Runde steht der Assistent
+  oben in der Kopfzeile. Fortschritt und Lernakte sind zwei Einträge auf einer Seite mit zwei Reitern.
+- **Nicht geprüft:** echtes Handy mit Tastatur, iPhone, Safari, Firefox.
+
+- **Abnahme:** fünf kleine Fehler gefunden und behoben ("Heute" fehlte bei hängender Abfrage und beim Tippen, Kontrast, Escape, Chat beim
+  Reden mit Ana, zwei grüne Knöpfe in der Leiste). Jede Korrektur einzeln im Browser geprüft, nicht noch einmal vom zweiten Agenten.
+
+Ausgeführt von: Claude Code, claude-opus-5-6, Thinking niedrig; Abnahme: Claude Code, claude-opus-5-6, Thinking unbekannt; Qualität: mittel, fünf kleine Fehler nachgebessert
 
 ### PT-23: Portugiesisch von einer Muttersprachlerin prüfen lassen
 

@@ -7,7 +7,7 @@ import { state } from './store.js'; // immer der aktuelle Stand, nur zum Lesen
 import { speak, speechProblem } from './speech.js';
 import { suggestGerman, suggestPortuguese } from './dictionary.js';
 import { coachAvailable } from './coach.js';
-import { button, cheer, date, h } from './dom.js';
+import { backButton, button, cheer, date, h, icon } from './dom.js';
 import { MIN_CARDS } from './memory.js';
 import { gameCards, memoryPanel, memoryView } from './memory-view.js';
 import { recordView } from './record-view.js';
@@ -28,8 +28,11 @@ let assistant = false; // Der Chat ist da, dann gibt es auch Satzuebung und Uebe
 let tutor = null; // Tagesplan, Erklaerung und Auswertung (tutor-view.js), nur mit dem Assistenten.
 let photoEntry = null; // "Foto wird Karte" (photo-view.js), nur mit dem Assistenten und angemeldet sichtbar.
 let order = null; // Auftrag an den Assistenten, siehe chat.js.
-let signedIn = false; // bei ChatGPT angemeldet, erst dann nimmt der Assistent Auftraege an
+let signedIn = false; // null: wird gerade gefragt. Bei ChatGPT angemeldet, erst dann nimmt der Assistent Auftraege an
 let drawnOn = ''; // Tag, an dem die Ansicht gezeichnet wurde: Ueber Nacht werden Karten faellig.
+let chat = null; // siehe chat.js
+let home = showHome; // Hauptseite, zu der Runden und Spiele zurueckkehren: Vokabeln oder Ueben
+let plainToday = null; // "Heute" ohne Tagesplan
 let quiet = false; // Die Ansicht wird nur neu gezeichnet, nicht neu geoeffnet: dann ohne Einblenden.
 
 // Zeichnet, ohne dass die Seite noch einmal einblendet.
@@ -42,10 +45,36 @@ function quietly(draw) {
   }
 }
 
+// ---------- Leiste unten ----------
+
+const tabButton = (name, label, picture, onclick) => h('button', { type: 'button', class: `tab tab-${name}`, onclick }, h('span', { class: 'pic' }, picture), h('span', { class: 'name' }, label));
+const wordsTab = tabButton('home', 'Vokabeln', icon('words'), () => go(showHome));
+const playTab = tabButton('play', 'Üben', icon('play'), () => go(showPlay));
+const assistantTab = tabButton('assistant', 'Assistent', icon('spark', 'star'), () => chat.toggle());
+assistantTab.hidden = true;
+const tabs = h('nav', { id: 'tabs', 'aria-label': 'Schnellmenü' }, wordsTab, assistantTab, playTab);
+document.body.append(tabs);
+
+function go(page) {
+  if (!state) return;
+  chat?.close();
+  page();
+}
+
+// Hauptseiten zeigen die Leiste. In einer Runde, einem Spiel und einem Formular fehlt sie, dort zaehlt der Platz.
+function setTab(current) {
+  document.body.classList.toggle('with-tabs', Boolean(current));
+  for (const tab of [wordsTab, assistantTab, playTab]) {
+    if (tab === current) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+}
+
 const show = (...nodes) => {
   leave?.();
   leave = null;
   redraw = null;
+  setTab(null);
   root.classList.toggle('enter', !quiet);
   root.replaceChildren(...nodes.flat().filter(Boolean));
   if (document.activeElement === document.body) root.focus({ preventScroll: true }); // sonst beginnt die Tabtaste ganz oben
@@ -128,24 +157,37 @@ function levelBar(cards) {
       h('div', {}, h('strong', {}, String(counts[i])), h('span', { class: `l${i + 1}` }, name)))));
 }
 
-function groupPanel(group) {
+// Eine Zeile je Gruppe. Der Ring zeigt, wie weit die Karten im Schnitt sind.
+function groupRow(group) {
   const cards = cardsOf(group.id);
   const due = sessionCards(cards, Date.now());
   const waiting = cards.filter((c) => c.level < MASTERED || c.due).map((c) => c.due); // ohne die Gelernten ohne Termin
-  const sitting = cards.every((c) => c.level === MASTERED);
+  const sitting = cards.filter((c) => c.level === MASTERED).length;
   let status = 'Noch keine Karten';
-  if (due.length) status = `${due.length} Karten fällig (${due[0].level < MASTERED ? `Level ${due[0].level}` : 'Wiederholung'})`;
-  else if (waiting.length) status = `${sitting ? 'Alle Karten sitzen. ' : ''}Weiter am ${new Date(Math.min(...waiting)).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  if (due.length) status = `${due.length} fällig, ${sitting} von ${cards.length} sitzen`;
+  else if (waiting.length) status = `Weiter am ${new Date(Math.min(...waiting)).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}`;
   else if (cards.length) status = 'Alle Karten sitzen';
 
-  return h('section', { class: 'panel' },
-    h('h2', {}, group.name),
-    h('p', { class: 'muted' }, status),
-    cards.length ? levelBar(cards) : null,
-    h('div', { class: 'row' },
-      due.length ? button('Lernen', () => startSession(group.name, due), 'primary') : null,
-      !due.length && cards.length ? button('Frei üben', () => startSession(group.name, cards)) : null,
-      button('Karten', () => showGroup(group.id))));
+  const ring = h('span', { class: 'ring', 'aria-hidden': 'true' }, mediaNode(cards.find((c) => c.media)?.media));
+  const steps = cards.reduce((sum, c) => sum + c.level - 1, 0);
+  ring.style.setProperty('--done', `${cards.length ? Math.round((100 * steps) / (cards.length * (MASTERED - 1))) : 0}%`);
+  const learn = due.length ? button('Lernen', () => startSession(group.name, due), 'soft')
+    : cards.length ? button('Üben', () => startSession(group.name, cards)) : null;
+  learn?.setAttribute('aria-label', `${group.name}: ${learn.textContent}`);
+  return h('li', {},
+    h('button', { type: 'button', class: 'plain', onclick: () => showGroup(group.id) },
+      ring, h('span', { class: 'text' }, h('strong', {}, group.name), h('small', {}, status))),
+    learn);
+}
+
+// "Heute" ohne Tagesplan: die erste Gruppe mit faelligen Karten.
+function todayPanel() {
+  const [group, due] = state.groups.map((g) => [g, sessionCards(cardsOf(g.id), Date.now())]).find(([, cards]) => cards.length) ?? [];
+  return h('section', { class: 'panel hero', hidden: signedIn !== false },
+    h('h2', {}, 'Heute'),
+    group ? [h('p', {}, h('strong', {}, group.name)), h('p', {}, due[0].level < MASTERED ? `Level ${due[0].level}` : 'Wiederholung'),
+      h('div', { class: 'row' }, button(`Los (${due.length} ${due.length === 1 ? 'Karte' : 'Karten'})`, () => startSession(group.name, due), 'primary'))]
+      : h('p', {}, state.cards.length ? 'Heute ist nichts fällig. Schön!' : 'Leg dein erstes Wort an.'));
 }
 
 // Solange es keine Einstufung gibt und wenn ihr Plan abgelaufen ist.
@@ -158,65 +200,115 @@ function placementPanel() {
       ? `Die vier Wochen sind vorbei. ${assistant ? 'Stufe dich neu ein, dann bekommst du einen neuen Plan.' : 'Einen neuen Plan gibt es mit dem Assistenten.'}`
       : assistant ? 'Ein paar Fragen und zehn kleine Aufgaben. Daraus wird dein Lernplan für vier Wochen.'
         : 'Ein paar Fragen. Du schätzt selbst ein, was du schon kannst.'),
-    h('div', { class: 'row' }, button(over ? 'Neu einstufen' : 'Einstufung starten', tried(startPlacement), 'primary')));
+    h('div', { class: 'row' }, button(over ? 'Neu einstufen' : 'Einstufung starten', tried(startPlacement), 'soft')));
 }
 
-function showHome() {
-  const mistakes = commands.getMistakes.run(state).map((m) => state.cards.find((c) => c.id === m.cardId));
-  const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: (e) => restore(e.target.files[0]) });
-  const newGroup = h('input', { placeholder: 'Neue Gruppe', 'aria-label': 'Name der neuen Gruppe', required: true });
+const greeting = () => {
+  const hour = new Date().getHours();
+  return hour >= 5 && hour < 12 ? 'Bom dia!' : hour >= 12 && hour < 18 ? 'Boa tarde!' : 'Boa noite!';
+};
 
+function newGroupEntry() {
+  const name = h('input', { placeholder: 'Name der Gruppe', 'aria-label': 'Name der neuen Gruppe', required: true });
+  const form = h('form', {
+    class: 'row', hidden: true,
+    onsubmit: tried(async (e) => { e.preventDefault(); const g = await run('addGroup', { name: name.value }); showGroup(g.id); }),
+  }, name, h('button', { class: 'soft' }, 'Anlegen'));
+  const opener = h('button', { type: 'button', class: 'plain add', onclick: () => { opener.hidden = true; form.hidden = false; name.focus(); } },
+    h('span', { class: 'ring empty', 'aria-hidden': 'true' }, icon('plus')), h('span', { class: 'text' }, h('strong', {}, 'Neue Gruppe')));
+  return h('li', {}, opener, form);
+}
+
+// Hauptseite "Vokabeln"
+function showHome() {
+  plainToday = todayPanel();
   show(
+    h('h1', { lang: 'pt-BR' }, greeting()),
     shared?.notice ? h('p', { class: 'problem' }, shared.notice) : null,
     shared?.offer ? offerPanel() : null,
     tutor?.today,
-    h('div', { class: 'quick' }, button('Neues Wort', tried(() => quickAdd()), 'primary'), photoEntry),
+    plainToday,
     placementPanel(),
-    memoryPanel({ groups: state.groups, cards: state.cards, choice: memoryChoice, start: startMemory }),
-    assistant ? h('section', { class: 'panel' },
-      h('h2', {}, 'Überlebens-Spiel'),
-      h('p', { class: 'muted' }, 'Sag auf Portugiesisch, was du brauchst. Du wirst beim Wort genommen.'),
-      h('div', { class: 'row' }, [['esstisch', '🍽️ Am Esstisch'], ['baeckerei', '🥖 In der Bäckerei'], ['bus', '🚌 Im Bus']]
-        .map(([id, title]) => button(title, tried(() => startScene(id)), 'primary')))) : null,
-    // Nur am PC selbst: Im Heimnetz gibt es kein Mikrofon.
-    assistant && shared?.local ? h('section', { class: 'panel' },
-      h('h2', {}, 'Mit Ana reden'),
-      h('p', { class: 'muted' }, 'Ein kurzes Gespräch mit einer KI-Lehrerin. Sie übt deine fälligen Wörter und zeigt dir deine Fehler.'),
-      h('div', { class: 'row' }, button('Zu Ana', tried(startTalk), 'primary'))) : null,
-    state.groups.map(groupPanel),
-    assistant ? h('section', { class: 'panel' },
-      h('h2', {}, 'Ganze Sätze'),
-      h('p', { class: 'muted' }, 'Fünf kleine Alltagssituationen. Du schreibst, der Assistent erklärt deine Fehler.'),
-      h('div', { class: 'row' }, button('Sätze üben', tried(() => startSentences()), 'primary'))) : null,
-    mistakes.length ? h('section', { class: 'panel' },
-      h('h2', {}, 'Meine Fehler'),
-      h('p', { class: 'muted', lang: 'pt-BR' }, mistakes.slice(0, 5).map((c) => c.pt).join(', ')),
-      h('div', { class: 'row' }, button('Fehler üben', () => startSession('Meine Fehler', mistakes)))) : null,
-    h('form', {
-      class: 'row',
-      onsubmit: tried(async (e) => { e.preventDefault(); const g = await run('addGroup', { name: newGroup.value }); showGroup(g.id); }),
-    }, newGroup, h('button', {}, 'Anlegen')),
-    h('section', { class: 'panel' },
-      h('h2', {}, 'Fortschritt'),
-      h('p', { class: 'muted' }, summary(state.cards)),
-      h('div', { class: 'row' }, button('Fortschritt ansehen', showProgress))),
-    h('section', { class: 'panel record-link' },
-      h('h2', {}, 'Lernakte'),
-      h('p', { class: 'muted' }, 'Deine Zahlen und was über dein Lernen festgehalten ist.'),
-      h('div', { class: 'row' }, button('Lernakte öffnen', showRecord))),
-    h('footer', {},
-      h('p', { class: 'muted' }, !shared ? 'Dein Lernstand liegt nur auf diesem Gerät.'
-        : shared.local ? 'Dein Lernstand liegt auf diesem PC. Verbundene Geräte nutzen denselben.' : 'Dein Lernstand liegt auf deinem PC.'),
-      h('div', { class: 'row' }, button('Sichern', tried(backup), 'link'), button('Wiederherstellen', () => fileInput.click(), 'link'),
-        shared?.local ? button('Handy verbinden', tried(showDevices), 'link') : null),
-      fileInput));
+    h('div', { class: 'quick' }, h('button', { type: 'button', onclick: tried(() => quickAdd()) }, icon('plus'), 'Neues Wort'), photoEntry),
+    h('h2', { class: 'section' }, 'Meine Gruppen'),
+    h('ul', { class: 'rows' }, state.groups.map(groupRow), newGroupEntry()));
+  setTab(wordsTab);
+  home = showHome;
   redraw = showHome;
   tutor?.check();
 }
 
-function showRecord() {
+const activity = (color, picture, title, text, onclick) => h('button', { type: 'button', class: `activity ${color}`, onclick },
+  h('span', { class: 'pic', 'aria-hidden': 'true' }, icon(picture)), h('strong', {}, title), h('small', {}, text));
+const settingRow = (picture, title, text, ...buttons) => h('li', {},
+  h('span', { class: 'pic', 'aria-hidden': 'true' }, icon(picture)), h('span', { class: 'text' }, h('strong', {}, title), h('small', {}, text)), ...buttons);
+
+// Hauptseite "Ueben"
+function showPlay() {
+  const mistakes = commands.getMistakes.run(state).map((m) => state.cards.find((c) => c.id === m.cardId));
+  const fileInput = h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: (e) => restore(e.target.files[0]) });
   show(
-    h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
+    h('h1', {}, 'Üben'),
+    h('div', { class: 'activities' },
+      activity('violet', 'cards', 'Memory', 'Bilder merken, Wörter finden', showMemory),
+      assistant ? activity('orange', 'heart', 'Überlebens-Spiel', 'Sag, was du brauchst', showScenes) : null,
+      assistant ? activity('blue', 'pen', 'Ganze Sätze', 'Fünf Situationen aus dem Alltag', tried(() => startSentences())) : null,
+      mistakes.length ? activity('rose', 'again', 'Meine Fehler', `${mistakes.length} ${mistakes.length === 1 ? 'Karte' : 'Karten'} noch einmal`, () => startSession('Meine Fehler', mistakes)) : null),
+    h('h2', { class: 'section' }, 'Mein Stand'),
+    h('ul', { class: 'rows' },
+      h('li', {}, h('button', { type: 'button', class: 'plain', onclick: showProgress },
+        h('span', { class: 'pic', 'aria-hidden': 'true' }, icon('chart')),
+        h('span', { class: 'text' }, h('strong', {}, 'Fortschritt'), h('small', {}, summary(state.cards))), icon('open'))),
+      h('li', {}, h('button', { type: 'button', class: 'plain', onclick: showRecord },
+        h('span', { class: 'pic', 'aria-hidden': 'true' }, icon('pen')),
+        h('span', { class: 'text' }, h('strong', {}, 'Lernakte'), h('small', {}, 'Fehler, Ziele und Lernplan')), icon('open'))),
+      shared?.local ? h('li', {}, h('button', { type: 'button', class: 'plain', onclick: tried(showDevices) },
+        h('span', { class: 'pic', 'aria-hidden': 'true' }, icon('phone')),
+        h('span', { class: 'text' }, h('strong', {}, 'Handy verbinden'), h('small', {}, 'Adresse, Code und Geräte')), icon('open'))) : null,
+      settingRow('save', 'Sicherung', !shared ? 'Dein Lernstand liegt nur auf diesem Gerät.'
+        : shared.local ? 'Dein Lernstand liegt auf diesem PC. Verbundene Geräte nutzen denselben.' : 'Dein Lernstand liegt auf deinem PC.',
+      h('span', { class: 'row' }, button('Sichern', tried(backup)), button('Wiederherstellen', () => fileInput.click())))),
+    fileInput);
+  setTab(playTab);
+  home = showPlay;
+  redraw = showPlay;
+}
+
+// Unterseite von "Ueben"
+function showSub(page, ...nodes) {
+  show(h('div', { class: 'bar' }, backButton(showPlay)), ...nodes);
+  setTab(playTab);
+  home = showPlay;
+  redraw = page;
+}
+
+function showMemory() {
+  showSub(showMemory, memoryPanel({ groups: state.groups, cards: state.cards, choice: memoryChoice, start: startMemory }));
+}
+
+function showScenes() {
+  showSub(showScenes,
+    h('h1', {}, 'Überlebens-Spiel'),
+    h('p', { class: 'muted' }, 'Sag auf Portugiesisch, was du brauchst. Du wirst beim Wort genommen.'),
+    h('ul', { class: 'rows' }, [
+      ['esstisch', '🍽️', 'Am Esstisch', 'Bei der Oma, bevor du verdurstest'],
+      ['baeckerei', '🥖', 'In der Bäckerei', 'Bestell genau, was du willst'],
+      ['bus', '🚌', 'Im Bus', 'Komm dort an, wo du hinwillst'],
+    ].map(([id, picture, title, text]) => h('li', {}, h('button', { type: 'button', class: 'plain', onclick: tried(() => startScene(id)) },
+      h('span', { class: 'pic', 'aria-hidden': 'true' }, picture),
+      h('span', { class: 'text' }, h('strong', {}, title), h('small', {}, text)), icon('open'))))));
+}
+
+// "Fortschritt" und "Lernakte" liegen nebeneinander.
+const standTabs = (current) => h('div', { class: 'pills wide', role: 'group', 'aria-label': 'Ansicht' },
+  [['Fortschritt', showProgress], ['Lernakte', showRecord]].map(([label, page]) => {
+    const pill = button(label, page);
+    pill.setAttribute('aria-pressed', String(page === current));
+    return pill;
+  }));
+
+function showRecord() {
+  showSub(showRecord, standTabs(showRecord),
     recordView({
       state, levels: levelBar(state.cards), run, edit, assistant, order,
       restart: tried(startPlacement),
@@ -227,20 +319,17 @@ function showRecord() {
         window.scrollTo(0, y);
       },
     }));
-  redraw = showRecord;
 }
 
 // Wie viel Alltagssprache die Karten abdecken, siehe coverage.js.
 function showProgress() {
-  show(
-    h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
+  showSub(showProgress, standTabs(showProgress),
     progressView({
       state,
       now: Date.now(),
       onOrder: signedIn ? (words) => order(orderText(words)) : null,
       onWord: tried((word) => quickAdd(null, word)),
     }));
-  redraw = showProgress;
 }
 
 // picked: ein schon gewaehltes Foto fuer die neue Karte.
@@ -275,7 +364,8 @@ function offerPanel() {
 
 async function showDevices() {
   const { devicesView } = await import('./devices.js');
-  show(h('div', { class: 'bar' }, button('Zurück', showHome, 'link')), devicesView());
+  show(h('div', { class: 'bar' }, backButton(showPlay)), devicesView());
+  setTab(playTab);
   redraw = () => {}; // aktualisiert sich selbst
 }
 
@@ -323,7 +413,7 @@ function showCard(session) {
       cheer(),
       h('h2', {}, 'Geschafft'),
       h('p', {}, `Alle ${session.total} Karten richtig.`),
-      button('Zur Übersicht', showHome, 'primary'),
+      button('Zur Übersicht', () => home(), 'primary'),
       review));
     redraw = () => {}; // Runde vorbei, eine neue darf beginnen
     if (session.plan && session.total) run('finishPlan', { t: session.plan }).then(() => tutor?.check(), console.warn);
@@ -387,7 +477,7 @@ function showCard(session) {
   session.shown = done;
   show(
     h('div', { class: 'bar' },
-      button('Beenden', showHome, 'link'),
+      button('Beenden', () => home(), 'link'),
       h('span', { class: 'muted' }, `${session.title} · ${done} von ${session.total}`)),
     progress,
     form);
@@ -402,13 +492,13 @@ const memoryChoice = { groupId: '', size: 12 };
 
 function startMemory() {
   const cards = gameCards(state.cards, memoryChoice);
-  if (cards.length < MIN_CARDS) return showHome(); // inzwischen geloescht
+  if (cards.length < MIN_CARDS) return home(); // inzwischen geloescht
   const view = memoryView({
     cards: structuredClone(cards),
     mediaNode,
     save: (result) => run('logGame', result),
     over: () => { redraw = () => {}; }, // Spiel vorbei, eine neue Runde darf beginnen
-    home: showHome,
+    home: () => home(),
     again: startMemory,
   });
   show(view.node); // waehrend des Spiels bleibt redraw leer: nichts zeichnet die Seite neu
@@ -421,7 +511,7 @@ function startMemory() {
 // Braucht den Assistenten, deshalb erst bei Bedarf geladen.
 async function startSentences(topic) {
   const { sentencesView } = await import('./sentences-view.js');
-  const view = sentencesView({ topic, home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
+  const view = sentencesView({ topic, home: () => home(), busy: (on) => { redraw = on ? null : () => {}; } });
   show(view.node);
   leave = view.leave;
 }
@@ -431,7 +521,7 @@ async function startSentences(topic) {
 // Braucht den Assistenten, deshalb erst bei Bedarf geladen.
 async function startScene(id) {
   const [{ sceneView }, { SCENES }] = await Promise.all([import('./scene-view.js'), import('./scenes.js')]);
-  const view = sceneView({ scene: SCENES.find((s) => s.id === id), home: showHome, busy: (on) => { redraw = on ? null : () => {}; } });
+  const view = sceneView({ scene: SCENES.find((s) => s.id === id), home: () => home(), busy: (on) => { redraw = on ? null : () => {}; } });
   show(view.node);
   leave = view.leave;
 }
@@ -442,10 +532,11 @@ async function startScene(id) {
 async function startTalk() {
   const { talkView } = await import('./talk-view.js');
   const view = talkView({
-    getState: () => state, run, review: tutor.reviewConversation, order, home: showHome,
+    getState: () => state, run, review: tutor.reviewConversation, order, home: () => home(),
     busy: (on) => { redraw = on ? null : () => {}; },
   });
   show(view.node);
+  setTab(assistantTab); // im Gespraech blendet style.css die Leiste aus
   leave = view.leave;
 }
 
@@ -454,7 +545,7 @@ async function startTalk() {
 async function startPlacement() {
   const { placementView } = await import('./placement-view.js');
   const view = placementView({
-    assistant, getState: () => state, run, sync: store.sync, order, home: showHome, record: showRecord,
+    assistant, getState: () => state, run, sync: store.sync, order, home: () => home(), record: showRecord,
     busy: (on) => { redraw = on ? null : () => {}; },
   });
   show(view.node);
@@ -466,7 +557,7 @@ async function openSentenceTest() {
   if (location.hash !== '#satztest' || !shared?.local) return;
   history.replaceState(null, '', './');
   const { testView } = await import('./sentences-view.js');
-  const view = testView({ home: showHome });
+  const view = testView({ home: () => home() });
   show(view.node);
   leave = view.leave;
 }
@@ -477,12 +568,17 @@ function showGroup(groupId) {
   const group = state.groups.find((g) => g.id === groupId);
   if (!group) return showHome();
   const cards = cardsOf(groupId);
+  const due = sessionCards(cards, Date.now());
   const base = state;
   const term = (card) => (isDue(card, Date.now()) ? 'fällig' : card.due ? date(card.due) : '');
   show(
-    h('div', { class: 'bar' }, button('Zurück', showHome, 'link')),
-    h('h2', {}, group.name),
-    h('div', { class: 'row' }, button('Neue Karte', () => showForm(groupId), 'primary')),
+    h('div', { class: 'bar' }, backButton(showHome)),
+    h('h1', {}, group.name),
+    cards.length ? h('section', { class: 'panel' }, levelBar(cards)) : null,
+    h('div', { class: 'row' },
+      due.length ? button(`Lernen (${due.length})`, () => startSession(group.name, due), 'primary') : null,
+      !due.length && cards.length ? button('Frei üben', () => startSession(group.name, cards)) : null,
+      button('Neue Karte', () => showForm(groupId), cards.length ? '' : 'primary')),
     h('ul', { class: 'list' }, cards.map((card) => h('li', {},
       h('button', { type: 'button', onclick: () => showForm(groupId, card) },
         mediaNode(card.media),
@@ -494,6 +590,8 @@ function showGroup(groupId) {
       showGroup(groupId);
       alert(`In "${group.name}" sind inzwischen neue Karten. Diese und die Gruppe sind noch da.`);
     }), 'link danger'));
+  setTab(wordsTab);
+  home = showHome;
   redraw = () => showGroup(groupId);
 }
 
@@ -671,8 +769,8 @@ function showForm(groupId, card = null, saved = '', picked = null, word = '') {
   }
 
   show(
-    h('div', { class: 'bar' }, button('Zurück', () => showGroup(groupId), 'link')),
-    h('h2', {}, card ? 'Karte ändern' : 'Neue Karte'),
+    h('div', { class: 'bar' }, backButton(() => showGroup(groupId))),
+    h('h1', {}, card ? 'Karte ändern' : 'Neue Karte'),
     h('form', { class: 'fields', onsubmit: save },
       card ? null : h('p', { class: 'muted' }, 'Ein Wort eintragen, das andere schlägt die App vor.'),
       h('label', {}, 'Portugiesisch', pt),
@@ -706,14 +804,15 @@ const dark = matchMedia('(prefers-color-scheme: dark)');
 const applyTheme = () => {
   const theme = localStorage.getItem('theme') ?? (dark.matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#0f1413' : '#f4f7f5';
+  document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#0c100f' : '#ffffff';
 };
 dark.addEventListener('change', applyTheme);
 document.querySelector('#theme').addEventListener('click', () => {
   localStorage.setItem('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   applyTheme();
 });
-document.querySelector('#home').addEventListener('click', () => state && showHome());
+document.querySelector('#theme').replaceChildren(icon('theme'));
+document.querySelector('#home').addEventListener('click', () => go(showHome));
 applyTheme();
 
 navigator.storage?.persist?.();
@@ -748,8 +847,13 @@ async function start() {
     const { pairView } = await import('./devices.js');
     return show(pairView(() => start().catch(failed)));
   }
+  signedIn = null;
   await startShared(access);
-  await startChat(access).catch(console.warn);
+  await startChat(access).catch((error) => {
+    console.warn(error);
+    signedIn = false; // dann geht es weiter wie ohne Assistent
+    refresh();
+  });
   window.addEventListener('hashchange', tried(openSentenceTest));
   await openSentenceTest().catch(console.warn);
 }
@@ -793,11 +897,10 @@ async function startChat({ local }) {
   const { createChat } = await import('./chat.js');
   const { createTutor } = await import('./tutor-view.js');
   const { createPhotoEntry } = await import('./photo-view.js');
-  let chat;
   photoEntry = createPhotoEntry({
     open: (node, stop) => { show(node); leave = stop; },
     busy: (on) => { redraw = on ? null : () => {}; },
-    home: showHome,
+    home: () => home(),
     mediaNode,
     storePhoto: (file) => storeMedia('image', file),
     edit: (card) => showForm(card.groupId, card),
@@ -810,9 +913,15 @@ async function startChat({ local }) {
     startPlan: (plan, cardIds) => startSession(plan.title, state.cards.filter((c) => cardIds.includes(c.id)), plan.t),
     startSentences: tried(() => startSentences()),
     order: (text) => chat.order(text),
-    signInChanged: (on) => { signedIn = on; photoEntry.hidden = !on; },
+    signInChanged: (on) => {
+      signedIn = on;
+      photoEntry.hidden = !on;
+      if (plainToday) plainToday.hidden = on;
+    },
     changed: refresh,
   });
+  // Zeichnet refresh() gerade nicht neu, weil schon jemand tippt, gehoert "Heute" trotzdem auf die Seite.
+  if (plainToday?.isConnected) plainToday.before(tutor.today);
   const fromLogin = location.hash === '#coach'; // Rueckkehr von der Anmeldung bei ChatGPT
   if (fromLogin) history.replaceState(null, '', './');
   chat = createChat({
@@ -827,10 +936,13 @@ async function startChat({ local }) {
     refresh,
     statusChanged: () => tutor.check(),
     storePhoto: (file) => storeMedia('image', file),
+    talk: local ? tried(startTalk) : null,
+    tab: assistantTab,
   }, { open: fromLogin, local });
+  assistantTab.hidden = false;
   order = (text) => chat.order(text);
   assistant = true;
-  refresh(); // die Startseite bekommt "Ganze Saetze" und das Ueberlebens-Spiel
+  refresh(); // "Heute" kommt jetzt vom Assistenten, "Ueben" bekommt mehr Kacheln
 }
 
 start().catch(failed);

@@ -1,5 +1,5 @@
 // Der Assistent im Fenster: Chat, Rueckfragen, Anmeldung bei ChatGPT. Wird nur geladen, wenn das lokale Programm laeuft.
-import { button, h } from './dom.js';
+import { button, h, icon, iconButton } from './dom.js';
 import { createAgent } from './agent.js';
 import { callCoach } from './coach.js';
 import { findDrawings, findImages } from './images.js';
@@ -10,7 +10,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const PHOTO_SIZE = 1024; // laengste Seite eines Fotos im Chat, in Pixeln
 
 // app: { getState, update, sync, refresh, openGroup(id), startSession(title, cardIds), startSentences(topic), startPlacement(),
-//   isBusy(), statusChanged(), storePhoto(file) -> media }
+//   isBusy(), statusChanged(), storePhoto(file) -> media, talk() zu Ana oder null, tab: Knopf in der Leiste }
 // local: laeuft am PC selbst. Nur dort kann man sich an- und abmelden.
 export function createChat(app, { open = false, local = true } = {}) {
   let running = null; // AbortController des laufenden Auftrags
@@ -18,12 +18,16 @@ export function createChat(app, { open = false, local = true } = {}) {
 
   const status = h('span', { class: 'muted', role: 'status' });
   const hint = h('small', {}); // derselbe Stand am Knopf in der Kopfzeile
+  // Der Knopf in der Kopfzeile ersetzt den in der Leiste, solange sie in einer Runde fehlt.
   const opener = h('button', { type: 'button', class: 'chat-open', 'aria-controls': 'chat', onclick: () => { setOpen(true); closer.focus(); } }, 'Assistent', hint);
-  const closer = button('Schließen', () => { setOpen(false); opener.focus(); }, 'link chat-close');
+  app.tab.setAttribute('aria-controls', 'chat');
+  const tabName = app.tab.querySelector('.name');
+  const closer = iconButton('close', 'Schließen', () => { setOpen(false); (opener.offsetParent ? opener : app.tab).focus(); }, 'chat-close');
   const log = h('div', { class: 'chat-log', role: 'log', 'aria-label': 'Verlauf', tabIndex: 0 });
   const foot = h('div', { class: 'chat-foot' });
   const box = h('aside', { id: 'chat', 'aria-label': 'Assistent', onkeydown: (e) => { if (e.key === 'Escape' && !wide.matches) closer.click(); } },
-    h('div', { class: 'chat-head' }, h('strong', {}, 'Assistent'), status, closer), log, foot);
+    h('div', { class: 'chat-head' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, icon('spark', 'star')), h('strong', {}, 'Assistent'), status,
+      app.talk ? button('Mit Ana reden', () => { closeIfNarrow(); app.talk(); }, 'soft talk-open') : null, closer), log, foot);
 
   // Aufgeklappt oder Fussbereich anders hoch: Das Neueste bleibt sichtbar.
   new ResizeObserver(() => { log.scrollTop = log.scrollHeight; }).observe(log);
@@ -33,7 +37,7 @@ export function createChat(app, { open = false, local = true } = {}) {
   const page = document.querySelectorAll('body > header, body > main');
   function setOpen(value) {
     box.classList.toggle('open', value);
-    opener.setAttribute('aria-expanded', String(value));
+    for (const b of [opener, app.tab]) b.setAttribute('aria-expanded', String(value));
     page.forEach((part) => { part.inert = value && !wide.matches; });
   }
   const closeIfNarrow = () => { if (!wide.matches) setOpen(false); };
@@ -42,10 +46,13 @@ export function createChat(app, { open = false, local = true } = {}) {
   function setStatus(text) {
     status.textContent = text;
     hint.textContent = text;
+    // Unter dem Knopf steht, was gerade laeuft, danach wieder sein Name.
+    app.tab.classList.toggle('working', Boolean(running));
+    tabName.textContent = running ? text : 'Assistent';
   }
 
   function add(...nodes) {
-    log.append(...nodes);
+    log.append(...nodes.filter(Boolean));
     log.scrollTop = log.scrollHeight;
     return nodes[0];
   }
@@ -164,7 +171,7 @@ export function createChat(app, { open = false, local = true } = {}) {
       form.requestSubmit();
     },
   });
-  const submit = h('button', { class: 'primary' }, 'Senden');
+  const submit = h('button', { class: 'round primary', 'aria-label': 'Senden', title: 'Senden' }, icon('send'));
 
   // Ein Foto je Nachricht. Gezeigt und gesendet wird nur die neu gezeichnete Fassung.
   let attached = null; // { file, url }
@@ -190,8 +197,7 @@ export function createChat(app, { open = false, local = true } = {}) {
     }
     if (turn === chosen) submit.disabled = false;
   });
-  const clip = button('Foto', () => file.click());
-  clip.setAttribute('aria-label', 'Foto anhängen');
+  const clip = iconButton('camera', 'Foto anhängen', () => file.click());
   clip.title = 'Ein Foto anhängen. Es geht beim Senden an OpenAI, verkleinert und ohne Aufnahmeort.';
 
   const form = h('form', {
@@ -268,7 +274,8 @@ export function createChat(app, { open = false, local = true } = {}) {
         h('p', {}, 'Du bist angemeldet. Die Nutzung deines ChatGPT-Abos ist noch nicht erlaubt.'),
         button('Nutzung erlauben', login, 'primary'), account());
     }
-    if (!log.childNodes.length) add(h('p', {}, 'Zum Beispiel: "Ich reise bald nach Rio, leg mir eine Gruppe dazu an."'), privacy());
+    if (!log.childNodes.length) add(h('p', {}, 'Zum Beispiel: "Ich reise bald nach Rio, leg mir eine Gruppe dazu an."'),
+      local ? null : h('p', { class: 'muted' }, 'Mit Ana reden geht nur am PC: Am Handy sperrt der Browser hier das Mikrofon.'), privacy());
     showComposer();
     foot.prepend(...warning);
   }
@@ -282,6 +289,15 @@ export function createChat(app, { open = false, local = true } = {}) {
   refresh();
 
   return {
+    close: closeIfNarrow,
+    // Der Knopf in der Leiste. Breit steht der Chat schon rechts, dann geht es zum Reden oder ins Eingabefeld.
+    toggle() {
+      if (!wide.matches) {
+        setOpen(!box.classList.contains('open'));
+        if (box.classList.contains('open')) closer.focus(); // Escape wirkt nur im Chat
+      } else if (app.talk) app.talk();
+      else (input.isConnected ? input : foot.querySelector('button'))?.focus(); // ohne Anmeldung gibt es kein Eingabefeld
+    },
     // Auftrag von ausserhalb, z. B. vorgeschlagene Karten. false: Es laeuft noch einer.
     order(text) {
       if (running) return false;

@@ -38,7 +38,7 @@ export function memoryPanel({ groups, cards, choice, start }) {
   update();
 
   return h('section', { class: 'panel memory-panel' },
-    h('div', { class: 'title' }, h('h2', {}, 'Memory'), h('span', { class: 'fan', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))),
+    h('div', { class: 'title' }, h('h1', {}, 'Memory'), h('span', { class: 'fan', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))),
     h('p', { class: 'muted' }, 'Präg dir die Bilder ein. Dann findest du zu jedem Wort die Karte.'),
     h('div', { class: 'choose' }, select, h('div', { class: 'pills', role: 'group', 'aria-label': 'Anzahl der Karten' }, sizes)),
     info,

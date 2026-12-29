@@ -14,11 +14,12 @@ import { reviewTalk } from './talk.js';
 //   signInChanged(angemeldet), changed(): Karten oder Lernakte haben sich geaendert }
 export function createTutor(app) {
   let signedIn = false; // Ohne Anmeldung bleibt alles wie ohne Assistent.
+  let asked = false; // vorher ist offen, ob "Heute" den Tagesplan zeigt
   let shownToday = '';
   const heading = h('h2', { tabIndex: -1 }, 'Heute');
   const body = h('div', { 'aria-live': 'polite' });
   // Der Bereich bleibt bestehen und wandert in jede neu gezeichnete Startseite.
-  const today = h('section', { class: 'panel', hidden: true }, heading, body);
+  const today = h('section', { class: 'panel hero', hidden: true }, heading, body);
   const explainer = createExplainer(ask);
   const planner = createPlanner({ ask, getState: app.getState, update: app.update, sync: app.sync, onChange: draw });
 
@@ -56,11 +57,11 @@ export function createTutor(app) {
     const ids = plan?.cardIds.filter((id) => state.cards.some((c) => c.id === id)) ?? [];
     const open = candidates(state, Date.now()).length > 0;
     const { busy, problem } = planner;
-    const next = JSON.stringify([signedIn, plan, ids, open, busy, problem]);
+    const next = JSON.stringify([asked, signedIn, plan, ids, open, busy, problem]);
     if (next === shownToday) return;
     shownToday = next;
     today.hidden = !signedIn;
-    app.signInChanged(signedIn);
+    if (asked) app.signInChanged(signedIn);
     const focused = body.contains(document.activeElement);
     body.replaceChildren(...content(plan, ids, open, busy, problem).filter(Boolean));
     if (focused) heading.focus({ preventScroll: true });
@@ -70,7 +71,9 @@ export function createTutor(app) {
   async function check() {
     draw();
     if (!today.isConnected) return;
-    signedIn = await callCoach('status').then((s) => Boolean(s.signedIn && s.plan), () => false);
+    // Haengt die Abfrage, geht es weiter wie ohne Anmeldung. Sonst fehlte "Heute" ganz.
+    signedIn = await callCoach('status', {}, AbortSignal.timeout(10_000)).then((s) => Boolean(s.signedIn && s.plan), () => false);
+    asked = true;
     draw();
     if (signedIn && today.isConnected) await planner.open();
   }

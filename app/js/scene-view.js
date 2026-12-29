@@ -1,7 +1,7 @@
 // Oberflaeche zum Ueberlebens-Spiel. Die Regeln stehen in scene.js, Figur und Texte einer Szene in scenes.js. Wird erst bei Bedarf geladen.
 import { ask, needSignIn } from './coach.js';
 import { commands } from './commands.js';
-import { button, cheer, h } from './dom.js';
+import { backButton, button, cheer, h } from './dom.js';
 import { askReaction, createScene, HEARTS, serving } from './scene.js';
 import { pt, verdictNodes } from './sentences-view.js';
 import { checkSentence, MAX_ANSWER, plain } from './sentences.js';
@@ -99,7 +99,7 @@ export function sceneView({ scene, home, busy }) {
 
   async function load() {
     busy(true);
-    draw(h('div', { class: 'bar' }, button('Zurück', home, 'link')),
+    draw(h('div', { class: 'bar' }, backButton(home)),
       h('p', { class: 'muted center', role: 'status' }, view.loading));
     try {
       await needSignIn(signal);

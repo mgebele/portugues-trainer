@@ -47,7 +47,7 @@ export async function needSignIn(signal) {
   const status = await callCoach('status', {}, signal);
   if (!status.signedIn || !status.plan) {
     signInNeeded();
-    throw new Error('Du bist noch nicht bei ChatGPT angemeldet. Öffne den Assistenten (breit rechts, schmal über den Knopf oben) und folge dort der Anmeldung.');
+    throw new Error('Du bist noch nicht bei ChatGPT angemeldet. Öffne den Assistenten (breit rechts, schmal über den Knopf "Assistent") und folge dort der Anmeldung.');
   }
 }
 

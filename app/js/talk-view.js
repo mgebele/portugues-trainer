@@ -1,7 +1,7 @@
 // Oberflaeche zu "Mit Ana reden". Regeln und Auswertung stehen in talk.js, die Verbindung in voice.js. Wird erst bei Bedarf geladen.
 import { callCoach, needSignIn } from './coach.js';
 import { commands } from './commands.js';
-import { button, cardOffer, date, h } from './dom.js';
+import { backButton, button, cardOffer, date, h } from './dom.js';
 import { newCards } from './learn.js';
 import { createTranscript, pickWords, talkSetup } from './talk.js';
 import { openTalk } from './voice.js';
@@ -32,7 +32,7 @@ export function talkView({ getState, run, review, order, home, busy }) {
     node.replaceChildren(...nodes.flat().filter(Boolean));
     window.scrollTo(0, 0);
   };
-  const back = () => h('div', { class: 'bar' }, button('Zurück', home, 'link'));
+  const back = () => h('div', { class: 'bar' }, backButton(home));
   const warn = (e) => e.preventDefault(); // Der Browser fragt nach, bevor ein laufendes Gespraech verloren geht.
 
   async function load(notice = '') {

@@ -35,9 +35,21 @@ laufen durch dieselben Tests, ohne Veröffentlichung.
 - Akzente, Artikel, Großschreibung und Satzzeichen sind egal. Trifft die Antwort mit ihren Akzenten genau ein anderes
   Wort der eigenen Karten ("avó" statt "avô"), gilt sie als richtig, und die App weist darauf hin.
 
+## Aufbau
+
+Unten liegt eine Leiste mit drei Knöpfen:
+
+- **Vokabeln:** die Startseite mit "Heute", "Neues Wort", "Foto wird Karte" und den Gruppen. Der Ring um das Bild einer Gruppe
+  zeigt, wie weit ihre Karten im Schnitt sind. Ein Tipp auf den Namen öffnet Karten und Level.
+- **Assistent** (Mitte): schmal der Chat, dort steht auch "Mit Ana reden" (nur am PC). Breit steht der Chat schon rechts,
+  dann führt der Knopf zu Ana. Fehlt das Programm auf dem PC, fehlt auch der Knopf.
+- **Üben:** Memory, Überlebens-Spiel, ganze Sätze, eigene Fehler, darunter Fortschritt, Lernakte, Handy verbinden, Sicherung.
+
+In einer Runde, einem Spiel und einem Formular ist die Leiste weg. Der Assistent steht dann oben in der Kopfzeile.
+
 ## Memory
 
-Von der Startseite aus, auch ohne Assistenten. Wählbar: alle Karten oder eine Gruppe, 12, 20 oder 40 Karten. Gibt es
+Unter "Üben", auch ohne Assistenten. Wählbar: alle Karten oder eine Gruppe, 12, 20 oder 40 Karten. Gibt es
 weniger, spielen alle mit, unter 4 kommt ein Hinweis. Mit spielen nur Karten mit Bild, Emoji oder Video, gleiche Wörter
 und gleiche Bilder nur einmal.
 
@@ -76,7 +88,7 @@ Ausnahmen sind "Foto wird Karte" und ein Foto, das man im Chat anhängt (siehe u
 
 ## Lernakte
 
-Von der Startseite aus, auch ohne Assistenten. Oben die Zahlen aus dem Protokoll (Antworten, Anteil richtig, Karten je
+Unter "Üben", auch ohne Assistenten. Oben die Zahlen aus dem Protokoll (Antworten, Anteil richtig, Karten je
 Level, häufigste Fehler), darunter Einträge nach den Themen Fehler, Fortschritt, Alltag, Ziele und Sonstiges. Man kann sie
 hinzufügen, ändern und löschen. Sie liegen im Lernstand (`notes`), also auch in der Sicherung und auf beiden Geräten.
 Höchstens 60 Einträge zu je 300 Zeichen. Ist sie voll, fällt der älteste Eintrag des Assistenten weg, nie einer des
@@ -143,7 +155,7 @@ node tools/coach/server.mjs --heimnetz   zusätzlich am Handy im eigenen WLAN
 ```
 
 Dann http://localhost:8765/ öffnen und im Chat mit dem eigenen ChatGPT-Konto (Plus oder Pro) anmelden. Der Chat ist
-auf jeder Seite da: ab 704 Pixel Breite als Spalte rechts, schmaler über den Knopf "Assistent" oben auf der ganzen Seite. Beenden mit Strg+C, das meldet auch ab.
+auf jeder Seite da: ab 704 Pixel Breite als Spalte rechts, schmaler über den Knopf "Assistent" in der Leiste unten. Beenden mit Strg+C, das meldet auch ab.
 Ohne dieses Programm fehlt alles, was ChatGPT braucht: Chat, Tagesplan, Erklärungen, ganze Sätze, Überlebens-Spiel, "Foto wird Karte" und Kurztest. Karten, Lernen, Memory und Fortschritt gehen auch so.
 
 - **Karten anlegen:** "Ich reise bald nach Rio, leg mir eine Gruppe dazu an." Der Assistent sucht Wörter und freie
@@ -198,7 +210,7 @@ Nur mit dem Programm auf dem PC und angemeldet. Sonst bleibt alles wie ohne Assi
 
 ## Ganze Sätze üben
 
-Mit dem Programm auf dem PC hat die Startseite den Bereich "Ganze Sätze". "Sätze üben" gibt fünf Alltagssituationen auf
+Mit dem Programm auf dem PC steht unter "Üben" auch "Ganze Sätze". Es gibt fünf Alltagssituationen auf
 Deutsch, je ein Satz auf Portugiesisch ist die Antwort. "Hilfe" zeigt Wörter dazu.
 
 - Zurück kommt: richtig oder nicht, verständlich oder nicht, der verbesserte Satz zum Anhören, je Fehler eine Erklärung
@@ -232,7 +244,7 @@ In der Bäckerei zählt auch die Menge: Wer 40 Brötchen sagt, bekommt 40 Brötc
 
 ## Mit Ana reden
 
-Ana ist eine KI-Lehrerin mit Stimme und Gesicht. Der Bereich steht auf der Startseite, nur am PC selbst mit dem Programm und angemeldet.
+Ana ist eine KI-Lehrerin mit Stimme und Gesicht. Der Weg führt über "Assistent" in der Leiste, nur am PC selbst mit dem Programm und angemeldet.
 Am Handy fehlt ohne `https` das Mikrofon.
 
 - **Vorher:** Die App wählt fünf bis acht fällige oder oft falsche Karten. Ana richtet sich nach Niveau, Lernplan und Lernakte.
@@ -315,7 +327,7 @@ Zusammenführen kann sie zwei Stände nicht. Danach nur noch die neue Adresse nu
 | `app/js/app.js`, `dom.js`, `theme.js` | Oberfläche. Die Seite erlaubt nur Skripte aus `app/` (`index.html`) |
 | `app/sw.js` | Offline-Betrieb: erst das Netz, nach 4 Sekunden ohne Antwort die gespeicherte Fassung |
 | `app/js/memory.js` | Memory: Regeln ohne Oberfläche und Zeitgeber |
-| `app/js/memory-view.js` | Memory: Bereich auf der Startseite und Spiel |
+| `app/js/memory-view.js` | Memory: Auswahl und Spiel |
 | `app/js/agent.js` | Assistent: Ablauf und Werkzeuge |
 | `app/js/changes.js` | Änderungen eines Auftrags übernehmen und zurücknehmen |
 | `app/js/record-view.js` | Seite "Lernakte" |

@@ -1,6 +1,6 @@
 // Oberflaeche zu photo.js: Knopf "Foto wird Karte" und die Ansicht danach. Wird erst geladen, wenn das lokale Programm laeuft.
 import { ask } from './coach.js';
-import { button, h } from './dom.js';
+import { button, h, icon } from './dom.js';
 import { addPhotoCard, recognize, removePhotoCard, renameCard, cardWith, setPhoto } from './photo.js';
 import { speak, speechProblem } from './speech.js';
 import * as store from './store.js';
@@ -174,7 +174,7 @@ export function createPhotoEntry(app) {
 
   const input = picker(start);
   return h('div', { class: 'photo-entry', hidden: true },
-    button('Foto wird Karte', () => input.click()),
-    h('p', { class: 'muted' }, 'Das gewählte Foto geht dafür an OpenAI, verkleinert und ohne Aufnahmeort.'),
+    h('button', { type: 'button', onclick: () => input.click() }, icon('camera'), 'Foto wird Karte'),
+    h('p', { class: 'muted' }, 'Das Foto geht dafür verkleinert an OpenAI.'),
     input);
 }

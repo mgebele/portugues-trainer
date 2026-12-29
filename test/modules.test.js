@@ -44,3 +44,12 @@ test('Offline-Speicher: jede Datei gibt es, und alles, was die App beim Start la
   for (const [, name] of read('index.html').matchAll(/src="js\/([\w-]+\.js)"/g)) needed.add(name);
   for (const name of needed) assert.ok(shell.includes(`js/${name}`), `js/${name} fehlt in sw.js`);
 });
+
+test('Jedes benutzte Bild fuer Knoepfe gibt es', () => {
+  const known = new Set([...read('js/dom.js').match(/const ICONS = \{([\s\S]*?)\n\};/)[1].matchAll(/^  (\w+): '/gm)].map(([, name]) => name));
+  const used = readdirSync(new URL('js/', app)).flatMap((file) => [...read(`js/${file}`).matchAll(/\b(?:icon|iconButton)\(((?:'\w+'(?:, )?)+)/g)]
+    .flatMap(([call, names]) => (call.startsWith('iconButton') ? [names.match(/'(\w+)'/)[1]] : [...names.matchAll(/'(\w+)'/g)].map(([, name]) => name))));
+  const rows = [...read('js/app.js').matchAll(/\b(?:settingRow\(|activity\('\w+', )'(\w+)'/g)].map(([, name]) => name);
+  assert.ok(used.length > 10 && rows.length >= 5);
+  for (const name of [...used, ...rows]) assert.ok(known.has(name), name);
+});
