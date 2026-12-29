@@ -23,7 +23,7 @@
 | PT-19 | Überlebens-Spiel: Szene in der Bäckerei | PT-2 | Die Szene am Esstisch kennt man nach ein paar Runden auswendig. Zahlen, Mengen und Bezahlen übt die App bisher in keinem Gespräch. | - | ERLEDIGT (28.12.2026) | freigegeben am 28.12.2026 | mittel | - |
 | PT-20 | Überlebens-Spiel: Szene im Bus | PT-2 | Allein unterwegs muss man Fragen stellen, statt nur um etwas zu bitten. Das übt die App bisher kaum. | du hast die Szene einmal gespielt | OFFEN (gebaut, dein Test offen) | freigegeben am 28.12.2026 | klein bis mittel | Nutzer spielt die Szene und sagt, ob sie Spaß macht |
 | PT-21 | Mit Ana reden: KI-Coach mit Stimme und Gesicht | PT-4 | Die App übt Schreiben und Lesen, aber kein freies Sprechen. In echten Gesprächen fehlt dann die Übung. | - | ERLEDIGT (29.12.2026) | freigegeben am 28.12.2026 | mittel | - |
-| PT-22 | Startseite aufräumen | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | VORSCHLAG | wartet auf Freigabe | klein bis mittel | Der Nutzer entscheidet |
+| PT-22 | Startseite aufräumen, Leiste unten mit Ana | - | Die Startseite hat zehn Bereiche und zehn grüne Knöpfe. Die eigenen Kartengruppen kommen erst nach langem Scrollen. | - | VORSCHLAG | wartet auf Freigabe | mittel | Der Nutzer entscheidet |
 | PT-23 | Portugiesisch von einer Muttersprachlerin prüfen lassen | - | Die Texte sind richtig, aber einige Wendungen hängen von Region und Familie ab. Das kann kein Modell sicher entscheiden. | - | VORSCHLAG | wartet auf Freigabe | klein | Jemand aus Brasilien geht die Liste durch |
 | PT-24 | Hinweis bei verwechselten Wörtern | - | Wer "avó" statt "avô" tippt, bekommt "richtig", weil Akzente nicht zählen. Er merkt nicht, dass er Oma statt Opa gesagt hat. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
 | PT-25 | Mehr Schutz: Rückfrage vor großen Änderungen und Tests vor jeder Übernahme | - | Der Assistent darf viele Karten auf einmal ändern, ohne zu fragen. Und GitHub prüft Änderungen erst, wenn sie schon übernommen sind. | - | ERLEDIGT (29.12.2026) | freigegeben am 29.12.2026 | klein | - |
@@ -996,7 +996,7 @@ für Gespräche und Kosten im Test greift. Sonst stopp nach 15 Runden.
 
 Ausgeführt von: Claude Code, claude-opus-5-6, Thinking hoch; Abnahme: Claude Code, claude-opus-5-6, Thinking hoch; Qualität: mittel, neun Befunde der Abnahme nachgebessert
 
-### PT-22: Startseite aufräumen
+### PT-22: Startseite aufräumen, Leiste unten mit Ana
 
 Vorschlag von: Claude Code, Modell Claude Opus 5.6 (claude-opus-5-6), 2026-12-29.
 
@@ -1012,26 +1012,31 @@ PT-21 ist fertig, der Weg ist frei.
 **Plan 2026-12-29** (Claude Code, Modell Claude Opus 5.6, claude-opus-5-6), mit Entwurf im Gespräch, noch nicht freigegeben. Neu gemessen
 bei 375 Pixel mit Assistent und Ana: Die erste Gruppe beginnt jetzt bei 1372 Pixel.
 
-Reihenfolge der neuen Startseite:
-1. **Heute:** Tagesplan mit "Los", dem einzigen grünen Knopf. Ohne Assistent oder Plan steht hier die erste Gruppe mit fälligen
-   Karten. Einstufung und Hinweise zum Lernstand bleiben direkt darunter, nur solange sie nötig sind.
-2. **Neues Wort** und **Foto** nebeneinander, grau.
-3. **Meine Gruppen:** eine Zeile je Gruppe mit Status, schmalem Balken und "Lernen" oder "Üben". Der Name öffnet die Karten.
-   Die Zahlen je Level stehen auf der Seite der Gruppe. Am Ende "Neue Gruppe".
-4. **Spielen und üben:** Kacheln für Memory, Überlebens-Spiel, Ana, ganze Sätze, Fehler. Die Auswahl der Kartenzahl und der
-   Szene kommt erst nach der Kachel.
-5. **Fortschritt und Lernakte:** eine Kachel, eine gemeinsame Seite.
-6. Sichern, Wiederherstellen, Handy verbinden wie bisher.
+**Wunsch des Nutzers 2026-12-29:** eine feste Leiste unten mit Ana in der Mitte, links Vokabeln, rechts Spielen und Üben. Der
+erste Entwurf (eine lange Seite mit Kacheln) ist damit überholt.
 
-**Dateien:** `app/js/app.js`, `memory-view.js`, `progress-view.js`, `record-view.js`, `app/style.css`, Tests, README.
-**Nicht-Ziele:** Lernregeln, Tagesplan, Spiele und Chat bleiben gleich. Keine gespeicherten Daten ändern sich.
+Leiste unten mit drei Knöpfen:
+1. **Vokabeln** (links, Startseite): "Heute" mit "Los", darunter "Neues Wort" und "Foto", dann die Gruppen als Zeilen mit "Lernen"
+   oder "Üben" und am Ende "Neue Gruppe". Die Zahlen je Level stehen auf der Seite der Gruppe. Einstufung und Hinweise zum
+   Lernstand stehen unter "Heute", nur solange sie nötig sind.
+2. **Ana** (Mitte, rund): "Reden" und "Schreiben" an einem Ort. Schreiben ist der heutige Chat des Assistenten, er heißt dann Ana.
+   Reden geht nur am PC, weil der Browser das Mikrofon über die Adresse im Heimnetz sperrt. Am Handy steht das dort.
+3. **Üben** (rechts): Memory, Überlebens-Spiel, ganze Sätze, Fehler. Darunter Fortschritt und Lernakte auf einer Seite, Handy
+   verbinden, Sicherung.
 
-**Goal:** Fertig, wenn bei 375 Pixel mit zwei Gruppen und allen Funktionen die erste Gruppe vor 500 Pixel beginnt, die Seite höchstens
-1400 Pixel hoch ist und genau ein Knopf grün ist, jede heutige Funktion mit höchstens zwei Klicks erreichbar bleibt, die Seite auch ohne
-Assistent und in Hell und Dunkel stimmt und `node --test` grün ist, oder stopp nach 15 Runden.
+Während einer Runde, eines Spiels und eines Gesprächs ist die Leiste weg, damit Tastatur und Antwortfeld Platz haben. Am PC bleibt
+der Chat als Spalte rechts. Ohne Assistent fehlt der Knopf in der Mitte, alles andere geht.
 
-**Größe:** mittel. **Schon entschieden:** nichts, der Nutzer gibt den Entwurf erst frei.
-**Darf selbst entscheiden:** Abstände, Symbole, Beschriftung der Kacheln.
+**Dateien:** `app/index.html`, `app/js/app.js`, `chat.js`, `talk-view.js`, `memory-view.js`, `progress-view.js`, `record-view.js`,
+`app/style.css`, Tests, README. **Nicht-Ziele:** Lernregeln, Tagesplan, Spiele, Werkzeuge des Assistenten und Anas Gespräch bleiben
+gleich. Keine gespeicherten Daten ändern sich. Reden am Handy gehört nicht dazu.
+
+**Goal:** Fertig, wenn bei 375 Pixel die erste Gruppe vor 500 Pixel beginnt, die Leiste nichts verdeckt (auch mit offener Tastatur und
+am unteren Rand des iPhones), jede heutige Funktion mit höchstens drei Klicks erreichbar bleibt, ein laufender Auftrag beim Umschalten
+weiterläuft, alles auch ohne Assistent und in Hell und Dunkel stimmt und `node --test` grün ist, oder stopp nach 15 Runden.
+
+**Größe:** mittel. **Schon entschieden:** Leiste unten, Ana in der Mitte, links Vokabeln (Wunsch des Nutzers).
+**Darf selbst entscheiden:** Abstände, Symbole, Beschriftungen.
 
 ### PT-23: Portugiesisch von einer Muttersprachlerin prüfen lassen
 
